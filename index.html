@@ -54,6 +54,15 @@
           </svg>
           Filter
         </button>
+        <button type="button" class="nav-pill-btn" id="openWebBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="5" cy="12" r="2.5"></circle>
+            <circle cx="19" cy="6" r="2.5"></circle>
+            <circle cx="19" cy="18" r="2.5"></circle>
+            <path d="M7.5 11.2L16.5 6.8M7.5 12.8L16.5 17.2"></path>
+          </svg>
+          Story Web
+        </button>
         <button type="button" class="nav-pill-btn" id="openGuideBtn">
           Starter Guide
         </button>
@@ -252,6 +261,48 @@
         <p class="drawer-section-label">The Six Infinity Stones — Click Any Stone to Glide to Its Debut Film</p>
         <div class="stones-mini-grid" id="stonesModalGrid"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE STORY WEB CONSTELLATION MODAL -->
+  <section
+    class="web-modal"
+    id="webModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="webModalTitle"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker">How Every Marvel Movie Connects</div>
+        <h2 class="drawer-title" id="webModalTitle">Universe Story Web</h2>
+      </div>
+      <button type="button" class="close-circle-btn" id="closeWebBtn" aria-label="Close Story Web">✕</button>
+    </div>
+
+    <div class="web-toolbar">
+      <div class="web-arc-pills" id="webArcPills" role="group" aria-label="Filter storyline threads"></div>
+      <div class="web-legend">
+        <span class="web-legend-item"><span class="web-arc-dot" style="background:#D9A441"></span>Builds On (Before)</span>
+        <span class="web-legend-item"><span class="web-arc-dot" style="background:#D62828"></span>Selected Film</span>
+        <span class="web-legend-item"><span class="web-arc-dot" style="background:#38BDF8"></span>Unlocks Next (After)</span>
+      </div>
+    </div>
+
+    <div class="web-canvas-scroller" id="webScroller">
+      <svg class="web-svg" id="webSvg" role="img" aria-label="Interactive Marvel movie connections graph"></svg>
+    </div>
+
+    <div class="web-inspector" id="webInspector">
+      <div class="web-inspector-info">
+        <div class="web-inspector-title" id="webInspTitle">Click any movie node to trace its story chain</div>
+        <div class="web-inspector-link" id="webInspLink">Gold curves show what leads into this movie; blue curves show what it unlocks next.</div>
+        <div class="web-inspector-chain" id="webInspChain"></div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="webJumpTimelineBtn">
+        Glide to Film in Timeline →
+      </button>
     </div>
   </section>
 

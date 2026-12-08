@@ -131,6 +131,7 @@ const MCU_MOVIES = [
     palette: ['#4E1114', '#A82424'],
     starterHook: 'Billionaire inventor Tony Stark builds an armored suit to escape captivity and kicks off the entire Marvel Cinematic Universe.',
     whyItMatters: 'The official launchpad of the MCU. It introduces Tony Stark, S.H.I.E.L.D., and the signature post-credit tease that links every movie together.',
+    storyLink: "Launches the MCU · Introduces Tony Stark & Nick Fury’s Avengers Initiative",
     watchBefore: [],
     leadsInto: ['iron-man-2', 'the-avengers'],
     clips: [{"title": "\"I Am Iron Man\" Press Conference", "tag": "Iconic Scene", "videoId": "Uq-bHW6TxNo"}, {"title": "Iron Man (2008) Official Trailer", "tag": "Official Trailer", "videoId": "eGcnNEo2I38"}]
@@ -160,6 +161,7 @@ const MCU_MOVIES = [
     palette: ['#133223', '#236645'],
     starterHook: 'On the run from the military, scientist Bruce Banner hunts for a cure while battling a monstrous gamma-powered rival.',
     whyItMatters: 'Establishes Bruce Banner’s origin and General Thaddeus Ross (who returns years later in Civil War and Brave New World). Note: Mark Ruffalo takes over the role starting in The Avengers.',
+    storyLink: "Introduces Bruce Banner & General Ross (returns in Civil War & Brave New World)",
     watchBefore: ['iron-man'],
     leadsInto: ['the-avengers', 'captain-america-4'],
     clips: [{"title": "The Incredible Hulk — Official Trailer #2", "tag": "Official Trailer", "videoId": "H3vQbMSVlDw"}, {"title": "The Incredible Hulk — Theatrical Trailer", "tag": "Theatrical Preview", "videoId": "l0i0RNk8wow"}]
@@ -189,6 +191,7 @@ const MCU_MOVIES = [
     palette: ['#4D161A', '#8E3724'],
     starterHook: 'With his secret identity public, Tony Stark juggles government pressure, a vengeful rival, and his first meeting with Black Widow.',
     whyItMatters: 'Introduces Natasha Romanoff (Black Widow) and James Rhodes as War Machine, while expanding Nick Fury’s S.H.I.E.L.D. recruitment network.',
+    storyLink: "Recruits Black Widow & War Machine into S.H.I.E.L.D.’s Avengers network",
     watchBefore: ['iron-man'],
     leadsInto: ['thor', 'the-avengers'],
     clips: [{"title": "Iron Man 2 — Official Trailer", "tag": "Official Trailer", "videoId": "oOzuBOefL8I"}, {"title": "Iron Man 2 — Action Showcase Trailer", "tag": "Action Highlight", "videoId": "AzuFfnEnOi0"}]
@@ -218,6 +221,7 @@ const MCU_MOVIES = [
     palette: ['#1A293B', '#3E5E82'],
     starterHook: 'Banished from the golden realm of Asgard to New Mexico, the arrogant God of Thunder must prove himself worthy to reclaim his hammer.',
     whyItMatters: 'Opens the cosmic side of Marvel, gives Hawkeye his debut cameo, and introduces Loki—the main villain of The Avengers.',
+    storyLink: "Opens cosmic realms & introduces Loki—the villain behind the Battle of New York",
     watchBefore: ['iron-man-2'],
     leadsInto: ['the-avengers', 'thor-2'],
     clips: [{"title": "Thor (2011) — Best Scenes & Highlights", "tag": "Famous Clips", "videoId": "AdX0nJsbnmM"}, {"title": "Thor (2011) — Official Trailer", "tag": "Official Trailer", "videoId": "vJUDu40Z_RY"}]
@@ -247,6 +251,7 @@ const MCU_MOVIES = [
     palette: ['#18294A', '#9E2A2B'],
     starterHook: 'During World War II, skinny idealist Steve Rogers volunteers for the Super Soldier program to stop HYDRA and the Red Skull.',
     whyItMatters: 'Chronologically the very first story in the MCU. Introduces Captain America, Bucky Barnes, Howard Stark (Tony’s dad), and the first Infinity Stone: the Tesseract.',
+    storyLink: "WWII origin of Steve Rogers, Bucky & the Space Stone (Tesseract)",
     watchBefore: [],
     leadsInto: ['the-avengers', 'captain-america-2', 'captain-marvel'],
     clips: [{"title": "Captain America: The First Avenger — Official Trailer", "tag": "Official Trailer", "videoId": "qi5UTD7kEr0"}, {"title": "The First Avenger — Official Trailer #2", "tag": "Origin Preview", "videoId": "YdiaglMpHSA"}]
@@ -276,6 +281,7 @@ const MCU_MOVIES = [
     palette: ['#1A233A', '#B22727'],
     starterHook: 'When Loki steals the Tesseract to lead an alien invasion of New York, six very different heroes must learn to fight as one team.',
     whyItMatters: 'The milestone payoff to Phase 1. The Battle of New York reshapes the entire MCU world, and its mid-credit scene reveals the ultimate Infinity Saga villain: Thanos.',
+    storyLink: "Unites all 6 founding heroes · Reveals Mind Stone & first glimpse of Thanos",
     watchBefore: ['iron-man', 'thor', 'captain-america-1'],
     leadsInto: ['iron-man-3', 'captain-america-2', 'avengers-2'],
     clips: [{"title": "Bruce Banner: \"I'm Always Angry\" & Assemble", "tag": "Iconic Scene", "videoId": "37dZywqySs0"}, {"title": "Battle of New York — Epic 360° Circle Shot", "tag": "Iconic Scene", "videoId": "3GJJ9GgH69s"}]
@@ -305,6 +311,7 @@ const MCU_MOVIES = [
     palette: ['#5A1B16', '#C28A2E'],
     starterHook: 'Haunted by the alien battle in New York, Tony Stark loses his home and suits and must rely purely on his wits to stop a shadowy terrorist plot.',
     whyItMatters: 'Shows the emotional toll of The Avengers on Tony Stark, directly motivating his obsession with protecting Earth in Age of Ultron.',
+    storyLink: "Battle of New York trauma drives Tony’s obsession with global defense (Ultron)",
     watchBefore: ['the-avengers'],
     leadsInto: ['avengers-2'],
     clips: [{"title": "Iron Man 3 — Official Trailer #2", "tag": "Official Trailer", "videoId": "ZiU_8qZLFOs"}, {"title": "Iron Man 3 — International Action Trailer", "tag": "Action Highlight", "videoId": "VWjoyuqcVKQ"}]
@@ -334,6 +341,7 @@ const MCU_MOVIES = [
     palette: ['#31161C', '#7F2329'],
     starterHook: 'When an ancient crimson weapon infects Jane Foster, Thor reluctantly teams up with his imprisoned brother Loki to stop Dark Elves from plunging the cosmos into night.',
     whyItMatters: 'Introduces the Reality Stone (the Aether) and sets up key Asgardian family moments that later pay off in Thor: Ragnarok and Avengers: Endgame.',
+    storyLink: "Introduces the Reality Stone (Aether) & Asgardian events revisited in Endgame",
     watchBefore: ['thor', 'the-avengers'],
     leadsInto: ['thor-3', 'avengers-endgame'],
     clips: [{"title": "Thor: The Dark World — Extended Trailer", "tag": "Official Trailer", "videoId": "assKdG5CVD4"}, {"title": "Thor: The Dark World — Official Trailer #2", "tag": "Preview", "videoId": "4KTvjFGgGkk"}]
@@ -363,6 +371,7 @@ const MCU_MOVIES = [
     palette: ['#1A2636', '#465F7A'],
     starterHook: 'Adjusting to modern life in Washington, D.C., Steve Rogers uncovers a rot inside S.H.I.E.L.D. while hunted by a cybernetic ghost from his past.',
     whyItMatters: 'A game-changing spy thriller that dismantles S.H.I.E.L.D., introduces Sam Wilson (Falcon), and sets up the core conflict of Captain America: Civil War.',
+    storyLink: "HYDRA destroys S.H.I.E.L.D. · Debuts Falcon & sets up Civil War’s core conflict",
     watchBefore: ['captain-america-1', 'the-avengers'],
     leadsInto: ['avengers-2', 'captain-america-3'],
     clips: [{"title": "\"Before We Get Started...\" Elevator Fight Scene", "tag": "Iconic Scene", "videoId": "xPrtTjJphAo"}, {"title": "Captain America: The Winter Soldier — Trailer #2", "tag": "Official Trailer", "videoId": "NNj7dKtnuBw"}]
@@ -392,6 +401,7 @@ const MCU_MOVIES = [
     palette: ['#1B2D3D', '#B6532B'],
     starterHook: 'A music-loving space outlaw teams up with a talking raccoon, a tree creature, an assassin, and a warrior to keep a planet-destroying orb from a fanatic.',
     whyItMatters: 'Explains the entire origin of the six Infinity Stones in plain language, introduces Gamora and Nebula (Thanos’s daughters), and makes cosmic Marvel pure fun.',
+    storyLink: "Explains all 6 Infinity Stones · Introduces Power Stone & Thanos’s daughters",
     watchBefore: ['the-avengers'],
     leadsInto: ['guardians-2', 'avengers-infinity-war'],
     clips: [{"title": "Star-Lord \"Dance Off, Bro!\" — Battle of Xandar", "tag": "Iconic Scene", "videoId": "RRa_UBbY9ps"}, {"title": "Opening Credits — \"Come and Get Your Love\" Dance", "tag": "Iconic Scene", "videoId": "cbAfhBNQ2qU"}]
@@ -421,6 +431,7 @@ const MCU_MOVIES = [
     palette: ['#31191D', '#752226'],
     starterHook: 'Tony Stark’s attempt to build a global peacekeeping A.I. goes horribly wrong, birthing Ultron—a sentient robot bent on human extinction.',
     whyItMatters: 'Introduces Wanda Maximoff (Scarlet Witch) and Vision, plants the first hints of Wakanda, and creates the Sokovia tragedy that splits the Avengers in Civil War.',
+    storyLink: "Creates Vision (Mind Stone) & Scarlet Witch · Sokovia fallout triggers Civil War",
     watchBefore: ['the-avengers', 'captain-america-2'],
     leadsInto: ['captain-america-3', 'thor-3', 'avengers-infinity-war'],
     clips: [{"title": "Avengers: Age of Ultron — Official Teaser Trailer", "tag": "Iconic Teaser", "videoId": "tmeOjFno6Do"}, {"title": "Age of Ultron — Official Trailer (Hulkbuster)", "tag": "Official Trailer", "videoId": "P5iIPfNzj2o"}]
@@ -450,6 +461,7 @@ const MCU_MOVIES = [
     palette: ['#3A141A', '#6D2630'],
     starterHook: 'Ex-con Scott Lang gets a second chance as a hero when genius scientist Hank Pym recruits him for a high-stakes heist using a shrinking suit.',
     whyItMatters: 'A breezy heist palette-cleanser that introduces Scott Lang and the Quantum Realm—a tiny scientific concept that becomes the literal key to Avengers: Endgame.',
+    storyLink: "Introduces Scott Lang & the Quantum Realm—the future key to Avengers: Endgame",
     watchBefore: ['avengers-2'],
     leadsInto: ['captain-america-3', 'ant-man-2'],
     clips: [{"title": "Ant-Man (2015) — Official Trailer #1", "tag": "Official Trailer", "videoId": "JfVvbTRFkKA"}, {"title": "Ant-Man — Suit Test Sneak Peek", "tag": "Action Preview", "videoId": "N-RZYhB1OTY"}]
@@ -479,6 +491,7 @@ const MCU_MOVIES = [
     palette: ['#1E2B45', '#A52727'],
     starterHook: 'Government oversight splits the Avengers into Team Iron Man and Team Captain America, while a quiet manipulator pushes old friends toward war.',
     whyItMatters: 'Basically "Avengers 2.5". Debuts both Tom Holland’s Spider-Man and Chadwick Boseman’s Black Panther, and leaves the Avengers broken just before Thanos arrives.',
+    storyLink: "Fractures the Avengers · Debuts Spider-Man & Black Panther before Thanos strikes",
     watchBefore: ['captain-america-2', 'avengers-2'],
     leadsInto: ['black-widow', 'black-panther', 'spider-man-1', 'avengers-infinity-war'],
     clips: [{"title": "Team Iron Man vs Team Cap — Airport Battle Scene", "tag": "Iconic Scene", "videoId": "cfVY9wLKltA"}, {"title": "Spider-Man MCU Debut — \"Hey Everyone!\"", "tag": "Iconic Scene", "videoId": "BNcxTNrtRdk"}]
@@ -508,6 +521,7 @@ const MCU_MOVIES = [
     palette: ['#193338', '#C48A2D'],
     starterHook: 'After a car crash ruins his surgical hands, arrogant genius Stephen Strange travels to Kathmandu and discovers the hidden world of mystic sorcery.',
     whyItMatters: 'Introduces magic, alternate dimensions, and the Time Stone—making Doctor Strange a pivotal strategist in Infinity War and the Multiverse Saga.',
+    storyLink: "Introduces mystic sorcery, alternate dimensions & the Time Stone",
     watchBefore: ['captain-america-3'],
     leadsInto: ['thor-3', 'avengers-infinity-war', 'spider-man-3', 'doctor-strange-2'],
     clips: [{"title": "Doctor Strange — Comic-Con Official Trailer", "tag": "Official Trailer", "videoId": "FJAb0HPvAfs"}, {"title": "Doctor Strange — Mirror Dimension Teaser", "tag": "Iconic Teaser", "videoId": "8E6suI1YMHk"}]
@@ -537,6 +551,7 @@ const MCU_MOVIES = [
     palette: ['#1D2E42', '#C56E2C'],
     starterHook: 'Months after saving Xandar, Peter Quill finally meets his godlike biological father while Rocket, Baby Groot, and Yondu fight to hold their found family together.',
     whyItMatters: 'Deepens Gamora & Nebula’s painful bond under Thanos and adds Mantis to the crew—all crucial emotional context for Infinity War and Guardians Vol. 3.',
+    storyLink: "Deepens Gamora & Nebula’s bond under Thanos · Adds Mantis to the crew",
     watchBefore: ['guardians-1'],
     leadsInto: ['avengers-infinity-war', 'guardians-3'],
     clips: [{"title": "Guardians of the Galaxy Vol. 2 — Official Trailer", "tag": "Official Trailer", "videoId": "wX0aiMVvnvg"}, {"title": "Guardians Vol. 2 — Baby Groot Teaser", "tag": "Fan Favorite", "videoId": "sMTntxvok1M"}]
@@ -566,6 +581,7 @@ const MCU_MOVIES = [
     palette: ['#5D161A', '#1B3A66'],
     starterHook: 'Eager to prove he is ready to be an Avenger, teenager Peter Parker balances Queens high school life with tracking down a scavenger dealing alien weapons.',
     whyItMatters: 'Builds the heartfelt mentor-student relationship between Tony Stark and Peter Parker that hits so hard in Infinity War and Endgame.',
+    storyLink: "Forges Tony Stark & Peter Parker’s mentor bond central to Infinity War",
     watchBefore: ['captain-america-3'],
     leadsInto: ['avengers-infinity-war', 'spider-man-2'],
     clips: [{"title": "Spider-Man: Homecoming — Official Trailer", "tag": "Official Trailer", "videoId": "QY_m-uV3xjo"}, {"title": "Homecoming — Vulture & Iron Man Trailer #2", "tag": "Action Preview", "videoId": "bRZpQPwsj_Y"}]
@@ -595,6 +611,7 @@ const MCU_MOVIES = [
     palette: ['#1E3A40', '#C75827'],
     starterHook: 'Stripped of his hammer and stranded on a neon gladiator planet alongside Hulk, Thor races to stop his ruthless sister Hela from destroying Asgard.',
     whyItMatters: 'Reinvents Thor with vibrant comedy and heart, explains where Hulk has been since Age of Ultron, and ends literally seconds before Avengers: Infinity War begins.',
+    storyLink: "Reunites Thor & Hulk · Ends literally seconds before Avengers: Infinity War opens",
     watchBefore: ['thor-2', 'avengers-2'],
     leadsInto: ['avengers-infinity-war', 'thor-4'],
     clips: [{"title": "Thor: Ragnarok — Comic-Con Trailer (Gladiator Hulk)", "tag": "Official Trailer", "videoId": "oIAJ-0CoOaU"}, {"title": "Thor: Ragnarok — \"Immigrant Song\" Teaser", "tag": "Iconic Teaser", "videoId": "rPm3IyP70XY"}]
@@ -624,6 +641,7 @@ const MCU_MOVIES = [
     palette: ['#1A1C26', '#A67C2E'],
     starterHook: 'Returning home to the hidden, hyper-advanced African nation of Wakanda to take the throne, King T’Challa faces a brilliant challenger questioning Wakanda’s isolation.',
     whyItMatters: 'Introduces Wakanda, Shuri, and the Dora Milaje—setting the stage for the climactic ground battle of Avengers: Infinity War.',
+    storyLink: "Introduces Wakanda & Shuri—setting the stage for Infinity War’s Earth battle",
     watchBefore: ['captain-america-3'],
     leadsInto: ['avengers-infinity-war', 'black-panther-2'],
     clips: [{"title": "Black Panther — Official Wakanda Trailer", "tag": "Official Trailer", "videoId": "TKH2UynIy3k"}, {"title": "Black Panther — Hero. Legend. King. Teaser", "tag": "Iconic Teaser", "videoId": "yLNLPECROMA"}]
@@ -653,6 +671,7 @@ const MCU_MOVIES = [
     palette: ['#3B1C14', '#C48A2A'],
     starterHook: 'Every hero across Earth and the cosmos collides as the Mad Titan Thanos launches an unstoppable crusade to gather all six Infinity Stones.',
     whyItMatters: 'The jaw-dropping Part 1 finale of a ten-year story. Every franchise merges into one breathless event whose ending reshaped pop culture.',
+    storyLink: "Every hero thread collides as Thanos gathers all 6 Infinity Stones (Soul Stone debut)",
     watchBefore: ['captain-america-3', 'thor-3', 'black-panther', 'guardians-1', 'doctor-strange'],
     leadsInto: ['ant-man-2', 'captain-marvel', 'avengers-endgame'],
     clips: [{"title": "Thor Arrives in Wakanda — \"Bring Me Thanos!\"", "tag": "Iconic Scene", "videoId": "0WqBCG_-udw"}, {"title": "Avengers: Infinity War — Official Trailer #2", "tag": "Official Trailer", "videoId": "NWepvH6LnEw"}]
@@ -682,6 +701,7 @@ const MCU_MOVIES = [
     palette: ['#3F1A1D', '#2D5868'],
     starterHook: 'On house arrest after Civil War, Scott Lang teams up with Hope van Dyne to rescue her mother from the mysterious subatomic Quantum Realm.',
     whyItMatters: 'Takes place right alongside Infinity War and explains why Scott Lang was absent—and its mid-credit scene directly triggers the comeback plan in Avengers: Endgame.',
+    storyLink: "Runs parallel to Infinity War · Mid-credit Quantum trap sparks Endgame’s Time Heist",
     watchBefore: ['ant-man', 'captain-america-3'],
     leadsInto: ['avengers-endgame', 'ant-man-3', 'thunderbolts'],
     clips: [{"title": "Ant-Man and the Wasp — Official Trailer", "tag": "Official Trailer", "videoId": "0QJE0dpYU6U"}, {"title": "Ant-Man and the Wasp — Quantum Teaser", "tag": "Preview", "videoId": "6OntVY2igLw"}]
@@ -711,6 +731,7 @@ const MCU_MOVIES = [
     palette: ['#182B4E', '#B42D2D'],
     starterHook: 'In 1995, a cosmic warrior crash-lands on Earth, teams up with a young Nick Fury, and uncovers her past as Air Force pilot Carol Danvers.',
     whyItMatters: 'Answers Infinity War’s post-credit pager signal, introduces one of Marvel’s most powerful cosmic heroes, and reveals how Nick Fury named the Avengers Initiative.',
+    storyLink: "Answers Infinity War’s pager · Reveals how Nick Fury named the Avengers",
     watchBefore: ['avengers-infinity-war'],
     leadsInto: ['avengers-endgame', 'the-marvels'],
     clips: [{"title": "Captain Marvel — Official Trailer #2", "tag": "Official Trailer", "videoId": "0LHxvxdRnYc"}, {"title": "Captain Marvel — Higher. Further. Faster. Trailer", "tag": "First Look", "videoId": "0UUeH8DF8uA"}]
@@ -740,6 +761,7 @@ const MCU_MOVIES = [
     palette: ['#1C1E2B', '#B88A32'],
     starterHook: 'Five years after Thanos shattered the universe, the surviving Avengers risk everything on one audacious mission to undo the snap and bring everyone home.',
     whyItMatters: 'The grand finale of the 22-film Infinity Saga. It closes the arcs of original legends, passes Captain America’s shield to Sam Wilson, and accidentally sparks branching timelines.',
+    storyLink: "Concludes the 22-film Infinity Saga · Passes Cap’s shield & spawns timeline branches",
     watchBefore: ['avengers-infinity-war', 'ant-man-2', 'captain-marvel'],
     leadsInto: ['spider-man-2', 'shang-chi', 'captain-america-4'],
     clips: [{"title": "\"On Your Left\" — Portals & Avengers Assemble!", "tag": "Iconic Scene", "videoId": "oLddEUg6opA"}, {"title": "Avengers: Endgame — \"Whatever It Takes\" Trailer", "tag": "Official Trailer", "videoId": "7nN6KVAgwK4"}]
@@ -769,6 +791,7 @@ const MCU_MOVIES = [
     palette: ['#4E151B', '#1F3F5E'],
     starterHook: 'Trying to take a break on a European school trip after Endgame, Peter Parker is drafted by Nick Fury to fight elemental monsters alongside mysterious newcomer Mysterio.',
     whyItMatters: 'Serves as the epilogue to the Infinity Saga—showing how the world copes after Endgame—and ends on a cliffhanger that leads directly into Spider-Man: No Way Home.',
+    storyLink: "Infinity Saga epilogue · Cliffhanger identity reveal directly triggers No Way Home",
     watchBefore: ['avengers-endgame', 'spider-man-1'],
     leadsInto: ['spider-man-3'],
     clips: [{"title": "Spider-Man: Far From Home — Official Trailer", "tag": "Official Trailer", "videoId": "VblbFGBa_Qg"}]
@@ -798,6 +821,7 @@ const MCU_MOVIES = [
     palette: ['#3A1216', '#7A2028'],
     starterHook: 'On the run right after Captain America: Civil War, Natasha Romanoff reunites with her estranged Russian spy family to destroy the shadowy Red Room.',
     whyItMatters: 'Introduces fan-favorite Yelena Belova and Red Guardian—both of whom step up as core heroes in Thunderbolts* and Avengers: Doomsday.',
+    storyLink: "Set right after Civil War · Debuts Yelena & Red Guardian (leads to Thunderbolts*)",
     watchBefore: ['captain-america-3'],
     leadsInto: ['thunderbolts'],
     clips: [{"title": "Black Widow — Official Trailer", "tag": "Official Trailer", "videoId": "Bdn4hFVXcxA"}, {"title": "Black Widow — Final Action Trailer", "tag": "Final Trailer", "videoId": "dj6jD36i-50"}]
@@ -827,6 +851,7 @@ const MCU_MOVIES = [
     palette: ['#5A1A14', '#C48A2B'],
     starterHook: 'Valet driver Shaun is pulled back into the martial-arts empire he fled when his immortal father seeks a hidden mystical realm using the legendary Ten Rings.',
     whyItMatters: 'A fresh, beginner-friendly origin film with breathtaking action that introduces a brand-new Avenger and mysterious cosmic beacon rings.',
+    storyLink: "Introduces a new Avenger & the Ten Rings emitting a mysterious cosmic signal",
     watchBefore: ['avengers-endgame'],
     leadsInto: ['avengers-doomsday'],
     clips: [{"title": "San Francisco Bus Martial Arts Fight Scene", "tag": "Iconic Scene", "videoId": "0z-qsd44r_Y"}, {"title": "Shang-Chi and the Legend of the Ten Rings — Trailer", "tag": "Official Trailer", "videoId": "7rsZ9T2gBwU"}]
@@ -856,6 +881,7 @@ const MCU_MOVIES = [
     palette: ['#18313A', '#B5893D'],
     starterHook: 'A scattered family of immortal cosmic beings who secretly guided humanity for 7,000 years must reunite when Earth’s true cosmic purpose awakens.',
     whyItMatters: 'Expands Marvel’s deep cosmic mythology and leaves a massive petrified Celestial in the Indian Ocean—which becomes a global geopolitical flashpoint in Captain America: Brave New World.',
+    storyLink: "Leaves a giant petrified Celestial in the ocean (drives Brave New World’s conflict)",
     watchBefore: ['avengers-endgame'],
     leadsInto: ['captain-america-4'],
     clips: [{"title": "Eternals — Official IMAX Trailer", "tag": "Official Trailer", "videoId": "iDKGYslxth0"}, {"title": "Eternals — Official Teaser", "tag": "First Look", "videoId": "VgHihhgL3YI"}]
@@ -885,6 +911,7 @@ const MCU_MOVIES = [
     palette: ['#4D141B', '#23426B'],
     starterHook: 'After his secret identity is exposed to the world, Peter Parker asks Doctor Strange for a spell to make everyone forget—accidentally cracking open the Multiverse.',
     whyItMatters: 'The first big-screen Multiverse collision! Brings three generations of Spider-Man history together and resets Peter Parker’s life for Brand New Day.',
+    storyLink: "First big-screen Multiverse collision · Resets Peter Parker’s life for Brand New Day",
     watchBefore: ['spider-man-2', 'doctor-strange'],
     leadsInto: ['doctor-strange-2', 'spider-man-4'],
     clips: [{"title": "Three Generations of Spider-Man Fight Together", "tag": "Iconic Scene", "videoId": "Vh1YQH_vEvc"}, {"title": "Spider-Man: No Way Home — Official Trailer", "tag": "Official Trailer", "videoId": "ucaeZ6k16Gg"}]
@@ -914,6 +941,7 @@ const MCU_MOVIES = [
     palette: ['#3C131C', '#1D4456'],
     starterHook: 'Doctor Strange protects a teenager who can punch portals into parallel universes while an unstoppable magical threat hunts her across realities.',
     whyItMatters: 'Explains "Incursions"—when two universes collide and destroy one another—which is the central threat driving Avengers: Doomsday and Secret Wars. (Tip: WandaVision on Disney+ adds helpful backstory!)',
+    storyLink: "Defines Multiverse \"Incursions\"—the universe-ending threat of Avengers: Doomsday",
     watchBefore: ['doctor-strange', 'avengers-endgame', 'spider-man-3'],
     leadsInto: ['deadpool-wolverine', 'avengers-doomsday'],
     clips: [{"title": "Doctor Strange in the Multiverse of Madness — Trailer", "tag": "Official Trailer", "videoId": "sVoHBPYtKbQ"}]
@@ -943,6 +971,7 @@ const MCU_MOVIES = [
     palette: ['#1D364D', '#B6462A'],
     starterHook: 'Searching for inner peace after Endgame, Thor teams up with King Valkyrie and Jane Foster—now wielding a reforged Mjolnir—against Gorr the God Butcher.',
     whyItMatters: 'Updates Thor’s personal journey after Endgame and introduces a surprising new chapter in his life ahead of his return in Avengers: Doomsday.',
+    storyLink: "Updates Thor’s post-Endgame chapter ahead of his return in Avengers: Doomsday",
     watchBefore: ['thor-3', 'avengers-endgame'],
     leadsInto: ['avengers-doomsday'],
     clips: [{"title": "Thor: Love and Thunder — Official Trailer", "tag": "Official Trailer", "videoId": "clx96kFRDMg"}, {"title": "Thor: Love and Thunder — \"Sweet Child O' Mine\" Teaser", "tag": "Iconic Teaser", "videoId": "hBTEJ3fentw"}]
@@ -972,6 +1001,7 @@ const MCU_MOVIES = [
     palette: ['#132B3A', '#AE8533'],
     starterHook: 'Mourning King T’Challa, Shuri and Queen Ramonda must defend Wakanda from both world powers and Namor, ruler of a hidden undersea Vibranium kingdom.',
     whyItMatters: 'Passes the Black Panther mantle to Shuri, introduces Namor and Talokan, and spotlights Valentina Allegra de Fontaine (key to Thunderbolts*).',
+    storyLink: "Passes Black Panther mantle to Shuri · Introduces Namor & spotlights Valentina",
     watchBefore: ['black-panther', 'avengers-endgame'],
     leadsInto: ['thunderbolts', 'avengers-doomsday'],
     clips: [{"title": "Black Panther: Wakanda Forever — Official Trailer", "tag": "Official Trailer", "videoId": "8O9YG5KtjLQ"}, {"title": "Wakanda Forever — Filmed for IMAX Trailer", "tag": "IMAX Preview", "videoId": "p2tjD46XlnQ"}]
@@ -1001,6 +1031,7 @@ const MCU_MOVIES = [
     palette: ['#3B1B24', '#1F4B5C'],
     starterHook: 'A Quantum Realm signal pulls Scott Lang, Hope, and their entire family into a bizarre subatomic universe ruled by a time-displaced conqueror.',
     whyItMatters: 'Kicks off Phase 5 and explores how multiversal variants threaten whole timelines.',
+    storyLink: "Opens Phase 5 inside the Quantum Realm & escalates multiversal variant threats",
     watchBefore: ['ant-man-2', 'avengers-endgame'],
     leadsInto: ['deadpool-wolverine'],
     clips: [{"title": "Ant-Man and the Wasp: Quantumania — Official Trailer", "tag": "Official Trailer", "videoId": "vh8Hz2gxyl8"}, {"title": "Quantumania — Enter the Quantum Realm Teaser", "tag": "First Look", "videoId": "ife-xNI_lvs"}]
@@ -1030,6 +1061,7 @@ const MCU_MOVIES = [
     palette: ['#26233A', '#B8542C'],
     starterHook: 'When Rocket is critically wounded by his ruthless creator, the Guardians embark on one last emotional mission across the galaxy to save their friend.',
     whyItMatters: 'A deeply moving trilogy finale that gives the original Guardians team a joyful, satisfying send-off while passing the torch to a new roster.',
+    storyLink: "Emotional trilogy farewell for the original Guardians · Launches a new cosmic roster",
     watchBefore: ['guardians-2', 'avengers-endgame'],
     leadsInto: [],
     clips: [{"title": "Guardians of the Galaxy Vol. 3 — Official Trailer", "tag": "Official Trailer", "videoId": "av-T4XXTr4Y"}, {"title": "The Complete Guardians Trilogy Retrospective", "tag": "Saga Recap", "videoId": "M70jhW6e34s"}]
@@ -1059,6 +1091,7 @@ const MCU_MOVIES = [
     palette: ['#192C52', '#BA3434'],
     starterHook: 'Whenever Captain Marvel, astronaut Monica Rambeau, or teenage hero Kamala Khan use their powers, they instantly swap places—forcing them to team up to close a cosmic rift.',
     whyItMatters: 'Fast, fun team-up whose mid-credit scene directly bridges the main MCU with a classic X-Men universe ahead of Avengers: Doomsday.',
+    storyLink: "Unites three cosmic heroes · Mid-credit rift connects directly to an X-Men reality",
     watchBefore: ['captain-marvel', 'avengers-endgame'],
     leadsInto: ['avengers-doomsday'],
     clips: [{"title": "The Marvels — Official Final Trailer", "tag": "Final Trailer", "videoId": "-huKyIPNwv0"}, {"title": "The Marvels — Official Trailer", "tag": "Official Trailer", "videoId": "QJG4cWmY3BI"}]
@@ -1088,6 +1121,7 @@ const MCU_MOVIES = [
     palette: ['#5D1418', '#C49526'],
     starterHook: 'When the Time Variance Authority warns Wade Wilson that his home timeline is dying, Deadpool recruits a reluctant alternate-universe Wolverine to save everyone he loves.',
     whyItMatters: 'Officially folds Deadpool, Wolverine, and classic Fox-era Marvel heroes into the MCU Multiverse and introduces "Anchor Beings" and the Void.',
+    storyLink: "Brings Deadpool, Wolverine & the TVA into the MCU Multiverse (\"Anchor Beings\")",
     watchBefore: ['doctor-strange-2'],
     leadsInto: ['avengers-doomsday'],
     clips: [{"title": "Deadpool & Wolverine — Official Trailer", "tag": "Official Trailer", "videoId": "cen0rBKLuYE"}, {"title": "Deadpool & Wolverine — Final Trailer", "tag": "Final Trailer", "videoId": "DiyIiAT-K8s"}]
@@ -1117,6 +1151,7 @@ const MCU_MOVIES = [
     palette: ['#192C4F', '#A32626'],
     starterHook: 'Now officially carrying the shield, Sam Wilson lands in the middle of a global crisis involving newly elected President Thaddeus Ross and a hidden mastermind.',
     whyItMatters: 'Establishes Sam Wilson’s mission to rebuild the Avengers and introduces Adamantium—connecting back to both The Incredible Hulk and Eternals.',
+    storyLink: "Sam Wilson begins rebuilding the Avengers · Introduces Adamantium from Celestial Island",
     watchBefore: ['avengers-endgame', 'incredible-hulk', 'eternals'],
     leadsInto: ['thunderbolts', 'avengers-doomsday'],
     clips: [{"title": "Captain America: Brave New World — Official Trailer", "tag": "Official Trailer", "videoId": "XXdSL8PYy5w"}, {"title": "Brave New World — Red Hulk Action Trailer", "tag": "Action Trailer", "videoId": "FEa9pPqGhPY"}]
@@ -1146,6 +1181,7 @@ const MCU_MOVIES = [
     palette: ['#25272E', '#B58932'],
     starterHook: 'Trapped in a deadly cover-up by CIA director Valentina Allegra de Fontaine, a bruised crew of misfits led by Yelena Belova and Bucky Barnes must confront their pasts and unite.',
     whyItMatters: 'Closes Phase 5 with major consequences for the Avengers roster and delivers a jaw-dropping post-credit tease directly linking Earth-616 to Marvel’s First Family.',
+    storyLink: "Forms the New Avengers · Post-credit ship directly bridges into Fantastic Four & Doomsday",
     watchBefore: ['black-widow', 'captain-america-4'],
     leadsInto: ['fantastic-four', 'avengers-doomsday'],
     clips: [{"title": "Thunderbolts* — Official Trailer", "tag": "Official Trailer", "videoId": "Oe61Le-kmow"}, {"title": "Thunderbolts* — Final Official Trailer", "tag": "Final Trailer", "videoId": "K1vsrRTgW44"}]
@@ -1175,6 +1211,7 @@ const MCU_MOVIES = [
     palette: ['#123A5C', '#D19D3B'],
     starterHook: 'On a vibrant retro-futuristic 1960s Earth, Marvel’s First Family must protect their home—and their family—from the planet-devouring cosmic entity Galactus.',
     whyItMatters: 'Launches Phase 6! Even though it takes place in a stylish 1960s alternate universe, it is completely beginner-friendly and leads directly into Avengers: Doomsday.',
+    storyLink: "Introduces Marvel’s First Family on retro Earth-828 · Leads straight into Doomsday",
     watchBefore: ['thunderbolts'],
     leadsInto: ['avengers-doomsday'],
     clips: [{"title": "The Fantastic Four: First Steps — Official Trailer", "tag": "Official Trailer", "videoId": "LHr13AXRNVY"}]
@@ -1204,6 +1241,7 @@ const MCU_MOVIES = [
     palette: ['#5A141C', '#1C3C63'],
     starterHook: 'In a world that no longer remembers Peter Parker’s name, Spider-Man begins a grounded new chapter on the streets of New York just as global tensions boil over.',
     whyItMatters: 'Picks up Peter Parker’s story after No Way Home’s sacrifice and bridges street-level Marvel right up to the doorstep of Avengers: Doomsday.',
+    storyLink: "Follows Peter’s anonymous new life after No Way Home right before Doomsday",
     watchBefore: ['spider-man-3'],
     leadsInto: ['avengers-doomsday'],
     clips: [{"title": "Spider-Man: Brand New Day — Official Trailer", "tag": "Official Trailer", "videoId": "ESpuGLRifs8"}, {"title": "Brand New Day — Final Trailer (Peter's Journey)", "tag": "Final Trailer", "videoId": "C8WnR3wLFyY"}]
@@ -1233,6 +1271,7 @@ const MCU_MOVIES = [
     palette: ['#133326', '#A6802C'],
     starterHook: 'The Avengers, the Fantastic Four, the New Avengers, and heroes from across parallel realities collide as Doctor Doom rises amid a multiversal crisis.',
     whyItMatters: 'The massive Phase 6 event uniting every thread of the Multiverse Saga! Watch the Fast-Track Essential list above to be 100% caught up before seeing it.',
+    storyLink: "Avengers, Fantastic Four, Thunderbolts & parallel realities collide against Doctor Doom",
     watchBefore: ['avengers-endgame', 'doctor-strange-2', 'captain-america-4', 'thunderbolts', 'fantastic-four'],
     leadsInto: ['avengers-secret-wars'],
     clips: [{"title": "Avengers: Doomsday — Final Trailer (Dec 18, 2026)", "tag": "Final Trailer", "videoId": "Wb8Tq_HD4E8"}, {"title": "Avengers: Doomsday — Official Trailer", "tag": "Official Trailer", "videoId": "irVNGjRFZGk"}]
@@ -1262,6 +1301,7 @@ const MCU_MOVIES = [
     palette: ['#2A1820', '#C48D32'],
     starterHook: 'The culminating chapter of the Multiverse Saga brings heroes from across every Marvel reality together for the ultimate battle to reshape existence.',
     whyItMatters: 'The Endgame-scale finale to Phases 4, 5, and 6—and the grand destination of your entire Marvel watch journey.',
+    storyLink: "Grand finale of Phases 4–6 · Every Multiverse thread converges on Battleworld",
     watchBefore: ['avengers-doomsday'],
     leadsInto: [],
     clips: [{"title": "Road to Avengers: Doomsday & Secret Wars", "tag": "Phase 6 Teaser", "videoId": "UfNu7pcR0e8"}]

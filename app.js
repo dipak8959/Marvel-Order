@@ -17,6 +17,8 @@
     unwatchedOnly: false,
     snapEnabled: true,
     focusedId: null,
+    webArc: 'all',
+    webSelectedId: null,
     activeClipByMovie: new Map(), // movieId -> selected clip index (0 or 1)
     playingMovieId: null,
     playingVideoId: null,
@@ -49,6 +51,7 @@
     beginJourneyBtn: document.getElementById('beginJourneyBtn'),
     heroGuideBtn: document.getElementById('heroGuideBtn'),
     openGuideBtn: document.getElementById('openGuideBtn'),
+    openWebBtn: document.getElementById('openWebBtn'),
 
     scrubberRail: document.getElementById('scrubberRail'),
     scrubberTrack: document.getElementById('scrubberTrack'),
@@ -71,7 +74,17 @@
 
     guideModal: document.getElementById('guideModal'),
     closeGuideBtn: document.getElementById('closeGuideBtn'),
-    stonesModalGrid: document.getElementById('stonesModalGrid')
+    stonesModalGrid: document.getElementById('stonesModalGrid'),
+
+    webModal: document.getElementById('webModal'),
+    closeWebBtn: document.getElementById('closeWebBtn'),
+    webArcPills: document.getElementById('webArcPills'),
+    webScroller: document.getElementById('webScroller'),
+    webSvg: document.getElementById('webSvg'),
+    webInspTitle: document.getElementById('webInspTitle'),
+    webInspLink: document.getElementById('webInspLink'),
+    webInspChain: document.getElementById('webInspChain'),
+    webJumpTimelineBtn: document.getElementById('webJumpTimelineBtn')
   };
 
   /* ------------------------------------------------------------------------
@@ -469,6 +482,8 @@
             <div class="scene-media">
               ${renderSceneMediaHtml(movie)}
             </div>
+
+            ${renderStoryChainHtml(movie)}
           </div>
         </article>
       `);
@@ -479,6 +494,63 @@
 
     // Run physics immediately so visible scene locks cleanly into focus
     requestAnimationFrame(updateReelPhysics);
+  }
+
+  function renderStoryChainHtml(movie) {
+    const seqMap = new Map(getOrderedBaseList().map((m) => [m.id, m.activeSeq]));
+
+    const prereqAll = movie.watchBefore.map((id) => movieById.get(id)).filter(Boolean);
+    const prereqShown = prereqAll.slice(0, 2);
+    const prereqExtra = prereqAll.length - prereqShown.length;
+    const prereqPills =
+      prereqShown
+        .map((m) => {
+          const seq = seqMap.get(m.id) || m.releaseOrder;
+          return `<button type="button" class="chain-pill is-prereq" data-chain-jump="${m.id}" title="Jump to prerequisite: ${escapeHtml(m.title)}"><span class="chain-pill-seq">#${padSeq(seq)}</span><span class="chain-pill-name">${escapeHtml(m.title)}</span></button>`;
+        })
+        .join('') +
+      (prereqExtra > 0
+        ? `<button type="button" class="chain-pill is-prereq is-more" data-open-web-for="${movie.id}" title="View all ${prereqAll.length} prerequisites in the Story Web">+${prereqExtra} in Web</button>`
+        : '');
+
+    const sequelAll = movie.leadsInto.map((id) => movieById.get(id)).filter(Boolean);
+    const sequelShown = sequelAll.slice(0, 2);
+    const sequelExtra = sequelAll.length - sequelShown.length;
+    const sequelPills =
+      sequelShown
+        .map((m) => {
+          const seq = seqMap.get(m.id) || m.releaseOrder;
+          return `<button type="button" class="chain-pill is-sequel" data-chain-jump="${m.id}" title="Jump to what this unlocks: ${escapeHtml(m.title)}"><span class="chain-pill-name">${escapeHtml(m.title)}</span><span class="chain-pill-seq">#${padSeq(seq)}</span></button>`;
+        })
+        .join('') +
+      (sequelExtra > 0
+        ? `<button type="button" class="chain-pill is-sequel is-more" data-open-web-for="${movie.id}" title="View all ${sequelAll.length} sequels in the Story Web">+${sequelExtra} in Web</button>`
+        : '');
+
+    const arrowSvg = `<svg class="chain-arrow" width="18" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><line x1="0" y1="6" x2="20" y2="6"/><polyline points="15 1 21 6 15 11"/></svg>`;
+
+    return `
+      <div class="story-chain-strip" aria-label="How this movie connects to the Marvel story">
+        <div class="chain-col">
+          <span class="chain-label is-prereq">Builds On</span>
+          <div class="chain-pills">
+            ${prereqPills || '<span class="chain-empty">Origin starting point</span>'}
+          </div>
+        </div>
+        ${arrowSvg}
+        <div class="chain-col is-center">
+          <span class="chain-label">How It Fits The Puzzle</span>
+          <span class="chain-bridge-text">${escapeHtml(movie.storyLink || movie.whyItMatters)}</span>
+        </div>
+        ${arrowSvg}
+        <div class="chain-col is-right">
+          <span class="chain-label is-sequel">Unlocks Next</span>
+          <div class="chain-pills">
+            ${sequelPills || '<span class="chain-empty">Saga climax chapter</span>'}
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   /* ------------------------------------------------------------------------
@@ -558,9 +630,16 @@
       document.documentElement.style.setProperty('--aura-a', focusedMovie.palette[0]);
       document.documentElement.style.setProperty('--aura-b', focusedMovie.palette[1]);
 
-      // Update left precision scrubber dots & fill
+      // Update left precision scrubber dots & constellation glow (gold=prereq, sapphire=sequel)
+      const prereqSet = new Set(focusedMovie.watchBefore);
+      const sequelSet = new Set(focusedMovie.leadsInto);
       const dots = els.scrubberTrack.querySelectorAll('.scrubber-dot');
-      dots.forEach((d, i) => d.classList.toggle('is-active', i === closestIdx));
+      dots.forEach((d, i) => {
+        const dotId = d.getAttribute('data-scrub-id');
+        d.classList.toggle('is-active', i === closestIdx);
+        d.classList.toggle('is-prereq', prereqSet.has(dotId));
+        d.classList.toggle('is-sequel', sequelSet.has(dotId));
+      });
       const fillEl = document.getElementById('scrubberLineFill');
       if (fillEl) {
         const pct = visibleMovies.length > 1 ? (closestIdx / (visibleMovies.length - 1)) * 100 : 100;
@@ -711,24 +790,38 @@
       openDossier(movie.id);
     });
 
-    document.body.style.overflow = 'hidden';
+    setPageScrollLock(true);
     els.overlayBackdrop.classList.add('is-open');
     els.dossierDrawer.classList.add('is-open');
     els.dossierDrawer.setAttribute('aria-hidden', 'false');
   }
 
+  function setPageScrollLock(locked) {
+    document.documentElement.style.overflow = locked ? 'hidden' : '';
+    document.body.style.overflow = locked ? 'hidden' : '';
+  }
+
+  function anyOverlayOpen() {
+    return (
+      els.dossierDrawer.classList.contains('is-open') ||
+      els.guideModal.classList.contains('is-open') ||
+      els.webModal.classList.contains('is-open')
+    );
+  }
+
   function closeDossier(restoreScroll = true) {
     els.dossierDrawer.classList.remove('is-open');
     els.dossierDrawer.setAttribute('aria-hidden', 'true');
-    if (restoreScroll && !els.guideModal.classList.contains('is-open')) {
+    if (restoreScroll && !anyOverlayOpen()) {
       els.overlayBackdrop.classList.remove('is-open');
-      document.body.style.overflow = '';
+      setPageScrollLock(false);
     }
   }
 
   function openGuideModal() {
     closeDossier(false);
-    document.body.style.overflow = 'hidden';
+    closeWebModal(false);
+    setPageScrollLock(true);
     els.overlayBackdrop.classList.add('is-open');
     els.guideModal.classList.add('is-open');
     els.guideModal.setAttribute('aria-hidden', 'false');
@@ -737,9 +830,210 @@
   function closeGuideModal(restoreScroll = true) {
     els.guideModal.classList.remove('is-open');
     els.guideModal.setAttribute('aria-hidden', 'true');
-    if (restoreScroll && !els.dossierDrawer.classList.contains('is-open')) {
+    if (restoreScroll && !anyOverlayOpen()) {
       els.overlayBackdrop.classList.remove('is-open');
-      document.body.style.overflow = '';
+      setPageScrollLock(false);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     INTERACTIVE STORY WEB CONSTELLATION MODAL
+     ------------------------------------------------------------------------ */
+  function openWebModal(targetMovieId) {
+    closeDossier(false);
+    closeGuideModal(false);
+    const chosenId = typeof targetMovieId === 'string' && movieById.has(targetMovieId) ? targetMovieId : null;
+    state.webSelectedId = chosenId || state.focusedId || (visibleMovies[0] && visibleMovies[0].id) || 'iron-man';
+    if (chosenId) state.webArc = 'all';
+    setPageScrollLock(true);
+    els.overlayBackdrop.classList.add('is-open');
+    els.webModal.classList.add('is-open');
+    els.webModal.setAttribute('aria-hidden', 'false');
+    renderStoryWeb(true);
+  }
+
+  function closeWebModal(restoreScroll = true) {
+    els.webModal.classList.remove('is-open');
+    els.webModal.setAttribute('aria-hidden', 'true');
+    if (restoreScroll && !anyOverlayOpen()) {
+      els.overlayBackdrop.classList.remove('is-open');
+      setPageScrollLock(false);
+    }
+  }
+
+  function renderStoryWeb(centerSelected = false) {
+    const movies = getOrderedBaseList();
+
+    // Render Storyline Thread Filter Pills
+    els.webArcPills.innerHTML = STORY_ARCS.map((arc) => {
+      const active = state.webArc === arc.id ? 'is-active' : '';
+      return `
+        <button type="button" class="web-arc-btn ${active}" data-web-arc="${arc.id}">
+          <span class="web-arc-dot" style="background:${arc.color}"></span>
+          ${escapeHtml(arc.label)}
+        </button>
+      `;
+    }).join('');
+
+    const stepX = 138;
+    const padX = 76;
+    const width = Math.max(960, padX * 2 + (movies.length - 1) * stepX);
+    const height = 365;
+    const centerY = 188;
+
+    els.webSvg.setAttribute('width', String(width));
+    els.webSvg.setAttribute('height', String(height));
+    els.webSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+    const posMap = new Map();
+    movies.forEach((m, i) => {
+      const x = padX + i * stepX;
+      let yOff = i % 2 === 0 ? -38 : 40;
+      if (m.arcs.includes('avengers') && m.title.startsWith('Avengers')) yOff = -62;
+      posMap.set(m.id, { x, y: centerY + yOff, movie: m, idx: i });
+    });
+
+    const selected = posMap.get(state.webSelectedId)?.movie || movies[0];
+    state.webSelectedId = selected.id;
+
+    let hlSet = null;
+    if (state.webArc !== 'all') {
+      hlSet = new Set(movies.filter((m) => m.arcs.includes(state.webArc)).map((m) => m.id));
+    } else if (selected) {
+      hlSet = new Set([selected.id, ...selected.watchBefore, ...selected.leadsInto]);
+    }
+
+    const parts = [];
+
+    // Phase zone labels along top (pointer-events none so they never occlude nodes)
+    const spans = [];
+    movies.forEach((m, i) => {
+      const key = state.mode === 'chronological' ? m.saga : `Phase ${m.phase}`;
+      const last = spans[spans.length - 1];
+      if (!last || last.key !== key) spans.push({ key, start: i, end: i, saga: m.saga });
+      else last.end = i;
+    });
+
+    spans.forEach((sp, idx) => {
+      const x1 = padX + sp.start * stepX - 48;
+      const x2 = padX + sp.end * stepX + 48;
+      const fill = idx % 2 === 0 ? 'rgba(245,241,232,0.015)' : 'rgba(245,241,232,0.032)';
+      const col = sp.saga === 'Infinity Saga' ? '#D9A441' : '#38BDF8';
+      parts.push(`
+        <rect x="${x1}" y="12" width="${x2 - x1}" height="${height - 24}" rx="8" fill="${fill}" pointer-events="none" />
+        <text x="${(x1 + x2) / 2}" y="29" text-anchor="middle" fill="${col}" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.2" pointer-events="none">${escapeHtml(sp.key.toUpperCase())}</text>
+      `);
+    });
+
+    // Subtle sequential spine
+    let spineD = '';
+    movies.forEach((m, i) => {
+      const p = posMap.get(m.id);
+      if (i === 0) spineD += `M ${p.x} ${p.y}`;
+      else {
+        const prev = posMap.get(movies[i - 1].id);
+        const mx = (prev.x + p.x) / 2;
+        spineD += ` C ${mx} ${prev.y}, ${mx} ${p.y}, ${p.x} ${p.y}`;
+      }
+    });
+    parts.push(`<path d="${spineD}" fill="none" stroke="rgba(245,241,232,0.12)" stroke-width="1.6" pointer-events="none" />`);
+
+    // Story connection Bezier curves
+    const arcObj = STORY_ARCS.find((a) => a.id === state.webArc);
+    movies.forEach((m) => {
+      const from = posMap.get(m.id);
+      m.leadsInto.forEach((tid) => {
+        const to = posMap.get(tid);
+        if (!to) return;
+
+        const isPrereqEdge = tid === selected.id;
+        const isSequelEdge = m.id === selected.id;
+        const isDirect = isPrereqEdge || isSequelEdge;
+        const isArcEdge = state.webArc !== 'all' && m.arcs.includes(state.webArc) && to.movie.arcs.includes(state.webArc);
+
+        if (state.webArc !== 'all' && !isArcEdge && !isDirect) return;
+
+        const dx = Math.abs(to.x - from.x);
+        const lift = Math.min(118, 30 + dx * 0.14);
+        const dir = from.y <= centerY ? -1 : 1;
+        const cpY = centerY + dir * lift;
+        const midX = (from.x + to.x) / 2;
+
+        const stroke = isPrereqEdge
+          ? '#D9A441'
+          : isSequelEdge
+            ? '#38BDF8'
+            : isArcEdge && arcObj
+              ? arcObj.color
+              : 'rgba(245,241,232,0.16)';
+
+        parts.push(`
+          <path d="M ${from.x} ${from.y} Q ${midX} ${cpY} ${to.x} ${to.y}"
+            fill="none"
+            stroke="${stroke}"
+            stroke-opacity="${isDirect ? 0.95 : isArcEdge ? 0.72 : 0.08}"
+            stroke-width="${isDirect ? 2.5 : isArcEdge ? 1.8 : 1}"
+            pointer-events="none"
+            ${isDirect ? '' : 'stroke-dasharray="4 4"'} />
+        `);
+      });
+    });
+
+    // Plot Movie Nodes with generous hit-box covering both circle & title
+    const prereqSet = new Set(selected.watchBefore);
+    const sequelSet = new Set(selected.leadsInto);
+
+    movies.forEach((m) => {
+      const { x, y } = posMap.get(m.id);
+      const isSel = m.id === selected.id;
+      const isPre = prereqSet.has(m.id);
+      const isSeq = sequelSet.has(m.id);
+      const isDim = hlSet && !hlSet.has(m.id);
+
+      const r = isSel ? 19 : m.essential ? 16 : 13;
+      const fill = isSel
+        ? '#D62828'
+        : isPre
+          ? '#B88424'
+          : isSeq
+            ? '#0072D2'
+            : m.saga === 'Infinity Saga'
+              ? '#3A2024'
+              : '#18313D';
+      const stroke = isSel ? '#F5F1E8' : isPre ? '#ECC26C' : isSeq ? '#7DD3FC' : 'rgba(245,241,232,0.32)';
+
+      const above = y < centerY;
+      const ty = above ? y - r - 24 : y + r + 20;
+      const yy = above ? y - r - 10 : y + r + 34;
+      const hitY = above ? ty - 14 : y - r - 6;
+      const hitH = above ? (y + r + 6) - hitY : (yy + 8) - hitY;
+      const shortT = m.title.length > 21 ? m.title.slice(0, 19) + '…' : m.title;
+
+      parts.push(`
+        <g class="web-node ${isDim ? 'is-dimmed' : ''}" data-web-node="${m.id}" tabindex="0" role="button">
+          <rect x="${x - 54}" y="${hitY}" width="108" height="${hitH}" rx="8" fill="transparent" />
+          ${isSel ? `<circle cx="${x}" cy="${y}" r="${r + 6}" fill="none" stroke="#D9A441" stroke-width="1.6" stroke-dasharray="3 3" pointer-events="none" />` : ''}
+          <circle class="web-node-circle" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel || isPre || isSeq ? 2.2 : 1.2}" />
+          <text x="${x}" y="${y + 4}" text-anchor="middle" fill="#FFF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" pointer-events="none">${padSeq(m.activeSeq)}</text>
+          <text x="${x}" y="${ty}" text-anchor="middle" fill="${isSel ? '#ECC26C' : '#F5F1E8'}" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="${isSel || isPre || isSeq ? '700' : '500'}" pointer-events="none">${escapeHtml(shortT)}</text>
+          <text x="${x}" y="${yy}" text-anchor="middle" fill="#8A857C" font-family="JetBrains Mono, monospace" font-size="9.5" pointer-events="none">${m.releaseYear}</text>
+        </g>
+      `);
+    });
+
+    els.webSvg.innerHTML = parts.join('');
+
+    // Update bottom Story Inspector
+    const preNames = selected.watchBefore.map((id) => movieById.get(id)?.title).filter(Boolean);
+    const seqNames = selected.leadsInto.map((id) => movieById.get(id)?.title).filter(Boolean);
+    els.webInspTitle.textContent = `#${padSeq(selected.activeSeq)} · ${selected.title} (${selected.releaseYear})`;
+    els.webInspLink.textContent = selected.storyLink || selected.whyItMatters;
+    els.webInspChain.textContent =
+      `Builds on: ${preNames.length ? preNames.join(', ') : 'None (Origin)'}   ·   Unlocks: ${seqNames.length ? seqNames.join(', ') : 'Saga Climax'}`;
+
+    if (centerSelected && posMap.has(selected.id)) {
+      const targetX = Math.max(0, posMap.get(selected.id).x - els.webScroller.clientWidth / 2);
+      els.webScroller.scrollTo({ left: targetX, behavior: 'smooth' });
     }
   }
 
@@ -854,12 +1148,57 @@
 
     els.openGuideBtn.addEventListener('click', openGuideModal);
     els.heroGuideBtn.addEventListener('click', openGuideModal);
+    els.openWebBtn.addEventListener('click', openWebModal);
     els.closeGuideBtn.addEventListener('click', () => closeGuideModal(true));
     els.closeDrawerBtn.addEventListener('click', () => closeDossier(true));
+    els.closeWebBtn.addEventListener('click', () => closeWebModal(true));
     els.overlayBackdrop.addEventListener('click', () => {
       closeDossier(true);
       closeGuideModal(true);
+      closeWebModal(true);
     });
+
+    els.webJumpTimelineBtn.addEventListener('click', () => {
+      const targetId = state.webSelectedId;
+      closeWebModal(true);
+      if (targetId) scrollToMovie(targetId);
+    });
+
+    // Drag-to-scroll & vertical-wheel-to-horizontal-pan inside Story Web canvas
+    let webDown = false;
+    let webStartX = 0;
+    let webStartLeft = 0;
+    els.webScroller.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.web-node')) return;
+      webDown = true;
+      webStartX = e.pageX - els.webScroller.offsetLeft;
+      webStartLeft = els.webScroller.scrollLeft;
+    });
+    window.addEventListener('mouseup', () => { webDown = false; });
+    els.webScroller.addEventListener('mousemove', (e) => {
+      if (!webDown) return;
+      e.preventDefault();
+      els.webScroller.scrollLeft = webStartLeft - (e.pageX - els.webScroller.offsetLeft - webStartX) * 1.3;
+    });
+    els.webScroller.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        els.webScroller.scrollLeft += delta;
+      },
+      { passive: false }
+    );
+    els.webModal.addEventListener(
+      'wheel',
+      (e) => {
+        if (!e.target.closest('#webScroller')) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
 
     els.hudPrevBtn.addEventListener('click', () => stepByDelta(-1));
     els.hudNextBtn.addEventListener('click', () => stepByDelta(1));
@@ -878,8 +1217,8 @@
       (e) => {
         if (!state.snapEnabled || !visibleMovies.length) return;
         if (e.ctrlKey || e.metaKey) return;
-        if (els.dossierDrawer.classList.contains('is-open') || els.guideModal.classList.contains('is-open')) return;
-        if (e.target.closest('.dossier-drawer, .guide-modal, .filter-bar, select, textarea')) return;
+        if (anyOverlayOpen()) return;
+        if (e.target.closest('.dossier-drawer, .guide-modal, .web-modal, .filter-bar, select, textarea')) return;
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
 
         // Always prevent raw pixel scrolling while in 1-Step mode so inertia never overshoots
@@ -902,11 +1241,42 @@
       renderReel();
     });
 
-    // Global delegated clicks for Reel scenes, Scrubber, Drawer & Guide Modal
+    // Global delegated clicks for Reel scenes, Scrubber, Chain Pills, Story Web, Drawer & Guide Modal
     document.addEventListener('click', (e) => {
       const scrub = e.target.closest('[data-scrub-id]');
       if (scrub) {
         scrollToMovie(scrub.getAttribute('data-scrub-id'));
+        return;
+      }
+
+      const chainJump = e.target.closest('[data-chain-jump]');
+      if (chainJump) {
+        scrollToMovie(chainJump.getAttribute('data-chain-jump'));
+        return;
+      }
+
+      const openWebFor = e.target.closest('[data-open-web-for]');
+      if (openWebFor) {
+        openWebModal(openWebFor.getAttribute('data-open-web-for'));
+        return;
+      }
+
+      const webArcBtn = e.target.closest('[data-web-arc]');
+      if (webArcBtn) {
+        state.webArc = webArcBtn.getAttribute('data-web-arc');
+        renderStoryWeb(false);
+        return;
+      }
+
+      const webNode = e.target.closest('[data-web-node]');
+      if (webNode) {
+        const clickedId = webNode.getAttribute('data-web-node');
+        const clickedMovie = movieById.get(clickedId);
+        state.webSelectedId = clickedId;
+        if (state.webArc !== 'all' && clickedMovie && !clickedMovie.arcs.includes(state.webArc)) {
+          state.webArc = 'all';
+        }
+        renderStoryWeb(false);
         return;
       }
 
@@ -927,7 +1297,6 @@
         const movieId = selectClip.getAttribute('data-select-clip');
         const clipIdx = Number(selectClip.getAttribute('data-clip-idx'));
         state.activeClipByMovie.set(movieId, clipIdx);
-        // If this movie was already playing, switch directly to the new clip
         if (state.playingMovieId === movieId) {
           const movie = movieById.get(movieId);
           state.playingVideoId = movie?.clips?.[clipIdx]?.videoId || null;
@@ -992,11 +1361,12 @@
       if (e.key === 'Escape') {
         closeDossier(true);
         closeGuideModal(true);
+        closeWebModal(true);
         if (els.filterBar.classList.contains('is-open')) els.toggleFilterBtn.click();
         return;
       }
 
-      if (els.dossierDrawer.classList.contains('is-open') || els.guideModal.classList.contains('is-open')) return;
+      if (anyOverlayOpen()) return;
 
       const isNext =
         e.key === 'ArrowDown' ||
