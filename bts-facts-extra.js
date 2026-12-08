@@ -1742,5 +1742,306 @@ Object.assign(MCU_BTS_EXTRA, {
       title: 'Deadpool (2016) Earned 13.5× Its $58M Budget—Changing Hollywood Forever',
       text: 'Grossing $782.6M worldwide on a tiny $58M budget without even releasing in China, Deadpool proved R-rated superhero films could outperform $200M PG-13 tentpoles—paving the way for Logan and Joker.'
     }
+  ],
+  'bridge-moon-knight': [
+    {
+      cat: 'stunt',
+      title: 'The Mummy-Wrapped Moon Knight Suit Contained Over 800 Hand-Placed Fabric Strips',
+      text: 'Costume designer Meghan Kasperlik crafted Moon Knight’s ceremonial armor from real dimensional Egyptian linen bandages embossed with tiny hieroglyphics praising Khonshu—taking months to assemble.'
+    },
+    {
+      cat: 'cast',
+      title: 'Oscar Isaac Took the Role Because Ethan Hawke Said Yes at a Brooklyn Coffee Shop',
+      text: 'Isaac bumped into his real-life Brooklyn neighbor Ethan Hawke at a local café and pitched Arthur Harrow over coffee—Hawke signed on without even reading a script purely to play opposite Isaac.'
+    },
+    {
+      cat: 'stunt',
+      title: 'F. Murray Abraham Voiced 7-Foot Tall Khonshu While a Stunt Performer Walked on Stilts',
+      text: 'On set, tall actor Karim El Hakim wore towering arm-extensions and a bird-skull reference mask so Oscar Isaac could look up into real eyes before Oscar winner F. Murray Abraham recorded Khonshu’s booming voice.'
+    },
+    {
+      cat: 'incident',
+      title: 'Real Egyptologists Verified Every Hieroglyph on the Massive Pyramid Sets',
+      text: 'Director Mohamed Diab—Marvel’s first Egyptian director—brought authentic Cairo street culture, real Egyptian pop music, and academic Egyptologists onto Budapest soundstages so the depiction honored real history.'
+    },
+    {
+      cat: 'money',
+      title: 'Hidden QR Codes Across Episodes Gave Away 1.5 Million+ Free Digital Comics',
+      text: 'Marvel planted tiny scannable QR codes on museum signage and storage lockers across all six episodes—sending millions of curious viewers straight to free classic Moon Knight issues online.'
+    }
+  ],
+  'bridge-she-hulk': [
+    {
+      cat: 'cast',
+      title: 'Mark Ruffalo Mentored Tatiana Maslany in “Hulk Motion-Capture Acting”',
+      text: 'Before cameras rolled, veteran mocap pro Mark Ruffalo spent days coaching Maslany on how to adjust her posture, breathing, and arm weight so VFX animators could translate her subtle comedy timing onto a 6-foot-7 Hulk.'
+    },
+    {
+      cat: 'incident',
+      title: 'Charlie Cox’s Return in the Classic Yellow-and-Red Daredevil Suit Was Kept Secret for Over a Year',
+      text: 'Fans screamed when Episode 8 unveiled Daredevil’s original 1964 comic-book mustard-and-crimson helmet—which Charlie Cox filmed in tight secrecy right after sneaking onto Spider-Man: No Way Home.'
+    },
+    {
+      cat: 'cast',
+      title: 'Megan Thee Stallion Improvised Her Viral Twerking Lesson With She-Hulk',
+      text: 'Grammy winner Megan Thee Stallion—a huge real-life Marvel and anime fan—eagerly flew to set to play herself, turning Episode 3’s post-credits scene into one of the most talked-about TV moments of 2022.'
+    },
+    {
+      cat: 'stunt',
+      title: 'The Real Walt Disney Studios Burbank Lot Doubled as Marvel Studios’ Headquarters',
+      text: 'In the finale’s wild meta-sequence, Jen literally leaps across Disney+ menu thumbnails and storms past the real iconic Team Disney “Seven Dwarfs” headquarters building in Burbank, California.',
+      safe: 'The show’s writers room actually shot real scenes on the Walt Disney Studios Burbank lot to lean into She-Hulk’s comic-accurate comedy premise.'
+    },
+    {
+      cat: 'money',
+      title: 'Its $225M Budget Matched Avengers (2012) Because She-Hulk Was Full-Time CGI',
+      text: 'Unlike Hulk appearing for 15 minutes in an Avengers movie, keeping a photorealistic CGI lead character talking, emoting, and walking through bright fluorescent offices for 9 episodes pushed costs to $25M per episode.'
+    }
+  ],
+  'bridge-werewolf-by-night': [
+    {
+      cat: 'stunt',
+      title: 'Shot Deliberately in Black-and-White to Dodge a Harsh MPAA Gore Rating',
+      text: 'Because bright crimson blood splattering in high-def color would have pushed the special past TV-14, filming in classic 1930s monochrome let Michael Giacchino unleash gloriously visceral monster carnage!'
+    },
+    {
+      cat: 'cast',
+      title: 'Director Michael Giacchino Also Composed the Haunting Orchestral Score Himself',
+      text: 'As one of cinema’s most celebrated composers, Giacchino became the very first Marvel director to both direct the actors on set AND conduct his own chilling vintage monster-movie symphony.'
+    },
+    {
+      cat: 'stunt',
+      title: 'Fake Film-Reel “Cigarette Burns” Were Added by Hand in the Upper Right Corner',
+      text: 'To honor 1930s Universal Dracula and Wolf Man theatrical prints, editors meticulously placed authentic changeover cue marks every 10 minutes as if an old theater projectionist were swapping reels.'
+    },
+    {
+      cat: 'incident',
+      title: 'Man-Thing’s 7-Foot Practical Suit Was So Heavy Crew Built Cooling Fans Inside',
+      text: 'Actor Carey Jones stood inside a massive layered foam, moss, and animatronic-eye Man-Thing costume with real glowing red optics—making Elsa Bloodstone’s wide-eyed reactions 100% genuine.'
+    },
+    {
+      cat: 'money',
+      title: 'Shot in Just 12 Days—Making It Marvel’s Leanest Modern Live-Action Shoot',
+      text: 'While typical Marvel productions run 90 to 120 shooting days, Giacchino’s tight storyboard preparation brought the entire Gothic cult classic home in under two weeks.'
+    }
+  ],
+  'bridge-gotg-holiday': [
+    {
+      cat: 'cast',
+      title: 'James Gunn’s Real-Life Dog Inspired Cosmo the Telekinetic Spacedog’s New Voice',
+      text: 'Oscar nominee Maria Bakalova (Borat Subsequent Moviefilm) voiced and motion-captured Cosmo the Spacedog—giving the Soviet space pup lovable heart ahead of her starring role in Guardians Vol. 3.'
+    },
+    {
+      cat: 'incident',
+      title: 'Chris Pratt Was Genuinely Moved by the Animated Yondu Flashback',
+      text: 'To save time and pay tribute to classic Rankin/Bass Christmas TV specials, Gunn rotoscoped real live-action footage of Michael Rooker (Yondu) and Sean Gunn into gorgeous hand-drawn holiday animation.'
+    },
+    {
+      cat: 'stunt',
+      title: 'Hollywood’s Real TCL Chinese Theatre Walk of Fame Hosted Drax & Mantis',
+      text: 'Dave Bautista and Pom Klementieff walked straight onto Hollywood Boulevard in full green-and-antenna makeup—hilariously brawling with street cosplayers dressed as Captain America and a Gobots robot!'
+    },
+    {
+      cat: 'cast',
+      title: 'Old 97’s Frontman Rhett Miller Co-Wrote “I Don’t Know What Christmas Is” With James Gunn',
+      text: 'Gunn’s favorite alt-country band spent three hours in full alien prosthetics performing the absurdly catchy opening rock song trying to explain Santa Claus through confused alien rumors.'
+    },
+    {
+      cat: 'money',
+      title: 'Filmed Directly Alongside Guardians Vol. 3 to Reuse the Massive Knowhere Set',
+      text: 'Because Marvel had already built an enormous full-scale Knowhere town square for Vol. 3 in Atlanta, decorating it with alien fairy lights let James Gunn produce a cinematic 42-minute special at a fraction of typical cost.'
+    }
+  ],
+  'bridge-secret-invasion': [
+    {
+      cat: 'cast',
+      title: 'Samuel L. Jackson & Ben Mendelsohn’s Chemistry Came From Decades of Friendship',
+      text: 'Their electric Episode 2 train-car showdown—widely praised as the series’ finest scene—was filmed in long unbroken takes letting Jackson and Mendelsohn go toe-to-toe like classic stage actors.'
+    },
+    {
+      cat: 'incident',
+      title: 'Olivia Colman Personally Helped Design Sonya Falsworth’s Iconic Red Trench Coat',
+      text: 'Determined to stand out against gritty gray London espionage backdrops, Colman pushed for bright tailored crimson coats and a relentlessly cheerful smile while interrogating spies.'
+    },
+    {
+      cat: 'stunt',
+      title: 'The Tense Moscow Plaza Explosion Was Actually Filmed in Historic Halifax, England',
+      text: 'Production transformed Halifax’s 18th-century Piece Hall courtyard with Cyrillic banners and Russian market stalls—drawing thousands of amazed local Yorkshire onlookers.'
+    },
+    {
+      cat: 'cast',
+      title: 'Emilia Clarke Learned Intricate Skrull Facial-Transformation Timing on Set',
+      text: 'Game of Thrones star Emilia Clarke spent hours studying Ben Mendelsohn’s subtle jaw and posture quirks so viewers could subconsciously sense when characters might be Skrull impostors.',
+      safe: 'Game of Thrones star Emilia Clarke worked closely with dialect and movement coaches to bring fierce intensity to rebel Skrull agent G’iah.'
+    },
+    {
+      cat: 'money',
+      title: 'Extensive Reshoots Pushed Its 6-Episode Budget Past $212 Million',
+      text: 'UK corporate tax filings revealed Secret Invasion cost roughly $212M—exceeding the entire theatrical budget of Captain America: The Winter Soldier and sparking Marvel’s major pivot toward leaner TV budgets.'
+    }
+  ],
+  'bridge-echo': [
+    {
+      cat: 'stunt',
+      title: 'The Bone-Crunching Episode 1 Daredevil Brawl Was Filmed as a True Continuous One-Take',
+      text: 'Inspired by Netflix Daredevil’s legendary hallway fights, Alaqua Cox and Charlie Cox rehearsed for weeks to pull off a breathless single-shot warehouse clash with zero hidden CGI cuts.'
+    },
+    {
+      cat: 'cast',
+      title: 'ASL Interpreters Worked Inside Every Department on Set—Not Just Near the Actors',
+      text: 'To build a genuinely accessible workplace for Alaqua Cox and deaf crew members, Marvel hired full-time American Sign Language interpreters across camera, stunts, wardrobe, and hair/makeup teams.'
+    },
+    {
+      cat: 'incident',
+      title: 'Vincent D’Onofrio Wore a Weighted Muscle Suit to Restore Kingpin’s Towering Silhouette',
+      text: 'Alongside gaining bulk naturally, D’Onofrio worked with prosthetic designers so Wilson Fisk physically towered over every doorway and interrogation room in Oklahoma.'
+    },
+    {
+      cat: 'stunt',
+      title: 'Choctaw Elders Blessed the Production & Crafted Authentic Powwow Regalia by Hand',
+      text: 'Native artisans from the Choctaw Nation of Oklahoma hand-beaded Maya’s final ancestral regalia and advised on the traditional stickball match opening Episode 1.'
+    },
+    {
+      cat: 'money',
+      title: 'Cost Only $40M—Proving Gritty Street-Level Marvel TV Didn’t Need $200M Budgets',
+      text: 'Coming in at a fraction of earlier Disney+ series, Echo’s $40M production cost became the financial blueprint that unlocked leaner shows like Agatha All Along.'
+    }
+  ],
+  'bridge-agatha': [
+    {
+      cat: 'stunt',
+      title: 'The Entire Witches’ Road Forest Was Built Practically Inside an Atlanta Soundstage',
+      text: 'Instead of actors squinting at green curtains, production designer John Collins constructed a sprawling misty woodland complete with real dirt paths, twisted trees, glowing mushrooms, and custom period trial houses.'
+    },
+    {
+      cat: 'cast',
+      title: 'Broadway Legend Patti LuPone Refused to Fake Singing—Everything Was Recorded Live',
+      text: 'Three-time Tony winner Patti LuPone, Kathryn Hahn, and Sasheer Zamata sang “The Ballad of the Witches’ Road” live together on set in 4-part harmony—written by Frozen Oscar winners Kristen Anderson-Lopez & Robert Lopez.'
+    },
+    {
+      cat: 'incident',
+      title: 'Filmed on Warner Bros. Ranch’s Historic “Blondie Street” Just Months Before It Was Demolished',
+      text: 'Returning to Westview’s exact suburban WandaVision neighborhood made Agatha All Along one of the very last productions ever filmed on Burbank’s legendary 1930s backlot street before bulldozers arrived in late 2023.'
+    },
+    {
+      cat: 'cast',
+      title: 'Aubrey Plaza Took the Role Primarily to Act Opposite Her Close Friend Kathryn Hahn',
+      text: 'Parks and Recreation co-stars Plaza and Hahn hadn’t shared the screen in years—and their fierce, darkly funny chemistry powered the show’s biggest emotional gut-punch.',
+      safe: 'Parks and Recreation co-stars Aubrey Plaza and Kathryn Hahn leaped at the chance to reunite on screen—bringing electric, darkly funny chemistry to every scene together.'
+    },
+    {
+      cat: 'money',
+      title: 'Outperformed Shows Costing 5× More—Changing Marvel Television Strategy Overnight',
+      text: 'Costing under $40M while pulling over 9.3 million premiere-week views and soaring finale retention, Agatha All Along became Disney+’s most profitable live-action Marvel series per dollar spent.'
+    }
+  ],
+  'bridge-daredevil-born-again': [
+    {
+      cat: 'incident',
+      title: 'Charlie Cox & Vincent D’Onofrio Championed Bringing Back Foggy & Karen',
+      text: 'When Marvel Studios reviewed early Season 1 footage and pivoted toward honoring the beloved Netflix canon, Cox and D’Onofrio enthusiastically welcomed Deborah Ann Woll, Elden Henson, and Jon Bernthal back on set.'
+    },
+    {
+      cat: 'stunt',
+      title: 'The Brutal Opening Bar-to-Rooftop Fight Paid Direct Homage to Netflix’s Hallway Legacy',
+      text: 'Directed by Loki & Moon Knight duo Justin Benson and Aaron Moorhead, the opening clash with Bullseye blended smoky dive-bar brawling with dizzying stairwell combat filmed largely in-camera.'
+    },
+    {
+      cat: 'cast',
+      title: 'Jon Bernthal Insisted Frank Castle Stay Unapologetically Raw and Unfiltered',
+      text: 'Bernthal famously declined early softer drafts until showrunner Dario Scardapane (a writer on Netflix’s The Punisher) took over—ensuring Frank Castle’s violent reunion with Matt Murdock hit full TV-MA force.'
+    },
+    {
+      cat: 'incident',
+      title: 'Real New York City Hall & Yonkers Courthouses Anchored Mayor Fisk’s Political Arc',
+      text: 'Executive producer Sana Amanat insisted on filming across real NYC boroughs—Harlem, Brooklyn, Queens, and Yonkers—so Wilson Fisk’s populist rise to Mayor felt frighteningly believable.'
+    },
+    {
+      cat: 'money',
+      title: 'Greenlit Immediately for Seasons 2 & 3 as Marvel’s New Flagship Annual Drama',
+      text: 'Breaking from one-and-done Disney+ miniseries, Marvel Television committed to yearly multi-season Daredevil runs—airing Season 1 in March 2025 and Season 2 right on schedule in March 2026!'
+    }
+  ],
+  'bridge-ironheart': [
+    {
+      cat: 'stunt',
+      title: 'Dominique Thorne Wore a Real Mechanical Ironheart Suit Weighing Dozens of Pounds',
+      text: 'Built by Legacy Effects (the same workshop behind Robert Downey Jr.’s original 2008 Iron Man suit), the physical Mark armor gave Dominique authentic weight and real metallic reflections on Chicago streets.'
+    },
+    {
+      cat: 'cast',
+      title: 'Dominique Thorne Originally Auditioned for Shuri in Black Panther (2018)',
+      text: 'Years before Ironheart existed, Marvel casting director Sarah Finn remembered Dominique’s electrifying Shuri screen test—and called her straight out of college without even requiring a new audition for Riri Williams!'
+    },
+    {
+      cat: 'incident',
+      title: 'Real South Side Chicago Restaurants & Landmarks Star Alongside Riri Williams',
+      text: 'Chicago-born director Sam Bailey insisted on shooting on location across real Chicago neighborhoods—including the famous White Castle and historic brick workshops—rather than faking Chicago in Atlanta.'
+    },
+    {
+      cat: 'cast',
+      title: 'Alden Ehrenreich Secretly Played the Son of Iron Man 1’s Original Villain Obadiah Stane',
+      text: 'Tying Phase 5’s finale all the way back to 2008’s Iron Man, Solo star Alden Ehrenreich portrayed tech-black-market prodigy Ezekiel Stane—bringing Tony Stark’s very first nemesis full circle!',
+      safe: 'Solo: A Star Wars Story star Alden Ehrenreich joined the cast in a secretive tech-genius role loaded with deep callbacks to 2008’s very first Iron Man movie.'
+    },
+    {
+      cat: 'money',
+      title: 'Bridged Science & Sorcery as the Official Closing Chapter of MCU Phase 5',
+      text: 'Executive-produced by Ryan Coogler’s Proximity Media, Ironheart wrapped Phase 5 by proving a $100M series could combine street-level engineering grit with full supernatural MCU stakes.'
+    }
+  ],
+  'bridge-wonder-man': [
+    {
+      cat: 'cast',
+      title: 'Shang-Chi Director Destin Daniel Cretton Hand-Crafted It as a Love Letter to Actors',
+      text: 'Teaming with Brooklyn Nine-Nine writer Andrew Guest, Cretton built Wonder Man around the hilarious, heartbreaking realities of Hollywood auditions—making it unlike any superhero series ever filmed.'
+    },
+    {
+      cat: 'incident',
+      title: 'Shot on Real Active Hollywood Soundstages & Los Angeles Audition Rooms',
+      text: 'Rather than flying to Atlanta or London, Wonder Man filmed directly across Los Angeles landmarks and historic movie lots—turning Tinseltown itself into Simon Williams’s obstacle course.'
+    },
+    {
+      cat: 'cast',
+      title: 'Sir Ben Kingsley Now Holds One of the Longest-Running Supporting Comedy Arcs in MCU History',
+      text: 'Debuting in Iron Man 3 (2013), starring in Marvel One-Shot All Hail the King (2014), stealing Shang-Chi (2021), and co-starring in Wonder Man (2026), Trevor Slattery has spanned 13 years of MCU comedy!'
+    },
+    {
+      cat: 'stunt',
+      title: 'Yahya Abdul-Mateen II Blended Practical Physical Comedy With Subtle Ionic VFX',
+      text: 'Because Simon Williams is desperately trying to HIDE his massive ionic energy powers on Hollywood sets, the crew choreographed hilarious near-miss stunts where Simon pretends his super-strength is just lucky timing.'
+    },
+    {
+      cat: 'money',
+      title: 'Scored a Landmark Comedy Lead Emmy Nomination Under Marvel’s Spotlight Banner',
+      text: 'Yahya Abdul-Mateen II’s Emmy nomination for Lead Actor in a Comedy Series proved Marvel Television’s genre-bending character experiments could compete head-to-head with prestige streaming comedies.'
+    }
+  ],
+  'bridge-visionquest': [
+    {
+      cat: 'stunt',
+      title: 'No Generative AI Was Used Anywhere on Set—Despite Being a Show About Artificial Intelligence',
+      text: 'Showrunner Terry Matalas proudly confirmed every surreal Escher-like staircase, glowing circuit floorboard, and code-filled book in Vision’s AI Mindspace was crafted 100% by human artists at Pinewood Studios.'
+    },
+    {
+      cat: 'incident',
+      title: 'James Spader Improvised Ultron Calling Vision’s House “The Psilocybin Collection From IKEA”',
+      text: 'Stepping back into Ultron’s shoes for the first time since 2015’s Age of Ultron, James Spader cracked up the entire Pinewood stage improvising witty deadpan jabs with Paul Bettany and Terry Matalas!'
+    },
+    {
+      cat: 'cast',
+      title: 'Brought Back Faran Tahir as Raza—The Very First Villain of the Entire MCU From 2008’s Iron Man!',
+      text: 'Eighteen years after Ten Rings leader Raza kidnapped Tony Stark in an Afghan cave in Iron Man (2008), Faran Tahir triumphantly reprised his role—linking Phase 6 straight back to MCU movie #01!'
+    },
+    {
+      cat: 'stunt',
+      title: 'Paul Bettany’s Favorite Prop Was a Working “Pixelated Fireplace” Inside the Living Room',
+      text: 'Every fixture in Vision’s Mindspace subtly reminded viewers he was inside a computer mind—including a digital flickering voxel fire that Bettany loved pretending to warm his hands beside between takes.'
+    },
+    {
+      cat: 'money',
+      title: 'Completed a 5-Year, 3-Series Narrative Trilogy Leading Straight Into Avengers: Doomsday',
+      text: 'Spanning WandaVision (2021), Agatha All Along (2024), and VisionQuest (2026), the 26-episode trilogy stands as the most ambitious long-form character saga Marvel Television has ever crafted.'
+    }
   ]
 });

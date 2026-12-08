@@ -1,20 +1,21 @@
 /* ==========================================================================
    MARVEL ORDER — Enriched Lore, 15-Second Spoiler-Free Recaps,
-   Chronological Era Dividers, 8 Disney+ & Multiverse Bridges & Fan Ranks
+   Chronological Era Dividers, 16 Official Disney+ Series & Specials +
+   3 Legacy Multiverse Bridges, Story Edge Notes & Fan Ranks
    ========================================================================== */
 
 const ORDER_EXPLAINERS = {
   release: {
     badge: 'RELEASE ORDER · RECOMMENDED FOR FIRST-TIMERS',
-    text: 'Theatrical order (2008–2027) — Watch exactly how audiences experienced it. Preserves every plot twist, mystery, and post-credits reveal.'
+    text: 'Theatrical & official Disney+ release order (2008–2027) — Watch every film and character-intro series in the exact sequence audiences experienced them, preserving every twist.'
   },
   chronological: {
     badge: 'TIMELINE ORDER · IN-UNIVERSE HISTORY (1942 → MULTIVERSE)',
-    text: 'Chronological story order from WWII forward — Best for rewatches! Watch for the amber Spoiler-Shield tags on 1995 & 2016 post-credits scenes.'
+    text: 'Chronological story order from WWII forward — Weaves films and official Disney+ series into in-universe history. Best for rewatches! Watch for amber Spoiler-Shield tags.'
   },
   essential: {
-    badge: '26 ESSENTIALS · FAST-TRACK SPINE (~56 HRS)',
-    text: 'The core Avengers, Infinity Stones, and Multiverse spine — Skips standalone detours while keeping every major crossover crystal clear.'
+    badge: '26 ESSENTIALS · FAST-TRACK MOVIE SPINE (~56 HRS)',
+    text: 'The lean 26-film Avengers, Infinity Stones, and Multiverse spine — Pure theatrical sprint! Switch to Release or Timeline Order anytime for all 16 official Disney+ series.'
   },
   custom: {
     badge: 'MY CUSTOM WATCH PATH',
@@ -23,12 +24,12 @@ const ORDER_EXPLAINERS = {
 };
 
 const FAN_RANKS = [
-  { min: 0, title: 'S.H.I.E.L.D. Recruit', badge: 'LEVEL 1', color: '#9CA3AF', nextAt: 5 },
-  { min: 5, title: 'Field Agent', badge: 'LEVEL 4', color: '#38BDF8', nextAt: 12 },
-  { min: 12, title: 'Earth’s Mightiest Avenger', badge: 'LEVEL 7', color: '#D62828', nextAt: 22 },
-  { min: 22, title: 'Infinity Saga Veteran', badge: 'OMEGA', color: '#D9A441', nextAt: 32 },
-  { min: 32, title: 'Sorcerer Supreme', badge: 'MYSTIC', color: '#34B374', nextAt: 40 },
-  { min: 40, title: 'The Watcher', badge: 'MULTIVERSE', color: '#ECC26C', nextAt: 48 }
+  { min: 0, title: 'S.H.I.E.L.D. Recruit', badge: 'LEVEL 1', color: '#9CA3AF', nextAt: 6 },
+  { min: 6, title: 'Field Agent', badge: 'LEVEL 4', color: '#38BDF8', nextAt: 15 },
+  { min: 15, title: 'Earth’s Mightiest Avenger', badge: 'LEVEL 7', color: '#D62828', nextAt: 26 },
+  { min: 26, title: 'Infinity Saga Veteran', badge: 'OMEGA', color: '#D9A441', nextAt: 38 },
+  { min: 38, title: 'Sorcerer Supreme', badge: 'MYSTIC', color: '#34B374', nextAt: 50 },
+  { min: 50, title: 'The Watcher', badge: 'MULTIVERSE', color: '#ECC26C', nextAt: 59 }
 ];
 
 const MCU_ENRICHMENT = {
@@ -534,12 +535,18 @@ const MCU_ENRICHMENT = {
 };
 
 /* --------------------------------------------------------------------------
-   8 ESSENTIAL DISNEY+ SERIES & LEGACY MULTIVERSE BRIDGES (OPTIONAL TOGGLE)
+   16 OFFICIAL DISNEY+ MCU SERIES & SPECIALS + 3 LEGACY MULTIVERSE BRIDGES
+   Included in the main Release & Timeline mix by default so viewers get
+   complete character introductions (WandaVision → Agatha → VisionQuest,
+   Loki, Falcon & Winter Soldier, Hawkeye, Moon Knight, Ms. Marvel, She-Hulk,
+   Werewolf by Night, GotG Holiday Special, Secret Invasion, Echo,
+   Daredevil: Born Again, Ironheart, Wonder Man).
    -------------------------------------------------------------------------- */
 const MCU_BRIDGES = [
   {
     id: 'bridge-wandavision',
     isBridge: true,
+    isSeries: true,
     bridgeType: 'Disney+ Series · 9 Eps',
     title: 'WandaVision',
     releaseYear: 2021,
@@ -553,15 +560,16 @@ const MCU_BRIDGES = [
     director: 'Matt Shakman',
     disneyUrl: 'https://www.disneyplus.com/browse/entity-90affd1f-0851-48bc-9cab-c142d5c9c20c',
     palette: ['#5A1424', '#D62828'],
-    heroes: ['Scarlet Witch', 'Vision', 'Monica Rambeau'],
-    arcs: ['multiverse'],
+    heroes: ['Scarlet Witch', 'Vision', 'Monica Rambeau', 'Agatha Harkness'],
+    arcs: ['multiverse', 'series'],
     artifact: 'The Darkhold · Chaos Magic',
+    starterHook: 'Shortly after Endgame, Wanda Maximoff and Vision appear to be living an idyllic suburban life through decades of classic TV sitcoms — until unsettling cracks shatter the illusion.',
     hook: 'Grieving after Endgame, Wanda Maximoff traps a New Jersey town inside decades of classic sitcom TV — until reality cracks.',
-    whyItMatters: 'Essential bridge before Doctor Strange 2 and The Marvels: reveals Wanda’s full Scarlet Witch transformation and Monica Rambeau’s powers.',
-    storyLink: 'Transforms Wanda into the Scarlet Witch and grants Monica Rambeau her light powers',
-    postCredits: 'Mid-credits links Monica to Nick Fury in space; post-credits shows Wanda studying the Darkhold.',
+    whyItMatters: 'Essential intro to Wanda’s Scarlet Witch era, Monica Rambeau’s superpowers, Agatha Harkness, and the rebooted Vision — launching the WandaVision → Agatha All Along → VisionQuest trilogy.',
+    storyLink: 'Transforms Wanda into the Scarlet Witch, empowers Monica Rambeau, and launches the Agatha & VisionQuest trilogy',
+    postCredits: 'Mid-credits links Monica to Nick Fury in space; post-credits shows Wanda studying an ancient spellbook.',
     watchBefore: ['avengers-endgame'],
-    leadsInto: ['doctor-strange-2', 'the-marvels'],
+    leadsInto: ['doctor-strange-2', 'the-marvels', 'bridge-agatha', 'bridge-visionquest'],
     clips: [
       { tag: 'Official Trailer', title: 'WandaVision — Official Disney+ Trailer', videoId: 'AD7s_jQOCrQ' }
     ],
@@ -572,13 +580,14 @@ const MCU_BRIDGES = [
     ],
     lore: {
       easterEgg: 'Every fake TV commercial inside the sitcoms replays a specific trauma from Wanda’s MCU history (Stark toaster, Strucker watch, Lagos paper towels).',
-      cameo: 'Evan Peters (Fox X-Men’s Quicksilver) appears in a meta-casting twist as "Ralph Bohner."',
+      cameo: 'Evan Peters (Fox X-Men’s Quicksilver) appears in a meta-casting twist as "Ralph Bohner," while S.W.O.R.D. unleashes White Vision — setting up VisionQuest.',
       comicOrigin: 'Inspired by House of M (2005) and Tom King’s Vision — Marvel Studios’ very first Disney+ series.'
     }
   },
   {
     id: 'bridge-falcon-winter-soldier',
     isBridge: true,
+    isSeries: true,
     bridgeType: 'Disney+ Series · 6 Eps',
     title: 'The Falcon and the Winter Soldier',
     releaseYear: 2021,
@@ -593,10 +602,11 @@ const MCU_BRIDGES = [
     disneyUrl: 'https://www.disneyplus.com/browse/entity-3c08a31a-2350-4aaf-90d0-88def4c551bf',
     palette: ['#183654', '#C0392B'],
     heroes: ['Captain America', 'Bucky Barnes'],
-    arcs: ['cap'],
+    arcs: ['cap', 'series'],
     artifact: 'Vibranium Shield · Super Soldier Serum',
+    starterHook: 'Six months after Endgame, Sam Wilson and Bucky Barnes confront what Captain America’s shield truly represents in a chaotic post-Blip world.',
     hook: 'Six months after Endgame, Sam Wilson and Bucky Barnes confront what Captain America’s shield truly represents in a chaotic post-Blip world.',
-    whyItMatters: 'Direct bridge to both Captain America: Brave New World (Sam’s mantle) and Thunderbolts* (U.S. Agent & Valentina).',
+    whyItMatters: 'Properly introduces Sam Wilson stepping into Captain America’s mantle (Brave New World), Joaquin Torres (new Falcon), U.S. Agent, and Valentina (Thunderbolts*).',
     storyLink: 'Passes Captain America’s mantle to Sam Wilson and introduces U.S. Agent & Valentina',
     postCredits: 'Finale mid-credits reveals Sharon Carter’s secret Power Broker agenda.',
     watchBefore: ['avengers-endgame', 'captain-america-3'],
@@ -618,6 +628,7 @@ const MCU_BRIDGES = [
   {
     id: 'bridge-loki',
     isBridge: true,
+    isSeries: true,
     bridgeType: 'Disney+ Series · S1–S2',
     title: 'Loki (Seasons 1 & 2)',
     releaseYear: 2021,
@@ -632,10 +643,11 @@ const MCU_BRIDGES = [
     disneyUrl: 'https://www.disneyplus.com/browse/entity-8f8c5cbb-e5ba-4285-9e2c-86abcac9fd50',
     palette: ['#134E3A', '#D9A441'],
     heroes: ['Loki'],
-    arcs: ['multiverse', 'thor'],
+    arcs: ['multiverse', 'cosmic', 'series'],
     artifact: 'Sacred Timeline · TVA Loom',
+    starterHook: 'After slipping away with the Tesseract in Endgame, an alternate 2012 Loki is arrested by the mysterious Time Variance Authority — uncovering who really polices reality.',
     hook: 'After slipping away with the Tesseract in Endgame, an alternate 2012 Loki is arrested by the Time Variance Authority — and shatters the Multiverse open.',
-    whyItMatters: 'The single most important series of the Multiverse Saga: explains branching timelines, the TVA (Deadpool & Wolverine), and Loki’s glorious destiny.',
+    whyItMatters: 'The single most important series of the Multiverse Saga: explains branching timelines, introduces Mobius, Sylvie & the TVA (Deadpool & Wolverine), and reshapes Loki’s destiny.',
     storyLink: 'Shatters the Sacred Timeline open and introduces the TVA governing the entire Multiverse',
     postCredits: 'S1 finale confirms Season 2; S2 finale reshapes the Multiverse into Yggdrasil’s living tree.',
     watchBefore: ['avengers-endgame'],
@@ -657,6 +669,7 @@ const MCU_BRIDGES = [
   {
     id: 'bridge-hawkeye',
     isBridge: true,
+    isSeries: true,
     bridgeType: 'Disney+ Series · 6 Eps',
     title: 'Hawkeye',
     releaseYear: 2021,
@@ -670,15 +683,16 @@ const MCU_BRIDGES = [
     director: 'Rhys Thomas · Bert & Bertie',
     disneyUrl: 'https://www.disneyplus.com/browse/entity-128482e8-a9bc-4289-9c0d-83a975d823f3',
     palette: ['#4A1E6B', '#D9A441'],
-    heroes: ['Hawkeye', 'Yelena Belova'],
-    arcs: ['avengers'],
+    heroes: ['Hawkeye', 'Kate Bishop', 'Yelena Belova', 'Echo'],
+    arcs: ['avengers', 'series'],
     artifact: 'Ronin Suit · Trick Arrows',
+    starterHook: 'Clint Barton just wants to make it home to his family for Christmas — until an eager young archer named Kate Bishop stumbles right into his hidden past.',
     hook: 'Clint Barton just wants to make it home for Christmas — until an eager young archer named Kate Bishop stumbles into his Ronin past.',
-    whyItMatters: 'Passes the Hawkeye torch to Kate Bishop (seen recruiting in The Marvels), continues Yelena Belova’s story, and brings Kingpin into MCU canon.',
-    storyLink: 'Passes the archer torch to Kate Bishop, follows up Black Widow, and brings Kingpin back',
+    whyItMatters: 'Introduces fan-favorite Kate Bishop (recruited in The Marvels) and Maya Lopez (Echo), continues Yelena Belova’s post-Black Widow arc, and brings Kingpin into the MCU.',
+    storyLink: 'Passes the archer torch to Kate Bishop, debuts Echo, follows up Black Widow, and brings Kingpin back',
     postCredits: 'Full Broadway performance of "Save the City" from Rogers: The Musical!',
     watchBefore: ['avengers-endgame', 'black-widow'],
-    leadsInto: ['the-marvels', 'thunderbolts'],
+    leadsInto: ['bridge-echo', 'the-marvels', 'thunderbolts'],
     clips: [
       { tag: 'Official Trailer', title: 'Hawkeye — Official Disney+ Trailer', videoId: 'H_c_ENwXXuU' }
     ],
@@ -696,6 +710,7 @@ const MCU_BRIDGES = [
   {
     id: 'bridge-legacy-spiderman-tobey',
     isBridge: true,
+    isLegacy: true,
     bridgeType: 'Legacy Multiverse · 2002–2007',
     title: 'Spider-Man Trilogy (Tobey Maguire)',
     releaseYear: 2002,
@@ -712,6 +727,7 @@ const MCU_BRIDGES = [
     heroes: ['Spider-Man'],
     arcs: ['spiderman', 'multiverse'],
     artifact: 'Green Goblin · Doc Ock · Sandman',
+    starterHook: 'The beloved Sam Raimi trilogy that launched modern superhero cinema — and crosses directly into Earth-616 in Spider-Man: No Way Home.',
     hook: 'The beloved Sam Raimi trilogy that launched modern superhero cinema — and crosses directly into Earth-616 in Spider-Man: No Way Home.',
     whyItMatters: 'Watching even Spider-Man (2002) & Spider-Man 2 (2004) makes Green Goblin, Doc Ock, and Tobey’s entrance in No Way Home pure cinema magic.',
     storyLink: 'Origin universe of Green Goblin, Doc Ock, Sandman & Tobey Maguire’s Peter Parker',
@@ -735,6 +751,7 @@ const MCU_BRIDGES = [
   {
     id: 'bridge-legacy-spiderman-andrew',
     isBridge: true,
+    isLegacy: true,
     bridgeType: 'Legacy Multiverse · 2012–2014',
     title: 'The Amazing Spider-Man 1 & 2 (Andrew Garfield)',
     releaseYear: 2012,
@@ -751,6 +768,7 @@ const MCU_BRIDGES = [
     heroes: ['Spider-Man'],
     arcs: ['spiderman', 'multiverse'],
     artifact: 'Lizard · Electro · Gwen Stacy',
+    starterHook: 'Andrew Garfield’s witty, heartbroken Peter Parker battles Lizard and Electro on Earth-120703 — setting up his unforgettable redemption in No Way Home.',
     hook: 'Andrew Garfield’s witty, heartbroken Peter Parker battles Lizard and Electro on Earth-120703 — setting up his unforgettable redemption in No Way Home.',
     whyItMatters: 'Gives emotional weight to Andrew Garfield’s biggest tearjerker moment in Spider-Man: No Way Home alongside Electro and Lizard.',
     storyLink: 'Origin universe of Electro, Lizard & Andrew Garfield’s Peter Parker redemption arc',
@@ -772,8 +790,50 @@ const MCU_BRIDGES = [
     }
   },
   {
+    id: 'bridge-moon-knight',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Series · 6 Eps',
+    title: 'Moon Knight',
+    releaseYear: 2022,
+    timelineYear: 'Spring 2025',
+    releaseOrder: 27.5,
+    chronoOrder: 28.4,
+    phase: 4,
+    saga: 'Multiverse Saga',
+    runtimeMin: 287,
+    essential: false,
+    director: 'Mohamed Diab · Justin Benson & Aaron Moorhead',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-330062c7-20c5-45e1-b6c5-e1e096055d75',
+    palette: ['#1E293B', '#D9A441'],
+    heroes: ['Moon Knight'],
+    arcs: ['series'],
+    artifact: 'Scarab of Ammit · Khonshu’s Suit',
+    starterHook: 'Mild-mannered London museum gift-shop clerk Steven Grant wakes up with mysterious blackouts and memories of another life — discovering he shares a body with an ancient Egyptian god’s armored avatar.',
+    hook: 'Steven Grant discovers he shares his body with mercenary Marc Spector — and together they serve as the armored Fist of the Egyptian Moon God Khonshu.',
+    whyItMatters: 'Zero-homework standalone origin introducing Oscar Isaac’s dual-identity hero Moon Knight, Egyptian mythology, and Layla El-Faouly (Scarlet Scarab) to the MCU.',
+    storyLink: 'Introduces Moon Knight, Scarlet Scarab, and the Egyptian Pantheon to the supernatural MCU',
+    postCredits: 'Finale mid-credits reveals a startling third personality still working quietly for Khonshu.',
+    watchBefore: [],
+    leadsInto: [],
+    clips: [
+      { tag: 'Official Trailer', title: 'Moon Knight — Official Disney+ Trailer', videoId: 'BNnk3AvyWF0' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'Pure standalone Marvel thriller — zero prior films or shows required to dive straight in.',
+      'Follows Steven Grant and Marc Spector racing across London and Cairo against cult leader Arthur Harrow.'
+    ],
+    lore: {
+      easterEgg: 'Scanning the tiny QR codes hidden on museum walls and storage doors throughout the series originally unlocked free classic Moon Knight digital comics!',
+      cameo: 'Oscar Isaac’s real-life brother Michael Hernandez acted as his physical scene partner so Steven and Marc could argue face-to-face in mirrors.',
+      comicOrigin: 'Blends Doug Moench’s 1975 debut with Jeff Lemire & Greg Smallwood’s mind-bending 2016 psychological run — introducing Jake Lockley in the mid-credits.'
+    }
+  },
+  {
     id: 'bridge-ms-marvel',
     isBridge: true,
+    isSeries: true,
     bridgeType: 'Disney+ Series · 6 Eps',
     title: 'Ms. Marvel',
     releaseYear: 2022,
@@ -788,12 +848,13 @@ const MCU_BRIDGES = [
     disneyUrl: 'https://www.disneyplus.com/browse/entity-7bf8d7e6-9739-4fee-86c0-f4afc48b152c',
     palette: ['#1D3557', '#E63946'],
     heroes: ['Ms. Marvel', 'Captain Marvel'],
-    arcs: ['multiverse'],
-    artifact: 'Quantum Bangle · Mutant Gene',
+    arcs: ['multiverse', 'series'],
+    artifact: 'Quantum Bangle · Cosmic Light',
+    starterHook: 'Jersey City teen and Captain Marvel superfan Kamala Khan puts on her great-grandmother’s mysterious heirloom bangle — unlocking dazzling cosmic hard-light powers.',
     hook: 'Jersey City teen and Captain Marvel superfan Kamala Khan unlocks cosmic hard-light powers from an heirloom bangle — and discovers she’s a mutant.',
-    whyItMatters: 'Direct prequel to The Marvels (literally ending mid-scene where The Marvels begins!) and drops the first official MCU mutant reveal.',
+    whyItMatters: 'Direct prequel to The Marvels (literally ending mid-scene where The Marvels begins!) and introduces Kamala Khan’s beloved family & powers.',
     storyLink: 'Introduces Kamala Khan, the Quantum Bangle & the MCU’s first mutant reveal',
-    postCredits: 'Finale mid-credits swaps Kamala out of her bedroom straight with Carol Danvers — launching The Marvels!',
+    postCredits: 'Finale mid-credits triggers a sudden cosmic swap inside Kamala’s bedroom — launching straight into The Marvels!',
     watchBefore: ['captain-marvel', 'avengers-endgame'],
     leadsInto: ['the-marvels'],
     clips: [
@@ -811,14 +872,220 @@ const MCU_BRIDGES = [
     }
   },
   {
+    id: 'bridge-she-hulk',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Series · 9 Eps',
+    title: 'She-Hulk: Attorney at Law',
+    releaseYear: 2022,
+    timelineYear: 'Spring–Summer 2025',
+    releaseOrder: 29.4,
+    chronoOrder: 29.2,
+    phase: 4,
+    saga: 'Multiverse Saga',
+    runtimeMin: 300,
+    essential: false,
+    director: 'Kat Coiro · Anu Valia',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-b1c3c897-b925-4236-88e4-1ceed3623a46',
+    palette: ['#14532D', '#84CC16'],
+    heroes: ['She-Hulk', 'Hulk', 'Wong', 'Daredevil'],
+    arcs: ['avengers', 'series'],
+    artifact: 'Gamma Blood · Superhuman Law Division',
+    starterHook: 'Los Angeles prosecutor Jennifer Walters accidentally absorbs her cousin Bruce Banner’s gamma blood — forcing her to juggle dating, 6-foot-7 green strength, and defending superhumans in court.',
+    hook: 'Lawyer Jennifer Walters inherits Hulk powers from cousin Bruce Banner and heads a Superhuman Law Division — breaking the fourth wall all the way to Marvel Studios itself.',
+    whyItMatters: 'Introduces Tatiana Maslany’s sharp-witted She-Hulk, updates Hulk & Abomination’s storylines, features Wong and Daredevil’s lighter return, and debuts Hulk’s son Skaar.',
+    storyLink: 'Introduces She-Hulk & Hulk’s son Skaar while crossing paths with Bruce Banner, Wong, Abomination & Daredevil',
+    postCredits: 'Several episodes hide hilarious post-credits comedy tags (including Captain America’s dating history & Wong’s Sopranos binge).',
+    watchBefore: ['incredible-hulk', 'avengers-endgame', 'shang-chi'],
+    leadsInto: ['bridge-daredevil-born-again'],
+    clips: [
+      { tag: 'Official Trailer', title: 'She-Hulk: Attorney at Law — Official Disney+ Trailer', videoId: '5jLjCgUkH04' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'Smart Hulk (Bruce Banner) has healed the arm injured during Endgame’s Snap and built a tranquil beach lab in Mexico.',
+      'Emil Blonsky (Abomination from 2008’s Incredible Hulk) was glimpsed fighting Wong in Shang-Chi and is now up for parole.'
+    ],
+    lore: {
+      easterEgg: 'Episode 2’s laptop screen quietly shows two news headlines: "Man Fights With Metal Claws in Bar Brawl" (Wolverine!) and "Why Is There a Giant Statue of a Man Sticking Out of the Ocean?" (Tiamut from Eternals!).',
+      cameo: 'Charlie Cox suits up in Daredevil’s classic yellow-and-red 1964 suit, Megan Thee Stallion twerks with She-Hulk, and Hulk introduces his Sakaaran son Skaar in the finale!',
+      comicOrigin: 'Directly channels John Byrne’s iconic 1989 Sensational She-Hulk comics where Jen regularly argued with her own comic writers — years before Deadpool did it!'
+    }
+  },
+  {
+    id: 'bridge-werewolf-by-night',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Special · 53m',
+    title: 'Werewolf by Night',
+    releaseYear: 2022,
+    timelineYear: 'Autumn 2025',
+    releaseOrder: 29.7,
+    chronoOrder: 30.2,
+    phase: 4,
+    saga: 'Multiverse Saga',
+    runtimeMin: 53,
+    essential: false,
+    director: 'Michael Giacchino',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-ad2fd4e8-062b-45b9-b2c5-8b8779873e48',
+    palette: ['#262626', '#DC2626'],
+    heroes: ['Werewolf by Night', 'Elsa Bloodstone', 'Man-Thing'],
+    arcs: ['series'],
+    artifact: 'The Bloodstone',
+    starterHook: 'On a dark and stormy night, a secret cabal of monster hunters gathers at Bloodstone Temple for a deadly competition — styled like a lush 1930s black-and-white Universal horror classic.',
+    hook: 'Gael García Bernal’s Jack Russell infiltrates a ruthless monster-hunting tournament to rescue his gentle swamp-creature friend Ted (Man-Thing).',
+    whyItMatters: 'Marvel Studios’ very first Special Presentation: a punchy 53-minute standalone introduction to the gothic monster corner of the MCU (Werewolf by Night, Elsa Bloodstone & Man-Thing).',
+    storyLink: 'Unlocks the MCU’s gothic monster realm, debuting Jack Russell, Elsa Bloodstone & Man-Thing',
+    postCredits: 'No post-credits scene — ends with a gorgeously shot color reveal.',
+    watchBefore: [],
+    leadsInto: [],
+    clips: [
+      { tag: 'Official Trailer', title: 'Werewolf by Night — Official Disney+ Trailer', videoId: 'N9u9pgSxOG0' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'A completely self-contained 53-minute Marvel Studios Special Presentation — zero prior movies needed.',
+      'Shot in classic black-and-white cinema style (with an optional "Werewolf by Night in Color" edition also streaming on Disney+).'
+    ],
+    lore: {
+      easterEgg: 'Composer-turned-director Michael Giacchino hid classic film-reel "cigarette burns" in the top-right corner of the frame to mimic real 1930s celluloid theater prints.',
+      cameo: 'Man-Thing (Ted) was first teased way back in Thor: Ragnarok as one of the giant golden former champions sculpted onto the Grandmaster’s Sakaar tower!',
+      comicOrigin: 'Inspired by Marvel Spotlight #2 (1972) — the exact bronze-age horror comic series where Moon Knight also made his first appearance!'
+    }
+  },
+  {
+    id: 'bridge-gotg-holiday',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Special · 42m',
+    title: 'The Guardians of the Galaxy Holiday Special',
+    releaseYear: 2022,
+    timelineYear: 'Dec 2025',
+    releaseOrder: 30.5,
+    chronoOrder: 30.6,
+    phase: 4,
+    saga: 'Multiverse Saga',
+    runtimeMin: 42,
+    essential: false,
+    director: 'James Gunn',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-1a15fe60-3236-4242-a699-a4e3392cf112',
+    palette: ['#14532D', '#DC2626'],
+    heroes: ['Star-Lord', 'Drax', 'Mantis', 'Rocket', 'Groot', 'Nebula'],
+    arcs: ['cosmic', 'series'],
+    artifact: 'Knowhere HQ · Bucky’s Arm',
+    starterHook: 'Determined to cheer up a heartbroken Peter Quill, Mantis and Drax fly to Hollywood on a hilarious mission to bring him the greatest Christmas present imaginable: his childhood hero Kevin Bacon.',
+    hook: 'Mantis and Drax crash-land in Hollywood to kidnap Kevin Bacon as a Christmas gift for Peter Quill — while dropping huge canon reveals right before Guardians Vol. 3.',
+    whyItMatters: 'Mandatory 42-minute bridge straight into Guardians of the Galaxy Vol. 3: shows the Guardians now own Knowhere, recruits Cosmo the Spacedog, and drops a heartfelt family secret for Peter & Mantis.',
+    storyLink: 'Establishes the Guardians’ Knowhere HQ, recruits Cosmo, and reveals a major Quill family secret ahead of Vol. 3',
+    postCredits: 'A goofy 20-second holiday tag with Rocket, Cosmo, and buff teenage Groot.',
+    watchBefore: ['guardians-2', 'avengers-endgame', 'thor-4'],
+    leadsInto: ['guardians-3'],
+    clips: [
+      { tag: 'Official Trailer', title: 'Guardians of the Galaxy Holiday Special — Official Trailer', videoId: 'sOQrfCeX3hA' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'After parting ways with Thor in Love and Thunder, the Guardians bought Knowhere from the Collector to build a peaceful home.',
+      'Peter Quill is still quietly grieving Gamora, who vanished after the Battle of Earth in Endgame.'
+    ],
+    lore: {
+      easterEgg: 'Nebula gifts Rocket Bucky Barnes’s stolen Vibranium arm for Christmas — James Gunn joked Nebula flew to Earth and simply beat Bucky in a friendly brawl for it.',
+      cameo: 'Kevin Bacon plays a wonderfully game version of himself, and real alt-country band Old 97’s perform in full alien prosthetics on Knowhere!',
+      comicOrigin: 'Officially reveals that Mantis is Ego’s daughter — making her Peter Quill’s half-sister going straight into Guardians Vol. 3.'
+    }
+  },
+  {
+    id: 'bridge-secret-invasion',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Series · 6 Eps',
+    title: 'Secret Invasion',
+    releaseYear: 2023,
+    timelineYear: 'Autumn 2026',
+    releaseOrder: 32.5,
+    chronoOrder: 32.5,
+    phase: 5,
+    saga: 'Multiverse Saga',
+    runtimeMin: 284,
+    essential: false,
+    director: 'Ali Selim',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-4cfe6313-7f5e-4544-af84-d31bf718f65a',
+    palette: ['#1E3A2F', '#B45309'],
+    heroes: ['Nick Fury', 'War Machine'],
+    arcs: ['avengers', 'series'],
+    artifact: 'The Harvest · Shapeshifting Skrulls',
+    starterHook: 'Returning to Earth from his orbital S.A.B.E.R. space station, a battle-weary Nick Fury confronts a rebel faction of shapeshifting Skrulls infiltrating world governments.',
+    hook: 'Nick Fury returns from space to stop rebel Skrull leader Gravik from sparking World War III — partnering with sharp-tongued MI6 spymaster Sonya Falsworth.',
+    whyItMatters: 'Follows up Captain Marvel & Far From Home’s Skrull storyline, introduces Olivia Colman’s scene-stealing MI6 boss Sonya Falsworth & super-powered G’iah, and leads Nick Fury into The Marvels.',
+    storyLink: 'Confronts the Skrull refugee fallout, introduces MI6 spymaster Sonya Falsworth, and returns Fury to S.A.B.E.R. for The Marvels',
+    postCredits: 'No post-credits scene — ends with Fury flying back up to S.A.B.E.R. for peace talks.',
+    watchBefore: ['captain-marvel', 'avengers-endgame', 'spider-man-2'],
+    leadsInto: ['the-marvels'],
+    clips: [
+      { tag: 'Official Trailer', title: 'Secret Invasion — Official Disney+ Trailer', videoId: 'cunJdct1sRE' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'In 1995 (Captain Marvel), Nick Fury and Carol Danvers promised shapeshifting Skrull refugees they would find them a new home planet.',
+      'Spider-Man: Far From Home revealed Fury has been working aboard an orbital space station while Talos covered for him on Earth.'
+    ],
+    lore: {
+      easterEgg: 'Olivia Colman’s Sonya Falsworth shares the last name of James Montgomery Falsworth — one of Captain America’s original WWII Howling Commandos!',
+      cameo: 'Don Cheadle, Cobie Smulders, Martin Freeman, and Ben Mendelsohn all reprise their film roles in a gritty espionage thriller.',
+      comicOrigin: 'Loosely adapts Brian Michael Bendis’s 2008 paranoid crossover Secret Invasion — revealing Rhodey had been replaced by a Skrull and leaving G’iah infused with Avengers DNA.'
+    }
+  },
+  {
+    id: 'bridge-echo',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Series · 5 Eps',
+    title: 'Echo',
+    releaseYear: 2024,
+    timelineYear: 'May 2025',
+    releaseOrder: 33.2,
+    chronoOrder: 28.7,
+    phase: 5,
+    saga: 'Multiverse Saga',
+    runtimeMin: 216,
+    essential: false,
+    director: 'Sydney Freeland · Catriona McKenzie',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-3c9aa47d-88c2-455b-a63b-4be76b666a55',
+    palette: ['#451A03', '#D97706'],
+    heroes: ['Echo', 'Daredevil'],
+    arcs: ['series'],
+    artifact: 'Choctaw Ancestral Power · Kingpin’s Empire',
+    starterHook: 'Fleeing New York after confronting Wilson Fisk in Hawkeye, Maya Lopez returns to her Choctaw Nation hometown in Oklahoma — where her family’s ancient legacy collides with Fisk’s criminal empire.',
+    hook: 'Maya Lopez returns to Oklahoma to confront her Choctaw roots and dismantle Wilson Fisk’s empire — in Marvel Studios’ first gritty TV-MA Spotlight series.',
+    whyItMatters: 'Direct bridge between Hawkeye and Daredevil: Born Again! Features an electrifying Daredevil warehouse brawl and plants Wilson Fisk’s campaign for Mayor of New York City.',
+    storyLink: 'Bridges Hawkeye straight into Daredevil: Born Again by unleashing Maya’s Choctaw powers & Fisk’s mayoral ambition',
+    postCredits: 'Mid-credits scene shows Wilson Fisk watching a NYC mayoral race news broadcast — launching Daredevil: Born Again!',
+    watchBefore: ['bridge-hawkeye'],
+    leadsInto: ['bridge-daredevil-born-again'],
+    clips: [
+      { tag: 'Official Trailer', title: 'Echo — Official Disney+ Trailer', videoId: 'wlgpDnsU12E' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'In Hawkeye, Maya Lopez learned that her father figure Wilson Fisk (Kingpin) secretly arranged her real father’s death — and shot Fisk point-blank.',
+      'This 5-episode Marvel Spotlight drama picks up five months later with Maya on the run back home in Oklahoma.'
+    ],
+    lore: {
+      easterEgg: 'Every episode title is named after one of Maya’s Choctaw matriarchal ancestors — culminating in her inheriting their shared Echo power.',
+      cameo: 'Charlie Cox’s Daredevil arrives in Episode 1 for a bone-crunching single-take warehouse fight that directly echoes the classic Netflix hallway brawls.',
+      comicOrigin: 'Created by David Mack & Joe Quesada in Daredevil #9 (1999) — reimagined in close collaboration with the real Choctaw Nation of Oklahoma.'
+    }
+  },
+  {
     id: 'bridge-legacy-deadpool',
     isBridge: true,
+    isLegacy: true,
     bridgeType: 'Legacy Fox · 2016–2018',
     title: 'Deadpool 1 & 2 (Legacy Fox Universe)',
     releaseYear: 2016,
     timelineYear: 'Earth-10005',
-    releaseOrder: 33.5,
-    chronoOrder: 33.5,
+    releaseOrder: 33.6,
+    chronoOrder: 33.6,
     phase: 5,
     saga: 'Multiverse Saga',
     runtimeMin: 227,
@@ -829,6 +1096,7 @@ const MCU_BRIDGES = [
     heroes: ['Deadpool'],
     arcs: ['multiverse'],
     artifact: 'Cable’s Time-Travel Device',
+    starterHook: 'Wade Wilson’s irreverent, fourth-wall-breaking R-rated origin and time-traveling sequel on Fox’s X-Men Earth-10005.',
     hook: 'Wade Wilson’s irreverent, fourth-wall-breaking R-rated origin and time-traveling sequel on Fox’s X-Men Earth-10005.',
     whyItMatters: 'Introduces Vanessa, Peter, Colossus, and Cable’s time-travel watch — the exact gadget that brings the TVA knocking in Deadpool & Wolverine.',
     storyLink: 'Establishes Wade Wilson’s Earth-10005 family & the time-watch that alerts the TVA',
@@ -847,6 +1115,212 @@ const MCU_BRIDGES = [
       easterEgg: 'The ruined Helicarrier in Deadpool 1’s climax was designed as a cheeky visual wink to the Avengers’ S.H.I.E.L.D. flagship.',
       cameo: 'Brad Pitt plays invisible Vanisher for half a second in Deadpool 2; Matt Damon & Alan Tudyk cameo as rednecks in heavy makeup.',
       comicOrigin: 'Rob Liefeld & Fabian Nicieza’s Merc with a Mouth (New Mutants #98) — finally crossing into Marvel Studios canon.'
+    }
+  },
+  {
+    id: 'bridge-agatha',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Series · 9 Eps',
+    title: 'Agatha All Along',
+    releaseYear: 2024,
+    timelineYear: 'Autumn 2026',
+    releaseOrder: 34.5,
+    chronoOrder: 33.3,
+    phase: 5,
+    saga: 'Multiverse Saga',
+    runtimeMin: 360,
+    essential: false,
+    director: 'Jac Schaeffer · Rachel Goldberg · Gandja Monteiro',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-5e474669-a4a2-4b90-a928-5ae7f845090c',
+    palette: ['#3B0764', '#A855F7'],
+    heroes: ['Agatha Harkness', 'Wiccan', 'Scarlet Witch'],
+    arcs: ['multiverse', 'series'],
+    artifact: 'The Witches’ Road · Dark Magic',
+    starterHook: 'Stripped of her powers and stuck in Westview since WandaVision, notorious witch Agatha Harkness is broken free by a mysterious goth teenager who begs her to walk the legendary Witches’ Road.',
+    hook: 'Part 2 of the WandaVision trilogy! Agatha Harkness assembles a ragtag coven to survive the perilous trials of the Witches’ Road — unlocking the future of Wanda & Vision’s family.',
+    whyItMatters: 'Direct sequel to WandaVision and middle chapter of the WandaVision → Agatha All Along → VisionQuest trilogy: introduces a major next-generation magical hero and the cosmic entity Death.',
+    storyLink: 'Chapter 2 of the WandaVision trilogy — introduces Billy Maximoff (Wiccan) & sets up the search for Tommy in VisionQuest',
+    postCredits: 'No post-credits scene — Episode 9 closes on a haunting promise launching straight toward VisionQuest.',
+    watchBefore: ['bridge-wandavision', 'doctor-strange-2'],
+    leadsInto: ['bridge-visionquest'],
+    clips: [
+      { tag: 'Official Trailer', title: 'Agatha All Along — Official Disney+ Trailer', videoId: 'n3PkAOFuCQQ' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'At the end of WandaVision, Wanda trapped witch Agatha Harkness inside Westview under a spell forcing her to live as nosy neighbor "Agnes."',
+      'Three years later (after Doctor Strange in the Multiverse of Madness), Wanda’s spell finally starts to unravel.'
+    ],
+    lore: {
+      easterEgg: 'Episode 1’s gritty prestige-crime opening ("Agnes of Westview") is a shot-for-shot parody of Mare of Easttown — complete with Evan Peters returning as a traumatized Ralph Bohner!',
+      cameo: 'Aubrey Plaza is revealed to be Lady Death herself (Rio Vidal), while Joe Locke’s "Teen" is revealed to be Billy Maximoff / Wiccan — Wanda & Vision’s reincarnated son!',
+      comicOrigin: 'Draws from James Robinson’s Scarlet Witch (2015) Witches’ Road mythos and Allan Heinberg’s Young Avengers debut of Wiccan.'
+    }
+  },
+  {
+    id: 'bridge-daredevil-born-again',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Series · S1–S2',
+    title: 'Daredevil: Born Again (Seasons 1 & 2)',
+    releaseYear: 2025,
+    timelineYear: '2026–2027',
+    releaseOrder: 35.5,
+    chronoOrder: 34.8,
+    phase: 5,
+    saga: 'Multiverse Saga',
+    runtimeMin: 850,
+    essential: false,
+    director: 'Justin Benson & Aaron Moorhead · Michael Cuesta',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-85e7a914-c8e6-41db-95df-c740dc2cf1b7',
+    palette: ['#7F1D1D', '#EF4444'],
+    heroes: ['Daredevil', 'The Punisher'],
+    arcs: ['spiderman', 'series'],
+    artifact: 'Billy Clubs · Mayor Fisk’s Anti-Vigilante Task Force',
+    starterHook: 'Blind Hell’s Kitchen attorney Matt Murdock fights for justice in the courtroom while former crime lord Wilson Fisk rises to power as Mayor of New York City — putting both men on an explosive collision course.',
+    hook: 'Matt Murdock’s fierce street-level crusade collides with Mayor Wilson Fisk’s anti-vigilante crackdown across New York — reuniting Daredevil, Foggy, Karen, Bullseye & The Punisher.',
+    whyItMatters: 'Establishes Daredevil, The Punisher, White Tiger, and Mayor Kingpin’s martial-law grip over New York City — setting up the street-level landscape of Spider-Man: Brand New Day!',
+    storyLink: 'Reunites Daredevil & The Punisher against Mayor Fisk’s NYC crackdown leading into Spider-Man: Brand New Day',
+    postCredits: 'Season 1 finale hides a fiery mid-credits prison escape for Frank Castle (The Punisher)!',
+    watchBefore: ['spider-man-3', 'bridge-hawkeye', 'bridge-echo'],
+    leadsInto: ['spider-man-4'],
+    clips: [
+      { tag: 'Season 1 Trailer', title: 'Daredevil: Born Again — Official Disney+ Trailer', videoId: 'e04ca8WBUtw' },
+      { tag: 'Season 2 Trailer', title: 'Daredevil: Born Again Season 2 — Official Trailer', videoId: 'h3mli5Lt_PY' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'Matt Murdock briefly defended Peter Parker in Spider-Man: No Way Home and crossed paths with She-Hulk and Echo.',
+      'Following Echo’s post-credits tease, ruthless crime boss Wilson Fisk has launched a populist campaign to become Mayor of New York City.'
+    ],
+    lore: {
+      easterEgg: 'Keep an eye on the courtroom, newspaper racks, and Fisk’s speech — Mayor Fisk explicitly names vigilantes in "spider suits" and Skull-chested menaces on live TV!',
+      cameo: 'Jon Bernthal storms back as Frank Castle (The Punisher), alongside Deborah Ann Woll (Karen), Elden Henson (Foggy), and Wilson Bethel (Bullseye) continuing directly from the beloved Netflix canon.',
+      comicOrigin: 'Blends Frank Miller’s legendary Born Again (1986) with Charles Soule & Chip Zdarsky’s Mayor Fisk / Devil’s Reign comics.'
+    }
+  },
+  {
+    id: 'bridge-ironheart',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Series · 6 Eps',
+    title: 'Ironheart',
+    releaseYear: 2025,
+    timelineYear: 'Autumn 2025',
+    releaseOrder: 36.5,
+    chronoOrder: 29.1,
+    phase: 5,
+    saga: 'Multiverse Saga',
+    runtimeMin: 285,
+    essential: false,
+    director: 'Sam Bailey · Angela Barnes',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-b2b50b9a-a055-4b31-a609-8ec46f3add98',
+    palette: ['#7C2D12', '#E11D48'],
+    heroes: ['Ironheart'],
+    arcs: ['series'],
+    artifact: 'Ironheart Armor · Mystic Hood',
+    starterHook: 'Fresh off her Wakandan adventure, teenage MIT engineering prodigy Riri Williams returns home to Chicago determined to build the most advanced armored suit since Iron Man — until technology collides with dark magic.',
+    hook: 'Teen genius Riri Williams returns to Chicago to forge her own Ironheart armor — clashing with Parker Robbins (The Hood) in a high-stakes battle of science versus dark magic.',
+    whyItMatters: 'Direct follow-up to Black Panther: Wakanda Forever and the official Phase 5 finale: deepens Riri Williams’s hero origin and opens a sinister demonic corner of the MCU.',
+    storyLink: 'Continues Riri Williams’s armor journey from Wakanda Forever and unleashes dark magic into Chicago as Phase 5’s finale',
+    postCredits: 'Episode 6 closes with a chilling mid-credits cliffhanger teasing the dark price of magic.',
+    watchBefore: ['black-panther-2'],
+    leadsInto: [],
+    clips: [
+      { tag: 'Official Trailer', title: 'Ironheart — Official Disney+ Trailer', videoId: 'nbyzBL-ZRhQ' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'In Black Panther: Wakanda Forever, Shuri rescued MIT student Riri Williams after her vibranium detector triggered a war with Talokan.',
+      'Though Riri had to leave her sleek Wakandan Mark II armor behind, she returns to Chicago hungry to build something iconic on her own.'
+    ],
+    lore: {
+      easterEgg: 'Jim Rash reprises his fan-favorite role as the Dean of MIT from Captain America: Civil War — tying Riri’s workshop straight back to Tony Stark’s MIT grant!',
+      cameo: 'After years of WandaVision fan theories, Sacha Baron Cohen finally makes his jaw-dropping MCU debut as the devilish Mephisto, alongside Alden Ehrenreich as Ezekiel Stane (son of Iron Man 1’s Obadiah Stane!).',
+      comicOrigin: 'Created by Brian Michael Bendis & Mike Deodato Jr. in Invincible Iron Man #7 (2016), pitting Tony Stark’s tech legacy directly against Brian K. Vaughan’s The Hood.'
+    }
+  },
+  {
+    id: 'bridge-wonder-man',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Series · 8 Eps',
+    title: 'Wonder Man',
+    releaseYear: 2026,
+    timelineYear: '2027',
+    releaseOrder: 37.5,
+    chronoOrder: 37.5,
+    phase: 6,
+    saga: 'Multiverse Saga',
+    runtimeMin: 259,
+    essential: false,
+    director: 'Destin Daniel Cretton · Stella Meghie · James Ponsoldt',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-25ee768f-06e3-491c-ad8f-876b4c87ac42',
+    palette: ['#78350F', '#F59E0B'],
+    heroes: ['Wonder Man'],
+    arcs: ['series'],
+    artifact: 'Ionic Powers · Hollywood Remake',
+    starterHook: 'Struggling Los Angeles actor Simon Williams dreams of landing the lead role in a big-budget superhero movie remake called "Wonder Man" — while desperately hiding that he actually has real superpowers in a Hollywood that bans them.',
+    hook: 'Hollywood satire meets MCU origin: struggling actor Simon Williams (Yahya Abdul-Mateen II) hides real ionic superpowers while teaming up with disgraced actor Trevor Slattery to land the role of a lifetime.',
+    whyItMatters: 'Critically acclaimed Emmy-nominated Phase 6 series from Shang-Chi director Destin Daniel Cretton — introducing powerhouse hero Simon Williams (Wonder Man) alongside Ben Kingsley’s beloved Trevor Slattery.',
+    storyLink: 'Introduces ionic powerhouse Simon Williams (Wonder Man) and continues Trevor Slattery’s saga from Iron Man 3 & Shang-Chi',
+    postCredits: 'Episode 8 ends cleanly with an unforgettable Hollywood payoff.',
+    watchBefore: ['iron-man-3', 'shang-chi'],
+    leadsInto: [],
+    clips: [
+      { tag: 'Official Trailer', title: 'Wonder Man — Official Disney+ Trailer', videoId: 'YVNex8wTnqI' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'Trevor Slattery — the eccentric British actor hired to pose as "The Mandarin" in Iron Man 3 and later freed in Shang-Chi — is back in Los Angeles trying to rebuild his acting career.',
+      'No heavy multiverse homework required: Wonder Man plays as a witty, character-first Hollywood buddy comedy set inside the MCU.'
+    ],
+    lore: {
+      easterEgg: 'Look closely at background movie posters and studio memos across Los Angeles — Hollywood in the MCU treats real Avengers battles like biopic IP while Damage Control enforces the anti-superhuman "Doorman Clause"!',
+      cameo: 'Ben Kingsley delivers his fourth hilarious MCU performance as Trevor Slattery, with Josh Gad and real Hollywood industry cameos poking fun at superhero cinema.',
+      comicOrigin: 'Created by Stan Lee, Jack Kirby & Don Heck in Avengers #9 (1964) — honoring Simon Williams’s classic dual identity as both an ionic Avenger and a Hollywood stuntman/actor!'
+    }
+  },
+  {
+    id: 'bridge-visionquest',
+    isBridge: true,
+    isSeries: true,
+    bridgeType: 'Disney+ Series · 8 Eps',
+    title: 'VisionQuest',
+    releaseYear: 2026,
+    timelineYear: 'Late 2027',
+    releaseOrder: 38.5,
+    chronoOrder: 38.5,
+    phase: 6,
+    saga: 'Multiverse Saga',
+    runtimeMin: 443,
+    essential: false,
+    director: 'Terry Matalas · Christopher J. Byrne · Gandja Monteiro · Vincenzo Natali',
+    disneyUrl: 'https://www.disneyplus.com/browse/entity-8744ec55-8d14-4631-99b4-c889a2d6013f',
+    palette: ['#1E3A5F', '#CBD5E1'],
+    heroes: ['Vision', 'Wiccan', 'Scarlet Witch'],
+    arcs: ['avengers', 'multiverse', 'series'],
+    artifact: 'White Vision’s Mindspace · Restored Memories',
+    starterHook: 'Years after vanishing at the end of WandaVision with all of the original Vision’s memories restored but none of his emotions, White Vision embarks on a haunting quest to rediscover his humanity — and face the ghosts inside his own code.',
+    hook: 'Part 3 of the WandaVision trilogy! Paul Bettany’s White Vision journeys through his fractured AI Mindspace — colliding with Ultron, Stark’s legacy AIs, and the search for his lost family right before Doomsday.',
+    whyItMatters: 'Essential finale of the WandaVision → Agatha All Along → VisionQuest trilogy! Brings Vision back to the MCU frontline, reunites James Spader’s Ultron and Tony Stark’s iconic AIs, and sets the board ahead of Avengers: Doomsday.',
+    storyLink: 'Concludes the WandaVision & Agatha All Along trilogy — rebuilding Vision and reuniting Ultron & Vision’s family ahead of Avengers: Doomsday',
+    postCredits: 'Episode 8 delivers an emotional full-circle coda linking Vision’s restored legacy directly toward Phase 6’s Avengers finale.',
+    watchBefore: ['avengers-2', 'bridge-wandavision', 'bridge-agatha'],
+    leadsInto: ['avengers-doomsday'],
+    clips: [
+      { tag: 'Official Trailer', title: 'VisionQuest — Official Disney+ Trailer', videoId: 'te5_f-oF2lw' }
+    ],
+    chronoEra: '2025–2027 · The Multiverse Era',
+    recap: [
+      'In WandaVision’s finale, S.W.O.R.D.’s rebuilt White Vision received all of the original Vision’s memories ("I am Vision") and flew off to figure out who he truly is.',
+      'Agatha All Along revived Wanda & Vision’s magical family legacy — leaving a crucial reunion waiting years later in 2027.'
+    ],
+    lore: {
+      easterEgg: 'Vision’s inner Mindspace mansion hides 40+ custom "Vision-branded" household items (Vis-O-Matic vacuum, Infinidairy milk, pixelated fireplace) and a window view modeled on the classic Windows rolling green hills screensaver!',
+      cameo: 'James Spader returns as Ultron alongside human-form incarnations of J.A.R.V.I.S. (James D’Arcy), F.R.I.D.A.Y. (Orla Brady), E.D.I.T.H. (Emily Hampshire), D.U.M.-E., Ruaridh Mollica as Tommy Maximoff (Speed), Joe Locke (Billy), T’Nia Miller (Jocasta), and Faran Tahir reprising Raza from 2008’s Iron Man!',
+      comicOrigin: 'Inspired by John Byrne’s iconic 1989 West Coast Avengers "Vision Quest" arc (the debut of ghost-white Vision) blended with Tom King’s Eisner-winning Vision series.'
     }
   }
 ];
@@ -1020,6 +1494,94 @@ const STORY_EDGE_NOTES = {
   'avengers-doomsday->avengers-secret-wars': {
     safe: 'Part 1 to Part 2 grand finale of the entire Multiverse Saga.',
     lore: 'Doomsday’s cataclysmic incursions shatter surviving realities into Battleworld for Secret Wars.'
+  },
+  'avengers-endgame->bridge-wandavision': {
+    safe: 'Picks up just three weeks after Endgame, following Wanda Maximoff and Vision into a mysterious new reality.',
+    lore: 'Wanda’s grief over Vision’s Infinity War death erupts into chaos magic, creating the Westview sitcom Hex.'
+  },
+  'avengers-endgame->bridge-falcon-winter-soldier': {
+    safe: 'Follows Sam Wilson and Bucky Barnes right after Steve Rogers hands over Captain America’s shield.',
+    lore: 'Explores the global upheaval of half the planet returning from the Blip as Sam earns the shield on his own terms.'
+  },
+  'avengers-endgame->bridge-loki': {
+    safe: 'Follows the alternate Loki who vanished with the glowing Tesseract cube during Endgame’s mission.',
+    lore: 'Endgame’s 2012 Time Heist accident lands Loki in TVA custody — unleashing the branching Multiverse.'
+  },
+  'bridge-wandavision->the-marvels': {
+    safe: 'Introduces grown-up Monica Rambeau and shows how she gains her extraordinary light-spectrum abilities.',
+    lore: 'Passing through Wanda’s Westview Hex barrier rewrites Monica’s cells — right before Fury calls her up to S.A.B.E.R.'
+  },
+  'bridge-wandavision->bridge-agatha': {
+    safe: 'Direct Chapter 2 of the WandaVision trilogy, picking up with Agatha Harkness trapped in Westview.',
+    lore: 'Wanda’s spell finally breaks three years later, launching Agatha and Billy Maximoff (Wiccan) down the Witches’ Road.'
+  },
+  'bridge-wandavision->bridge-visionquest': {
+    safe: 'Continues the journey of the rebooted Vision who flew away from Westview searching for his true identity.',
+    lore: 'Follows S.W.O.R.D.’s White Vision — carrying all of original Vision’s memories without his emotions — straight into VisionQuest.'
+  },
+  'bridge-agatha->bridge-visionquest': {
+    safe: 'Bridges Chapter 2 to Chapter 3 of the WandaVision trilogy, continuing the fate of Wanda & Vision’s family.',
+    lore: 'Follows Billy Maximoff’s quest to locate his reincarnated twin brother Tommy (Speed) alongside Paul Bettany’s Vision.'
+  },
+  'avengers-2->bridge-visionquest': {
+    safe: 'Introduces both Vision and his formidable robotic creator Ultron — whose histories collide anew in VisionQuest.',
+    lore: 'Brings James Spader’s Ultron and Tony Stark’s original AIs back inside Vision’s Mindspace over a decade after Sokovia.'
+  },
+  'bridge-visionquest->avengers-doomsday': {
+    safe: 'Restores Vision’s pivotal place in the MCU right as Phase 6’s multiversal threat arrives.',
+    lore: 'Completes Vision’s self-discovery and family arc ahead of Earth’s heroes uniting in Avengers: Doomsday.'
+  },
+  'bridge-falcon-winter-soldier->thunderbolts': {
+    safe: 'Introduces Bucky’s post-Endgame chapter alongside a driven new super-soldier and a mysterious recruiter.',
+    lore: 'Establishes John Walker (U.S. Agent) and Valentina Allegra de Fontaine — key pillars of the Thunderbolts* roster.'
+  },
+  'bridge-hawkeye->bridge-echo': {
+    safe: 'Spins directly out of Maya Lopez’s fierce confrontation with Clint Barton and Wilson Fisk in New York.',
+    lore: 'Picks up five months after Maya shot Kingpin, following her back to her Choctaw roots in Oklahoma.'
+  },
+  'bridge-hawkeye->the-marvels': {
+    safe: 'Introduces energetic young archer Kate Bishop, who crosses paths with cosmic heroes later on.',
+    lore: 'Pays off Kate Bishop’s Hawkeye training when Kamala Khan recruits her in The Marvels’ final scene.'
+  },
+  'bridge-hawkeye->thunderbolts': {
+    safe: 'Continues Yelena Belova’s emotional post-Black Widow mission before she joins a shadowy new squad.',
+    lore: 'Resolves Yelena’s grief over Natasha and cements her uneasy contract with Valentina heading into Thunderbolts*.'
+  },
+  'bridge-ms-marvel->the-marvels': {
+    safe: 'Direct prelude introducing Kamala Khan and her cosmic heirloom bangle — ending seconds before The Marvels opens!',
+    lore: 'Kamala’s Quantum Bangle swaps her bedroom places with Carol Danvers in the finale mid-credits, launching The Marvels.'
+  },
+  'bridge-gotg-holiday->guardians-3': {
+    safe: 'Fun 42-minute bridge showing the Guardians’ new home base and an unforgettable family reveal right before Vol. 3.',
+    lore: 'Establishes Knowhere HQ, introduces Cosmo the Spacedog, and reveals Mantis is Peter Quill’s half-sister.'
+  },
+  'bridge-secret-invasion->the-marvels': {
+    safe: 'Follows Nick Fury’s tense crisis on Earth before he returns to command the orbital S.A.B.E.R. space station.',
+    lore: 'Sets up Fury’s fragile Kree-Skrull peace negotiations aboard S.A.B.E.R. as The Marvels kicks off.'
+  },
+  'bridge-echo->bridge-daredevil-born-again': {
+    safe: 'Sets Wilson Fisk on an ambitious new political path that changes New York City forever.',
+    lore: 'Echo’s mid-credits shows Fisk watching a NYC mayoral race news segment — sparking Mayor Kingpin’s reign in Born Again.'
+  },
+  'bridge-she-hulk->bridge-daredevil-born-again': {
+    safe: 'Reintroduces attorney Matt Murdock’s sharp wit and acrobatic fighting skills back into the main MCU.',
+    lore: 'Shows Daredevil active in superhero cases before returning home to Hell’s Kitchen to face Mayor Wilson Fisk.'
+  },
+  'bridge-daredevil-born-again->spider-man-4': {
+    safe: 'Reshapes New York City’s streets under intense pressure against masked vigilantes ahead of Peter Parker’s next chapter.',
+    lore: 'Mayor Fisk’s anti-vigilante crackdown and Frank Castle’s return set the gritty NYC backdrop for Spider-Man: Brand New Day.'
+  },
+  'black-panther-2->bridge-ironheart': {
+    safe: 'Follows MIT engineering prodigy Riri Williams back home to Chicago after her Wakandan trial by fire.',
+    lore: 'After leaving her Wakandan Mark II suit behind in Wakanda Forever, Riri builds her own Ironheart armor from scratch.'
+  },
+  'iron-man-3->bridge-wonder-man': {
+    safe: 'Introduces eccentric actor Trevor Slattery, who returns to Los Angeles years later chasing a Hollywood comeback.',
+    lore: 'Reunites Ben Kingsley’s Trevor Slattery with aspiring actor Simon Williams in Hollywood satire Wonder Man.'
+  },
+  'shang-chi->bridge-wonder-man': {
+    safe: 'Frees Trevor Slattery from the Ten Rings compound and restores his love for performing before he hits Hollywood.',
+    lore: 'Carries Trevor’s redemption straight from Shang-Chi into Destin Daniel Cretton’s Phase 6 series Wonder Man.'
   }
 };
 
@@ -1379,5 +1941,59 @@ const GUEST_HERO_CROSSOVERS = [
     spoiler: false,
     safeWhy: 'Misfits and former adversaries from four different Marvel franchises are forced to survive a shadow-ops trap together.',
     loreWhy: 'Crosses Black Widow (Yelena, Red Guardian, Taskmaster), Falcon & Winter Soldier (Bucky, U.S. Agent), and Ant-Man 2 (Ghost) into one unlikely Avengers-adjacent squad.'
+  },
+  {
+    movieId: 'bridge-hawkeye',
+    hero: 'Yelena Belova & Kingpin (Wilson Fisk)',
+    home: 'Black Widow / Daredevil',
+    role: 'Crossover Guest',
+    spoiler: true,
+    safeWhy: 'Two formidable figures from different corners of the Marvel universe crash Clint Barton’s holiday mission in New York.',
+    loreWhy: 'Florence Pugh’s Yelena arrives hunting Clint over Natasha’s death, while Vincent D’Onofrio brings Daredevil’s Wilson Fisk straight into MCU canon.'
+  },
+  {
+    movieId: 'bridge-she-hulk',
+    hero: 'Hulk (Bruce Banner), Wong & Daredevil',
+    home: 'Avengers / Doctor Strange / Daredevil',
+    role: 'Crossover Guest',
+    spoiler: false,
+    safeWhy: 'Bruce Banner trains his cousin Jen in Mexico while Sorcerer Supreme Wong and Hell’s Kitchen lawyer Matt Murdock collide with her Los Angeles cases.',
+    loreWhy: 'Mark Ruffalo trains Tatiana Maslany at his beach lab, Wong hires Jen over a rogue magician, and Charlie Cox returns in Daredevil’s classic yellow-and-red suit!'
+  },
+  {
+    movieId: 'bridge-echo',
+    hero: 'Daredevil (Matt Murdock) & Kingpin',
+    home: 'Daredevil / Hawkeye',
+    role: 'Crossover Guest',
+    spoiler: false,
+    safeWhy: 'Hell’s Kitchen’s fearless vigilante clashes with Maya in an intense warehouse raid while Wilson Fisk refuses to let her slip from his grasp.',
+    loreWhy: 'Charlie Cox’s Daredevil fights Maya in a brutal single-take Episode 1 brawl, while Vincent D’Onofrio’s Kingpin sets up his NYC Mayoral run in the mid-credits.'
+  },
+  {
+    movieId: 'bridge-daredevil-born-again',
+    hero: 'The Punisher (Frank Castle)',
+    home: 'Daredevil / The Punisher',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'A relentless former Marine vigilante crosses paths with Matt Murdock again as Mayor Fisk unleashes a brutal crackdown across New York.',
+    loreWhy: 'Jon Bernthal storms back as Frank Castle, clashing with corrupt Task Force cops wearing his skull emblem and standing shoulder-to-shoulder with Daredevil.'
+  },
+  {
+    movieId: 'bridge-wonder-man',
+    hero: 'Trevor Slattery',
+    home: 'Iron Man 3 / Shang-Chi',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'A theatrical British actor chasing a Hollywood comeback forms an unlikely mentor friendship with aspiring leading man Simon Williams.',
+    loreWhy: 'Ben Kingsley returns for his fourth MCU appearance as Trevor Slattery — trading Ten Rings captivity for Los Angeles auditions alongside Yahya Abdul-Mateen II.'
+  },
+  {
+    movieId: 'bridge-visionquest',
+    hero: 'Ultron (James Spader)',
+    home: 'Avengers: Age of Ultron',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Vision’s menacing robotic creator resurfaces inside his fractured memory architecture, forcing Vision to confront where he truly came from.',
+    loreWhy: 'Over a decade after Age of Ultron, James Spader returns alongside human-form J.A.R.V.I.S. (James D’Arcy), F.R.I.D.A.Y., E.D.I.T.H., and Iron Man 1’s Raza inside Vision’s Mindspace!'
   }
 ];

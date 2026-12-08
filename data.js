@@ -51,7 +51,8 @@ const STORY_ARCS = [
   { id: 'cap', label: 'Captain America & Shield', color: '#3B82F6' },
   { id: 'cosmic', label: 'Thor & Cosmic', color: '#2EA6A6' },
   { id: 'spiderman', label: 'Spider-Man Arc', color: '#E04F4F' },
-  { id: 'multiverse', label: 'Multiverse Nexus', color: '#38BDF8' }
+  { id: 'multiverse', label: 'Multiverse Nexus', color: '#38BDF8' },
+  { id: 'series', label: 'Disney+ Series', color: '#3B9EFF' }
 ];
 
 const INFINITY_STONES = [

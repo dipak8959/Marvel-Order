@@ -2476,12 +2476,18 @@ a {
   align-items: center;
   padding: 0.12rem 0.5rem;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   color: #7dd3fc;
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.08em;
+}
+
+.bridge-type-badge.is-legacy {
+  background: rgba(217, 164, 65, 0.13);
+  border-color: rgba(217, 164, 65, 0.42);
+  color: var(--brass-bright);
 }
 
 .chrono-spoiler-pill {

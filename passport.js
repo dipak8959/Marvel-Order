@@ -341,7 +341,7 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#8A857C';
     ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('40 Marvel Films · Interactive Story Web · Direct Disney+ App Links', leftX, H - pad - 42);
+    ctx.fillText('40 Films + 16 Disney+ Series · Interactive Story Web · Direct Disney+ Links', leftX, H - pad - 42);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#F5F1E8';
     ctx.font = '700 20px "JetBrains Mono", monospace';

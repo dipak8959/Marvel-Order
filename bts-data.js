@@ -816,5 +816,185 @@ const MCU_BTS = {
       'Budget cuts were so ruthless on Deadpool 1 that Fox slashed $7M right before filming—forcing Deadpool to “accidentally leave his giant duffel bag of guns in the taxi” so they wouldn’t have to shoot a costly gunfight.',
     legacy:
       'Brad Pitt agreed to film his split-second invisible Vanisher cameo in Deadpool 2 for SAG minimum scale—and one cup of coffee hand-delivered by Ryan Reynolds himself.'
+  },
+  'bridge-moon-knight': {
+    budget: '$148M (6 eps)',
+    boxOffice: 'Disney+ Original',
+    returnVal: '8 Emmy Noms',
+    returnSub: '1 Primetime Emmy Win (Sound Editing)',
+    roiTone: 'hit',
+    ratioPct: 28,
+    locations: 'Budapest, Hungary · Wadi Rum, Jordan',
+    award: '8 Primetime Emmy Noms · Oscar Isaac Dual Role',
+    incident:
+      'Oscar Isaac recruited his real-life brother Michael Hernandez to stand opposite him in every mirror and split-personality scene—recording both halves in real time so Steven and Marc’s banter felt razor-sharp.',
+    mindBlower:
+      'Because Steven Grant speaks in an eccentric British accent while Marc Spector is a hardened American mercenary, Isaac invented Steven’s voice himself inspired by British comedian Karl Pilkington—and Marvel loved it so much they kept it.',
+    legacy:
+      'Earned 8 Primetime Emmy nominations (winning for Sound Editing) and proved Marvel Studios could launch a completely standalone psychological thriller with zero prior MCU homework.'
+  },
+  'bridge-she-hulk': {
+    budget: '$225M (9 eps)',
+    boxOffice: 'Disney+ Original',
+    returnVal: '80% Critics RT',
+    returnSub: 'Top General-Audience Disney+ Performer',
+    roiTone: 'hit',
+    ratioPct: 35,
+    locations: 'Atlanta, Georgia · Los Angeles',
+    award: '1st MCU Live-Action Legal Sitcom',
+    incident:
+      'Because Tatiana Maslany had to act as a 6-foot-7 green giant beside normal-sized actors, she wore bulky platform heels and a glowing ping-pong-ball eyeline rig towering above her head so co-stars looked at the right height.',
+    mindBlower:
+      'Episode 9’s wild finale literally breaks straight out of the Disney+ streaming menu screen—sending She-Hulk marching onto the real Walt Disney Studios Burbank lot to argue with Marvel’s writers room!',
+    spoilerSafeMindBlower:
+      'Honoring John Byrne’s 1989 Sensational She-Hulk comics, Tatiana Maslany constantly shatters the fourth wall directly into the camera—turning a Marvel superhero show into a sharp legal comedy.',
+    legacy:
+      'Marvel TV chief Brad Winderbaum later confirmed She-Hulk was one of Disney+’s best-performing shows with general audiences—and triumphantly returned Charlie Cox’s Daredevil in his classic yellow-and-red 1964 suit.'
+  },
+  'bridge-werewolf-by-night': {
+    budget: '~$25M (53m Special)',
+    boxOffice: 'Disney+ Original',
+    returnVal: '90% Critics RT',
+    returnSub: '1st Marvel Studios Special Presentation',
+    roiTone: 'mega',
+    ratioPct: 20,
+    locations: 'Trilith Studios, Atlanta',
+    award: '1st MCU Special · Michael Giacchino Directorial Debut',
+    incident:
+      'Oscar-winning composer Michael Giacchino (Up, The Batman, Spider-Man) pitched directing a 1930s black-and-white Universal monster tribute directly to Kevin Feige—and shot the entire special in just 12 whirlwind days!',
+    mindBlower:
+      'Instead of relying on CGI, Giacchino built a colossal practical animatronic Man-Thing puppet operated by multiple puppeteers on set—and put Gael García Bernal in hours of real Lon Chaney-style practical werewolf prosthetics.',
+    legacy:
+      'Launched Marvel’s beloved Special Presentation format with 90% Rotten Tomatoes acclaim, earning a full-color re-release (“Werewolf by Night in Color”) a year later for Halloween.'
+  },
+  'bridge-gotg-holiday': {
+    budget: '~$40M (42m Special)',
+    boxOffice: 'Disney+ Original',
+    returnVal: '94% Critics RT',
+    returnSub: '2nd Highest-Rated MCU Disney+ Entry',
+    roiTone: 'mega',
+    ratioPct: 22,
+    locations: 'Atlanta, Georgia · Los Angeles',
+    award: '94% RT · Direct Bridge to Guardians Vol. 3',
+    incident:
+      'James Gunn wrote the entire 42-minute script in just a few ecstatic days back in 2020 and filmed it back-to-back on the exact same Knowhere sets during Guardians of the Galaxy Vol. 3’s shoot.',
+    mindBlower:
+      'Kevin Bacon didn’t hesitate for a second when James Gunn called asking him to play a terrified version of himself being chased through his own Beverly Hills mansion by Drax and Mantis—and even sang with alien band Old 97’s!',
+    legacy:
+      'Gunn called it one of the greatest joys of his career—sneaking crucial canon reveals (Knowhere HQ, Cosmo joining the team, and Mantis’s family secret) into a laugh-out-loud 42-minute Christmas gift.'
+  },
+  'bridge-secret-invasion': {
+    budget: '$212M (6 eps)',
+    boxOffice: 'Disney+ Original',
+    returnVal: '6-Part Spy Thriller',
+    returnSub: 'Samuel L. Jackson’s 1st Solo MCU Lead',
+    roiTone: 'steady',
+    ratioPct: 45,
+    locations: 'London · Leeds · Halifax, United Kingdom',
+    award: '1st Solo Nick Fury Headliner · Olivia Colman MCU Debut',
+    incident:
+      'After 15 years and 11 films as the MCU’s ultimate supporting spymaster, Samuel L. Jackson finally headlined his own solo Marvel story—personally requesting that Nick Fury leave his iconic eyepatch off to show his vulnerability.',
+    mindBlower:
+      'Oscar winner Olivia Colman had been begging her agent for years to get her into a Marvel project—and stole every single frame of the series as cheerfully ruthless MI6 boss Sonya Falsworth.',
+    legacy:
+      'Sparked one of Hollywood’s biggest debates over generative tools when its abstract title sequence used experimental AI art—leading Marvel Television to commit explicitly to human-crafted art going forward.'
+  },
+  'bridge-echo': {
+    budget: '$40M (5 eps)',
+    boxOffice: 'Disney+ Original',
+    returnVal: '1st TV-MA MCU Show',
+    returnSub: '#1 Simultaneous Disney+ & Hulu Launch',
+    roiTone: 'hit',
+    ratioPct: 26,
+    locations: 'Atlanta · Peachtree City · Grantville, Georgia',
+    award: '1st Marvel Spotlight & First Full-Season Binge Drop',
+    incident:
+      'Lead star Alaqua Cox—who is deaf and an amputee in real life—had never taken a single acting class before Hawkeye and performed her own brutal close-quarters martial arts fights in Echo’s one-take warehouse brawl.',
+    mindBlower:
+      'To ensure every single detail of Maya Lopez’s heritage rang true, Marvel Studios partnered directly with the Choctaw Nation of Oklahoma—translating dialogue into authentic Choctaw and even dubbing the entire series in the Choctaw language!',
+    legacy:
+      'Broke three Marvel Studios firsts in one night: first TV-MA rating, first Marvel Spotlight banner, and first live-action MCU series to drop all episodes simultaneously on both Disney+ and Hulu.'
+  },
+  'bridge-agatha': {
+    budget: '<$40M (9 eps)',
+    boxOffice: 'Disney+ Original',
+    returnVal: '3 Emmy + 1 Globe Nom',
+    returnSub: 'Lowest-Budget Live-Action MCU Series Ever',
+    roiTone: 'mega',
+    ratioPct: 18,
+    locations: 'Trilith Studios Atlanta · Warner Bros. Ranch (LA)',
+    award: 'Golden Globe Nom (Kathryn Hahn) · Highest D+ Retention',
+    incident:
+      'Marvel TV head Brad Winderbaum revealed Agatha All Along cost less than $40M—making it Marvel Studios’ least expensive live-action show ever by building real, gorgeous physical sets for the Witches’ Road instead of costly blue screens.',
+    mindBlower:
+      'Showrunner Jac Schaeffer pranked fans for two years by announcing four fake shifting titles (“House of Harkness,” “Coven of Chaos,” “Darkhold Diaries,” “The Lying Witch with Great Wardrobe”)—a cheeky nod to Agatha’s trickster nature!',
+    legacy:
+      'Set a Disney+ record for week-to-week viewer retention, earned Kathryn Hahn a Golden Globe nomination and 3 Primetime Emmy nominations, and proved practical craft beats $200M CGI bloat.'
+  },
+  'bridge-daredevil-born-again': {
+    budget: '~$200M (S1–S2)',
+    boxOffice: 'Disney+ Original',
+    returnVal: '2 Seasons Streaming',
+    returnSub: '7.5M Premiere Views in 5 Days',
+    roiTone: 'mega',
+    ratioPct: 26,
+    locations: 'Harlem · Brooklyn · Yonkers, New York City',
+    award: 'Reunited Full Classic Daredevil Cast & Showrunner Model',
+    incident:
+      'Halfway through filming Season 1, Marvel Studios paused production for a historic creative overhaul—hiring Punisher writer Dario Scardapane as true showrunner and bringing back Karen Page, Foggy Nelson, Bullseye, and Netflix-level brutality.',
+    mindBlower:
+      'Crews shot directly on real New York streets in Harlem and Brooklyn—reopening real dive bar The Turkey’s Nest as Josie’s Bar so the gritty concrete pulse of Hell’s Kitchen felt indistinguishable from the classic series.',
+    legacy:
+      'Single-handedly transformed how Marvel makes television—abandoning “6-hour movie” miniseries in favor of multi-season showrunner-led TV with real NYC grit tying straight into Spider-Man: Brand New Day.'
+  },
+  'bridge-ironheart': {
+    budget: '~$100M (6 eps)',
+    boxOffice: 'Disney+ Original',
+    returnVal: 'Phase 5 Finale',
+    returnSub: 'Executive-Produced by Ryan Coogler',
+    roiTone: 'hit',
+    ratioPct: 32,
+    locations: 'Chicago, Illinois · Trilith Studios Atlanta',
+    award: 'Official Phase 5 Finale · Practical Hero Armor',
+    incident:
+      'Instead of painting Dominique Thorne into a gray mocap suit, Legacy Effects built a heavy, fully functional physical Ironheart suit that Dominique actually wore on authentic Chicago streets so real daylight bounced off every plate!',
+    mindBlower:
+      'After four straight years of fans jokingly predicting “It’s Mephisto!” during every single Marvel show since WandaVision, Ironheart finally delivered Sacha Baron Cohen as the real MCU Mephisto in total secrecy.',
+    spoilerSafeMindBlower:
+      'Executive producer Ryan Coogler (Black Panther) hand-picked Chicago-born director Sam Bailey and playwright Chinaka Hodge so Riri Williams’s hometown workshop felt authentically South Side Chicago from frame one.',
+    legacy:
+      'Closed out Phase 5 by fusing Tony Stark’s blue-collar garage-tinkering spirit with supernatural dark magic—setting up Riri Williams’s next generation of armored heroes.'
+  },
+  'bridge-wonder-man': {
+    budget: '~$100M (8 eps)',
+    boxOffice: 'Disney+ Original',
+    returnVal: 'Emmy Nom (Lead Actor)',
+    returnSub: 'Yahya Abdul-Mateen II Comedy Lead Nom',
+    roiTone: 'mega',
+    ratioPct: 24,
+    locations: 'Los Angeles · Real Hollywood Studio Backlots',
+    award: 'Emmy-Nominated MCU Hollywood Satire · Destin Daniel Cretton',
+    incident:
+      'When Marvel first pitched Wonder Man, Yahya Abdul-Mateen II famously demanded “Get Kevin Feige on the phone” so he could shape Simon Williams into a deeply relatable struggling actor rather than a cookie-cutter action lead.',
+    mindBlower:
+      'Sir Ben Kingsley returned for an unprecedented fourth MCU appearance as lovable washed-up actor Trevor Slattery—improvising so many hilarious Hollywood war stories with Yahya Abdul-Mateen II that crews struggled not to laugh on take.',
+    legacy:
+      'Earned Yahya Abdul-Mateen II a landmark Primetime Emmy nomination for Lead Actor in a Comedy Series—proving Marvel Spotlight’s character-first storytelling could win over prestige TV critics.'
+  },
+  'bridge-visionquest': {
+    budget: '~$120M (8 eps)',
+    boxOffice: 'Disney+ Original',
+    returnVal: 'WandaVision Finale',
+    returnSub: 'Concludes the WandaVision → Agatha Trilogy',
+    roiTone: 'mega',
+    ratioPct: 25,
+    locations: 'Pinewood Studios, London · Scotland',
+    award: 'Zero Generative AI Used · 14-Week Practical Mindspace',
+    incident:
+      'Production designer Will Hughes-Jones spent 14 weeks physically constructing Vision’s entire 7-room Mindspace mansion at Pinewood Studios—complete with real motorized bookcases hiding sparking wires and zero CG walls!',
+    mindBlower:
+      'Inside Vision’s Mindspace kitchen alone, prop masters invented 40+ custom Vision-branded products (“Vis-O-Matic” vacuum, “Infinidairy” milk, pixelated fireplace)—and modeled the sunny view outside the windows on the iconic classic Windows desktop rolling-hills screensaver!',
+    legacy:
+      'Completed the epic 5-year WandaVision → Agatha All Along → VisionQuest trilogy right before Avengers: Doomsday—reuniting Paul Bettany with James Spader’s Ultron, Stark’s legacy AIs, and Raza from 2008’s Iron Man.'
   }
 };

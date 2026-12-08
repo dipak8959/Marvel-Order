@@ -10,26 +10,53 @@
   'use strict';
 
   const STORAGE_KEY = 'marvel_order_watched_v1';
-  const PREFS_KEY = 'marvel_order_prefs_v2';
+  const PREFS_KEY = 'marvel_order_prefs_v3';
+  const LEGACY_PREFS_KEY = 'marvel_order_prefs_v2';
 
   // Enrich base 40 films with recaps, Fan Lore, chronological eras, and bridge hints
   const ENRICHED_FILMS = MCU_MOVIES.map((m) => {
     const extra = (typeof MCU_ENRICHMENT !== 'undefined' && MCU_ENRICHMENT[m.id]) || {};
-    return { ...m, isBridge: false, ...extra };
+    return {
+      ...m,
+      isBridge: false,
+      isSeries: false,
+      isLegacy: false,
+      watchBefore: [...(m.watchBefore || [])],
+      leadsInto: [...(m.leadsInto || [])],
+      ...extra
+    };
   });
 
-  const BRIDGE_ENTRIES = typeof MCU_BRIDGES !== 'undefined' ? MCU_BRIDGES : [];
+  const BRIDGE_ENTRIES = (typeof MCU_BRIDGES !== 'undefined' ? MCU_BRIDGES : []).map((b) => ({
+    ...b,
+    watchBefore: [...(b.watchBefore || [])],
+    leadsInto: [...(b.leadsInto || [])]
+  }));
+  const OFFICIAL_SERIES_COUNT = BRIDGE_ENTRIES.filter((b) => b.isSeries).length;
   const CROSSOVERS_LIST = typeof GUEST_HERO_CROSSOVERS !== 'undefined' ? GUEST_HERO_CROSSOVERS : [];
   const BTS_MAP = typeof MCU_BTS !== 'undefined' ? MCU_BTS : {};
   const BTS_EXTRA_MAP = typeof MCU_BTS_EXTRA !== 'undefined' ? MCU_BTS_EXTRA : {};
   const ALL_ENTRIES = [...ENRICHED_FILMS, ...BRIDGE_ENTRIES];
   const entryById = new Map(ALL_ENTRIES.map((m) => [m.id, m]));
 
+  // Mirror Disney+ series & bridge edges bidirectionally so films cleanly link to/from series
+  BRIDGE_ENTRIES.forEach((b) => {
+    b.watchBefore.forEach((preId) => {
+      const pre = entryById.get(preId);
+      if (pre && !pre.leadsInto.includes(b.id)) pre.leadsInto.push(b.id);
+    });
+    b.leadsInto.forEach((nextId) => {
+      const next = entryById.get(nextId);
+      if (next && !next.watchBefore.includes(b.id)) next.watchBefore.push(b.id);
+    });
+  });
+
   const savedPrefs = loadPrefs();
 
   const state = {
     mode: 'release', // 'release' | 'chronological' | 'essential' | 'custom'
-    includeBridges: Boolean(savedPrefs.includeBridges),
+    includeBridges: savedPrefs.includeBridges !== undefined ? Boolean(savedPrefs.includeBridges) : true,
+    seriesOnly: false,
     loreMode: Boolean(savedPrefs.loreMode),
     fanName: savedPrefs.fanName || '',
     phaseFilter: 'all',
@@ -50,7 +77,7 @@
     playingMovieId: null,
     playingVideoId: null,
     watchedIds: loadWatchedIds(),
-    quiz: { start: 'new', vibe: 'doomsday', bridges: 'no' },
+    quiz: { start: 'new', vibe: 'doomsday', bridges: 'yes' },
     customPath: null // { key, title, ids: string[], chrono: boolean }
   };
 
@@ -83,6 +110,7 @@
     heroDropdownList: document.getElementById('heroDropdownList'),
     phaseFilterRow: document.getElementById('phaseFilterRow'),
     bridgesToggleBtn: document.getElementById('bridgesToggleBtn'),
+    seriesOnlyToggleBtn: document.getElementById('seriesOnlyToggleBtn'),
     unwatchedToggleBtn: document.getElementById('unwatchedToggleBtn'),
     filterSummary: document.getElementById('filterSummary'),
     filterResetBtn: document.getElementById('filterResetBtn'),
@@ -215,7 +243,16 @@
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(PREFS_KEY);
-      return raw ? JSON.parse(raw) : {};
+      if (raw) return JSON.parse(raw);
+      const legacyRaw = localStorage.getItem(LEGACY_PREFS_KEY);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        return {
+          loreMode: Boolean(legacy.loreMode),
+          fanName: legacy.fanName || ''
+        };
+      }
+      return {};
     } catch {
       return {};
     }
@@ -333,7 +370,9 @@
         'spider-man-3', 'doctor-strange-2', 'ant-man-3', 'deadpool-wolverine',
         'captain-america-4', 'thunderbolts', 'fantastic-four', 'spider-man-4',
         'avengers-doomsday', 'avengers-secret-wars',
-        'bridge-wandavision', 'bridge-falcon-winter-soldier', 'bridge-loki', 'bridge-legacy-deadpool'
+        'bridge-wandavision', 'bridge-falcon-winter-soldier', 'bridge-loki',
+        'bridge-hawkeye', 'bridge-ms-marvel', 'bridge-agatha',
+        'bridge-daredevil-born-again', 'bridge-visionquest', 'bridge-legacy-deadpool'
       ]);
       selected = pool.filter((m) => doomsdayIds.has(m.id));
       title = cfg.start === 'post-endgame' ? 'Post-Endgame Runway to Doomsday' : 'Ready for Avengers: Doomsday';
@@ -342,7 +381,7 @@
         'iron-man', 'the-avengers', 'captain-america-2', 'guardians-1', 'avengers-2',
         'captain-america-3', 'thor-3', 'avengers-infinity-war', 'avengers-endgame',
         'spider-man-3', 'deadpool-wolverine', 'fantastic-four', 'avengers-doomsday',
-        'bridge-loki'
+        'bridge-wandavision', 'bridge-loki'
       ]);
       selected = pool.filter((m) => weekendIds.has(m.id));
       title = 'Fast-Track Tentpole Marathon';
@@ -350,7 +389,8 @@
       const spideyIds = new Set([
         'captain-america-3', 'spider-man-1', 'avengers-infinity-war', 'avengers-endgame',
         'spider-man-2', 'spider-man-3', 'spider-man-4', 'avengers-doomsday',
-        'bridge-legacy-spiderman-tobey', 'bridge-legacy-spiderman-andrew'
+        'bridge-legacy-spiderman-tobey', 'bridge-legacy-spiderman-andrew',
+        'bridge-daredevil-born-again'
       ]);
       selected = pool.filter((m) => spideyIds.has(m.id));
       title = 'Spider-Man Complete Multiverse Arc';
@@ -360,7 +400,8 @@
         'thor-3', 'avengers-infinity-war', 'captain-marvel', 'avengers-endgame',
         'doctor-strange-2', 'thor-4', 'ant-man-3', 'guardians-3', 'the-marvels',
         'deadpool-wolverine', 'fantastic-four', 'avengers-doomsday', 'avengers-secret-wars',
-        'bridge-wandavision', 'bridge-loki', 'bridge-ms-marvel'
+        'bridge-wandavision', 'bridge-loki', 'bridge-ms-marvel', 'bridge-gotg-holiday',
+        'bridge-secret-invasion', 'bridge-agatha', 'bridge-visionquest'
       ]);
       selected = pool.filter((m) => cosmicIds.has(m.id));
       title = 'Cosmic & Multiverse Saga';
@@ -412,10 +453,13 @@
       return list.map((m, idx) => ({ ...m, activeSeq: idx + 1 }));
     }
 
-    let list = getActivePool();
     if (state.mode === 'essential') {
-      list = list.filter((m) => m.essential || (state.includeBridges && m.isBridge)).sort((a, b) => a.releaseOrder - b.releaseOrder);
-    } else if (state.mode === 'chronological') {
+      const list = ENRICHED_FILMS.filter((m) => m.essential).sort((a, b) => a.releaseOrder - b.releaseOrder);
+      return list.map((m, idx) => ({ ...m, activeSeq: idx + 1 }));
+    }
+
+    let list = getActivePool();
+    if (state.mode === 'chronological') {
       list.sort((a, b) => a.chronoOrder - b.chronoOrder);
     } else {
       list.sort((a, b) => a.releaseOrder - b.releaseOrder);
@@ -428,6 +472,7 @@
     const q = state.searchQuery.trim().toLowerCase();
 
     return base.filter((movie) => {
+      if (state.seriesOnly && !movie.isSeries) return false;
       if (state.phaseFilter !== 'all' && String(movie.phase) !== state.phaseFilter) return false;
       if (state.heroFilter !== 'all' && !movie.heroes.includes(state.heroFilter)) return false;
       if (state.unwatchedOnly && state.watchedIds.has(movie.id)) return false;
@@ -643,25 +688,42 @@
   function syncBridgesToggleUI() {
     els.bridgesToggleBtn.classList.toggle('is-active', state.includeBridges);
     els.bridgesToggleBtn.setAttribute('aria-pressed', String(state.includeBridges));
+    els.bridgesToggleBtn.textContent = state.includeBridges
+      ? '✓ +Disney+ Series'
+      : `+${OFFICIAL_SERIES_COUNT} Disney+ Series`;
+
+    if (els.seriesOnlyToggleBtn) {
+      els.seriesOnlyToggleBtn.classList.toggle('is-active', state.seriesOnly);
+      els.seriesOnlyToggleBtn.setAttribute('aria-pressed', String(state.seriesOnly));
+    }
+
     els.ribbonBridgesBtn.classList.toggle('is-active', state.includeBridges);
     els.ribbonBridgesBtn.setAttribute('aria-pressed', String(state.includeBridges));
     els.ribbonBridgesBtn.textContent = state.includeBridges
-      ? '✓ +8 Bridges Active'
-      : '+8 Disney+ & Multiverse Bridges';
+      ? '✓ Disney+ Series & Bridges ON'
+      : `+${BRIDGE_ENTRIES.length} Disney+ Series & Bridges`;
+    els.ribbonBridgesBtn.title = state.includeBridges
+      ? `All ${OFFICIAL_SERIES_COUNT} official live-action Disney+ series & 3 legacy multiverse packs are in the mix — click for 40 Movies Only`
+      : `Weave all ${OFFICIAL_SERIES_COUNT} official Disney+ MCU series & 3 legacy multiverse packs into the timeline`;
   }
 
   function updateOrderContextUI() {
     const exp = ORDER_EXPLAINERS[state.mode] || ORDER_EXPLAINERS.release;
     els.orderContextRibbon.classList.toggle('is-chronological', state.mode === 'chronological');
     els.orderContextRibbon.classList.toggle('is-custom', state.mode === 'custom');
+    els.ribbonBridgesBtn.hidden = state.mode === 'essential';
 
     if (state.mode === 'custom' && state.customPath) {
       const h = Math.floor(state.customPath.totalMin / 60);
       const m = state.customPath.totalMin % 60;
       els.orderContextBadge.textContent = `MY PATH · ${state.customPath.title.toUpperCase()}`;
       els.orderContextText.textContent = `${state.customPath.count} curated titles (${h}h ${String(m).padStart(2, '0')}m total · ~${state.customPath.weekends} weekend${state.customPath.weekends > 1 ? 's' : ''}) — built from your Watch Path quiz.`;
+    } else if (state.mode === 'essential') {
+      els.orderContextBadge.textContent = exp.badge;
+      els.orderContextText.textContent = exp.text;
     } else {
-      els.orderContextBadge.textContent = exp.badge + (state.includeBridges ? ' · +8 BRIDGES ON' : '');
+      els.orderContextBadge.textContent =
+        exp.badge + (state.includeBridges ? ` · FILMS + ${OFFICIAL_SERIES_COUNT} DISNEY+ SERIES` : ' · 40 MOVIES ONLY');
       els.orderContextText.textContent = exp.text;
     }
   }
@@ -729,10 +791,12 @@
       state.mode === 'chronological'
         ? `Chronological Timeline · 1942 to Multiverse (${base.length} titles)`
         : state.mode === 'essential'
-          ? `${base.length} Core Essential Titles`
+          ? `${base.length} Core Essential Movies`
           : state.mode === 'custom' && state.customPath
             ? `My Path: ${state.customPath.title} (${base.length} titles)`
-            : `${base.length} ${state.includeBridges ? 'Films & Bridges' : 'Feature Films'} · Phases 1–6 · Release Order`;
+            : state.includeBridges
+              ? `40 Feature Films + ${OFFICIAL_SERIES_COUNT} Official Disney+ Series · Phases 1–6`
+              : `${base.length} Feature Films · Phases 1–6 · Release Order`;
     els.heroKicker.textContent = `${modeName} · Official Disney+ App Links`;
 
     if (data.watchedCount > 0 && next) {
@@ -1195,7 +1259,8 @@
         state.phaseFilter !== 'all' ||
         state.heroFilter !== 'all' ||
         Boolean(state.searchQuery.trim()) ||
-        state.unwatchedOnly;
+        state.unwatchedOnly ||
+        state.seriesOnly;
       els.filterResetBtn.hidden = !hasActiveFilter;
     }
     updateProgressUI();
@@ -1370,7 +1435,11 @@
             <div class="scene-card-topbar">
               <div class="scene-meta-top">
                 <span class="scene-seq-pill">#${padSeq(movie.activeSeq)} / ${padSeq(visibleMovies.length)}</span>
-                ${movie.isBridge ? `<span class="bridge-type-badge">${escapeHtml(movie.bridgeType)}</span>` : `<span>Phase ${movie.phase}</span>`}
+                ${
+                  movie.isBridge
+                    ? `<span class="bridge-type-badge ${movie.isLegacy ? 'is-legacy' : ''}">${escapeHtml(movie.bridgeType)}</span><span>·</span><span>Phase ${movie.phase}</span>`
+                    : `<span>Phase ${movie.phase}</span>`
+                }
                 <span>·</span>
                 <span>${movie.releaseYear}</span>
                 <span>·</span>
@@ -1457,9 +1526,14 @@
   }
 
   function renderStoryChainHtml(movie) {
-    const seqMap = new Map(getOrderedBaseList().map((m) => [m.id, m.activeSeq]));
+    const ordered = getOrderedBaseList();
+    const seqMap = new Map(ordered.map((m) => [m.id, m.activeSeq]));
+    const activeIds = new Set(getActivePool().map((m) => m.id));
 
-    const prereqAll = movie.watchBefore.map((id) => entryById.get(id)).filter(Boolean);
+    const prereqAll = movie.watchBefore
+      .filter((id) => activeIds.has(id))
+      .map((id) => entryById.get(id))
+      .filter(Boolean);
     const prereqShown = prereqAll.slice(0, 2);
     const prereqExtra = prereqAll.length - prereqShown.length;
     const prereqPills =
@@ -1473,7 +1547,10 @@
         ? `<button type="button" class="chain-pill is-prereq is-more" data-open-web-for="${movie.id}" title="View all ${prereqAll.length} prerequisites in the Story Web">+${prereqExtra} in Web</button>`
         : '');
 
-    const sequelAll = movie.leadsInto.map((id) => entryById.get(id)).filter(Boolean);
+    const sequelAll = movie.leadsInto
+      .filter((id) => activeIds.has(id))
+      .map((id) => entryById.get(id))
+      .filter(Boolean);
     const sequelShown = sequelAll.slice(0, 2);
     const sequelExtra = sequelAll.length - sequelShown.length;
     const sequelPills =
@@ -1779,17 +1856,20 @@
     const isWatched = state.watchedIds.has(movie.id);
 
     els.drawerKicker.textContent = movie.isBridge
-      ? `${movie.bridgeType} · ${movie.saga}`
+      ? `${movie.bridgeType} · Phase ${movie.phase} · ${movie.saga}`
       : `Sequence #${padSeq(seqNum)} · Phase ${movie.phase} · ${movie.saga}`;
     els.drawerTitle.textContent = movie.title;
 
+    const activeIds = new Set(getActivePool().map((m) => m.id));
     const beforeLinks = movie.watchBefore
+      .filter((id) => activeIds.has(id))
       .map((id) => entryById.get(id))
       .filter(Boolean)
       .map((m) => `<button type="button" class="conn-jump-btn" data-drawer-jump="${m.id}">← ${escapeHtml(m.title)} (${m.releaseYear})</button>`)
       .join('');
 
     const afterLinks = movie.leadsInto
+      .filter((id) => activeIds.has(id))
       .map((id) => entryById.get(id))
       .filter(Boolean)
       .map((m) => `<button type="button" class="conn-jump-btn" data-drawer-jump="${m.id}">${escapeHtml(m.title)} (${m.releaseYear}) →</button>`)
@@ -2329,16 +2409,20 @@
   function renderStoryWeb(centerSelected = false) {
     hideWebEdgeTooltip();
     const movies = getOrderedBaseList();
+    const hasSeriesInWeb = movies.some((m) => m.isSeries);
+    if (state.webArc === 'series' && !hasSeriesInWeb) state.webArc = 'all';
 
-    els.webArcPills.innerHTML = STORY_ARCS.map((arc) => {
-      const active = state.webArc === arc.id ? 'is-active' : '';
-      return `
-        <button type="button" class="web-arc-btn ${active}" data-web-arc="${arc.id}">
-          <span class="web-arc-dot" style="background:${arc.color}"></span>
-          ${escapeHtml(arc.label)}
-        </button>
-      `;
-    }).join('');
+    els.webArcPills.innerHTML = STORY_ARCS.filter((arc) => arc.id !== 'series' || hasSeriesInWeb)
+      .map((arc) => {
+        const active = state.webArc === arc.id ? 'is-active' : '';
+        return `
+          <button type="button" class="web-arc-btn ${active}" data-web-arc="${arc.id}">
+            <span class="web-arc-dot" style="background:${arc.color}"></span>
+            ${escapeHtml(arc.label)}
+          </button>
+        `;
+      })
+      .join('');
 
     const stepX = 138;
     const padX = 76;
@@ -2363,7 +2447,20 @@
     state.webSelectedId = selected.id;
 
     let hlSet = null;
-    if (state.webArc !== 'all') {
+    if (state.webArc === 'series') {
+      hlSet = new Set();
+      movies.forEach((m) => {
+        if (m.isSeries) {
+          hlSet.add(m.id);
+          m.watchBefore.forEach((id) => {
+            if (posMap.has(id)) hlSet.add(id);
+          });
+          m.leadsInto.forEach((id) => {
+            if (posMap.has(id)) hlSet.add(id);
+          });
+        }
+      });
+    } else if (state.webArc !== 'all') {
       hlSet = new Set(movies.filter((m) => m.arcs.includes(state.webArc)).map((m) => m.id));
     } else if (selected) {
       hlSet = new Set([selected.id, ...selected.watchBefore, ...selected.leadsInto]);
@@ -2414,7 +2511,11 @@
         const isPrereqEdge = tid === selected.id;
         const isSequelEdge = m.id === selected.id;
         const isDirect = isPrereqEdge || isSequelEdge;
-        const isArcEdge = state.webArc !== 'all' && m.arcs.includes(state.webArc) && to.movie.arcs.includes(state.webArc);
+        const isArcEdge =
+          state.webArc !== 'all' &&
+          (state.webArc === 'series'
+            ? m.isSeries || to.movie.isSeries
+            : m.arcs.includes(state.webArc) && to.movie.arcs.includes(state.webArc));
 
         if (state.webArc !== 'all' && !isArcEdge && !isDirect) return;
 
@@ -2481,19 +2582,29 @@
       const isSeq = sequelSet.has(m.id);
       const isDim = hlSet && !hlSet.has(m.id);
 
-      const r = isSel ? 18 : m.essential ? 15 : 12.5;
+      const r = isSel ? 18 : m.essential ? 15 : m.isSeries ? 13.5 : 12.5;
       const fill = isSel
         ? '#D62828'
         : isPre
           ? '#B88424'
           : isSeq
             ? '#0072D2'
-            : m.isBridge
-              ? '#1C3E52'
-              : m.saga === 'Infinity Saga'
-                ? '#3A2024'
-                : '#18313D';
-      const stroke = isSel ? '#F5F1E8' : isPre ? '#ECC26C' : isSeq ? '#7DD3FC' : 'rgba(245,241,232,0.32)';
+            : m.isSeries
+              ? '#0B3B66'
+              : m.isBridge
+                ? '#3D2E18'
+                : m.saga === 'Infinity Saga'
+                  ? '#3A2024'
+                  : '#18313D';
+      const stroke = isSel
+        ? '#F5F1E8'
+        : isPre
+          ? '#ECC26C'
+          : isSeq
+            ? '#7DD3FC'
+            : m.isSeries
+              ? '#3B9EFF'
+              : 'rgba(245,241,232,0.32)';
 
       const above = y < centerY;
       const ty = above ? y - r - 22 : y + r + 18;
@@ -2501,15 +2612,16 @@
       const hitY = above ? ty - 14 : y - r - 6;
       const hitH = above ? y + r + 6 - hitY : yy + 8 - hitY;
       const shortT = m.title.length > 21 ? m.title.slice(0, 19) + '…' : m.title;
+      const subLabel = m.isSeries ? `D+ · ${m.releaseYear}` : String(m.releaseYear);
 
       parts.push(`
-        <g class="web-node ${isDim ? 'is-dimmed' : ''}" data-web-node="${m.id}" tabindex="0" role="button">
+        <g class="web-node ${m.isSeries ? 'is-series' : ''} ${isDim ? 'is-dimmed' : ''}" data-web-node="${m.id}" tabindex="0" role="button">
           <rect x="${x - 54}" y="${hitY}" width="108" height="${hitH}" rx="8" fill="transparent" />
           ${isSel ? `<circle cx="${x}" cy="${y}" r="${r + 6}" fill="none" stroke="#D9A441" stroke-width="1.6" stroke-dasharray="3 3" pointer-events="none" />` : ''}
-          <circle class="web-node-circle" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel || isPre || isSeq ? 2.2 : 1.2}" />
+          <circle class="web-node-circle" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel || isPre || isSeq ? 2.2 : m.isSeries ? 1.7 : 1.2}" />
           <text x="${x}" y="${y + 4}" text-anchor="middle" fill="#FFF" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" pointer-events="none">${padSeq(m.activeSeq)}</text>
-          <text x="${x}" y="${ty}" text-anchor="middle" fill="${isSel ? '#ECC26C' : '#F5F1E8'}" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="${isSel || isPre || isSeq ? '700' : '500'}" pointer-events="none">${escapeHtml(shortT)}</text>
-          <text x="${x}" y="${yy}" text-anchor="middle" fill="#8A857C" font-family="JetBrains Mono, monospace" font-size="9" pointer-events="none">${m.releaseYear}</text>
+          <text x="${x}" y="${ty}" text-anchor="middle" fill="${isSel ? '#ECC26C' : m.isSeries ? '#BAE6FD' : '#F5F1E8'}" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="${isSel || isPre || isSeq ? '700' : '500'}" pointer-events="none">${escapeHtml(shortT)}</text>
+          <text x="${x}" y="${yy}" text-anchor="middle" fill="${m.isSeries ? '#60A5FA' : '#8A857C'}" font-family="JetBrains Mono, monospace" font-size="9" pointer-events="none">${subLabel}</text>
         </g>
       `);
     });
@@ -2517,7 +2629,7 @@
     els.webSvg.innerHTML = parts.join('');
 
     // Inspector copy respects Newcomer (Spoiler-Free) vs Fan Lore!
-    els.webInspTitle.textContent = `#${padSeq(selected.activeSeq)} · ${selected.title} (${selected.releaseYear})`;
+    els.webInspTitle.textContent = `#${padSeq(selected.activeSeq)} · ${selected.title} (${selected.releaseYear})${selected.isSeries ? ' · Disney+ Series' : ''}`;
     els.webInspLink.textContent = state.loreMode
       ? selected.storyLink || selected.whyItMatters
       : selected.starterHook || selected.hook || selected.whyItMatters;
@@ -2541,7 +2653,7 @@
     els.webConnChips.innerHTML =
       preChips || seqChips
         ? `${preChips}${seqChips}`
-        : '<span style="font-size:0.74rem;color:var(--ink-muted)">Standalone starting point — click another movie node to trace connections.</span>';
+        : '<span style="font-size:0.74rem;color:var(--ink-muted)">Standalone starting point — click another node to trace connections.</span>';
 
     // Immediately explain the primary connection right on the visualization!
     const preferredKey =
@@ -2553,7 +2665,7 @@
       spotlightWebEdge(preferredKey);
     } else {
       els.webCanvasExplain.classList.remove('is-prereq', 'is-sequel');
-      els.webExplainPill.textContent = 'ORIGIN CHAPTER';
+      els.webExplainPill.textContent = selected.isSeries ? 'DISNEY+ SERIES' : 'ORIGIN CHAPTER';
       els.webExplainPair.textContent = selected.title;
       els.webExplainMode.textContent = state.loreMode ? '✦ Fan Lore Mode' : '🛡 Newcomer · Spoiler-Free';
       els.webExplainMode.classList.toggle('is-lore', state.loreMode);
@@ -2576,15 +2688,27 @@
     state.focusedId = null;
     state.playingMovieId = null;
     state.playingVideoId = null;
+    if (mode === 'essential' && state.seriesOnly) {
+      state.seriesOnly = false;
+      syncBridgesToggleUI();
+    }
 
     syncMainTabsUI(false);
+    rebuildHeroOptions();
+    syncHeroDropdownUI();
     if (shouldRender) renderReel();
   }
 
   function toggleBridges(forceVal) {
     state.includeBridges = typeof forceVal === 'boolean' ? forceVal : !state.includeBridges;
+    if (!state.includeBridges) {
+      state.seriesOnly = false;
+      if (state.webArc === 'series') state.webArc = 'all';
+    }
     savePrefs();
     syncBridgesToggleUI();
+    rebuildHeroOptions();
+    syncHeroDropdownUI();
     renderReel();
   }
 
@@ -2620,8 +2744,10 @@
     state.heroFilter = 'all';
     state.searchQuery = '';
     state.unwatchedOnly = false;
+    state.seriesOnly = false;
     els.movieSearchInput.value = '';
     syncHeroDropdownUI();
+    syncBridgesToggleUI();
     setHeroDropdownOpen(false);
     els.unwatchedToggleBtn.classList.remove('is-active');
     els.unwatchedToggleBtn.setAttribute('aria-pressed', 'false');
@@ -2638,15 +2764,15 @@
     } else {
       url.searchParams.set('mode', state.mode);
     }
-    if (state.includeBridges) url.searchParams.set('bridges', '1');
+    url.searchParams.set('bridges', state.includeBridges ? '1' : '0');
     return url.toString();
   }
 
   function applyInitialUrlParams() {
     const params = new URLSearchParams(window.location.search);
     const bridgesParam = params.get('bridges');
-    if (bridgesParam === '1') {
-      state.includeBridges = true;
+    if (bridgesParam === '1' || bridgesParam === '0') {
+      state.includeBridges = bridgesParam === '1';
       syncBridgesToggleUI();
     }
 
@@ -2656,7 +2782,7 @@
       state.quiz = {
         start: ['new', 'post-endgame', 'rewatch'].includes(start) ? start : 'new',
         vibe: ['doomsday', 'weekend', 'spiderman', 'cosmic', 'full'].includes(vibe) ? vibe : 'doomsday',
-        bridges: bridgesParam === '1' ? 'yes' : 'no'
+        bridges: bridgesParam === '0' ? 'no' : 'yes'
       };
       const plan = computeQuizPath(state.quiz);
       state.customPath = plan;
@@ -2889,6 +3015,28 @@
 
     els.bridgesToggleBtn.addEventListener('click', () => toggleBridges());
     els.ribbonBridgesBtn.addEventListener('click', () => toggleBridges());
+
+    if (els.seriesOnlyToggleBtn) {
+      els.seriesOnlyToggleBtn.addEventListener('click', () => {
+        const nextVal = !state.seriesOnly;
+        state.seriesOnly = nextVal;
+        if (nextVal) {
+          if (!state.includeBridges) {
+            state.includeBridges = true;
+            savePrefs();
+          }
+          if (state.mode === 'essential') {
+            state.mode = 'release';
+            syncMainTabsUI(false);
+          }
+        }
+        syncBridgesToggleUI();
+        rebuildHeroOptions();
+        syncHeroDropdownUI();
+        renderReel();
+        if (nextVal && visibleMovies[0]) scrollToMovie(visibleMovies[0].id);
+      });
+    }
 
     els.unwatchedToggleBtn.addEventListener('click', () => {
       state.unwatchedOnly = !state.unwatchedOnly;

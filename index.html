@@ -9,25 +9,25 @@
   <title>Marvel Order — Cinematic Vertical MCU Timeline, Story Web &amp; Disney+ Guide</title>
   <meta
     name="description"
-    content="An ultra-clean, interactive vertical cinema timeline of all 40 Marvel Cinematic Universe movies—featuring 1-Step focus scroll, 15-second spoiler-free recaps, interactive Story Web, shareable MCU Passport, and direct Disney+ app links."
+    content="An ultra-clean, interactive vertical cinema timeline of all 40 Marvel Cinematic Universe movies and 16 official Disney+ series &amp; specials—featuring WandaVision, Loki, Agatha All Along, Daredevil: Born Again, VisionQuest, 15-second spoiler-free recaps, Behind the Scenes vault, interactive Story Web, and direct Disney+ app links."
   />
 
   <!-- OpenGraph & Twitter Card Social Premiere Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dipak8959.github.io/Marvel-Order/" />
-  <meta property="og:title" content="Marvel Order — The Interactive MCU Timeline &amp; Story Web" />
+  <meta property="og:title" content="Marvel Order — The Interactive MCU Timeline, Disney+ Series &amp; Story Web" />
   <meta
     property="og:description"
-    content="Explore all 40 Marvel movies one cinematic stage at a time — with 15-second spoiler-free recaps, iconic YouTube clips, connected Story Web, custom Watch Path builder, and downloadable MCU Passport."
+    content="Explore all 40 Marvel movies + 16 official Disney+ series one cinematic stage at a time — with 15-second spoiler-free recaps, 550+ Behind the Scenes facts, connected Story Web, Watch Path builder, and downloadable MCU Passport."
   />
   <meta property="og:image" content="https://dipak8959.github.io/Marvel-Order/assets/og-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Marvel Order — The Interactive MCU Timeline &amp; Story Web" />
+  <meta name="twitter:title" content="Marvel Order — The Interactive MCU Timeline, Disney+ Series &amp; Story Web" />
   <meta
     name="twitter:description"
-    content="40 Marvel movies in Release or Chronological Timeline order, 15-sec spoiler-free recaps, interactive Story Web, and downloadable MCU Passport."
+    content="40 Marvel movies + 16 official Disney+ series in Release or Chronological Timeline order, 15-sec spoiler-free recaps, interactive Story Web, and downloadable MCU Passport."
   />
   <meta name="twitter:image" content="https://dipak8959.github.io/Marvel-Order/assets/og-preview.png" />
 
@@ -38,7 +38,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="./styles.css?v=20261208k" />
+  <link rel="stylesheet" href="./styles.css?v=20261208l" />
 </head>
 <body>
   <!-- LIVING AMBIENT CINEMA AURA (morphs smoothly per focused movie) -->
@@ -159,7 +159,7 @@
           <div class="progress-ring-bar" aria-hidden="true">
             <div id="topbarProgressFill" class="progress-ring-fill"></div>
           </div>
-          <span id="topbarProgressText">0 / 40</span>
+          <span id="topbarProgressText">0 / 59</span>
           <span class="passport-chip-tag">Passport</span>
         </button>
       </div>
@@ -185,12 +185,12 @@
           <circle cx="11" cy="11" r="7"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <label for="movieSearchInput" class="sr-only">Search Marvel movies</label>
+        <label for="movieSearchInput" class="sr-only">Search Marvel movies and Disney+ series</label>
         <input
           type="search"
           id="movieSearchInput"
           class="search-input"
-          placeholder="Search movie, hero, year..."
+          placeholder="Search movie, series, hero..."
           autocomplete="off"
         />
       </div>
@@ -240,15 +240,18 @@
       </div>
 
       <div class="filter-toggle-group">
-        <button type="button" class="phase-chip" id="bridgesToggleBtn" aria-pressed="false" title="Weave 8 essential Disney+ series & legacy multiverse bridges into the timeline">
-          +8 Bridges
+        <button type="button" class="phase-chip is-active" id="bridgesToggleBtn" aria-pressed="true" title="Include all 16 official live-action Disney+ MCU series &amp; 3 legacy multiverse packs in the timeline (click for 40 Movies Only)">
+          ✓ +Disney+ Series
+        </button>
+        <button type="button" class="phase-chip" id="seriesOnlyToggleBtn" aria-pressed="false" title="Show only the 16 official live-action Disney+ MCU Series &amp; Special Presentations">
+          Series Only
         </button>
         <button type="button" class="phase-chip" id="unwatchedToggleBtn" aria-pressed="false">Unwatched</button>
         <button type="button" class="phase-chip" id="openGuideBtn">60s Guide</button>
       </div>
 
       <div class="filter-right-meta">
-        <span class="filter-summary" id="filterSummary">40 titles</span>
+        <span class="filter-summary" id="filterSummary">59 titles</span>
         <button type="button" class="filter-reset-btn" id="filterResetBtn" hidden>Clear</button>
         <button type="button" class="filter-close-btn" id="closeFilterBtn" aria-label="Close filter bar" title="Close filter bar">✕</button>
       </div>
@@ -280,10 +283,10 @@
       <div class="hero-vignette" aria-hidden="true"></div>
 
       <div class="hero-content">
-        <p class="hero-kicker" id="heroKicker">40 Feature Films · Phases 1–6 · Official Disney+ App Links</p>
+        <p class="hero-kicker" id="heroKicker">40 Feature Films + 16 Official Disney+ Series · Phases 1–6 · Disney+ App Links</p>
         <h1 id="heroHeading">The Marvel Timeline</h1>
         <p class="hero-lead">
-          Scroll gently through every Marvel movie in sequence. One film rises into focus at a time—with a 15-second spoiler-free recap, iconic YouTube clips, connected Story Web, and a one-tap link to watch in the Disney+ app.
+          Scroll smoothly through every Marvel movie and official Disney+ series—including <em>WandaVision</em>, <em>Loki</em>, <em>Agatha All Along</em>, <em>Daredevil: Born Again</em>, and <em>VisionQuest</em>—with 15-second spoiler-free recaps, Behind the Scenes vaults, connected Story Web, and one-tap Disney+ links.
         </p>
 
         <div class="hero-actions">
@@ -306,19 +309,19 @@
     </section>
 
     <!-- FULL-STAGE VERTICAL CINEMA REEL -->
-    <section class="reel-main" id="cinema-reel" aria-label="Interactive vertical Marvel movie timeline">
-      <!-- CONTEXTUAL ORDER EXPLAINER RIBBON (explains Release vs Timeline Order + Bridges + Share) -->
+    <section class="reel-main" id="cinema-reel" aria-label="Interactive vertical Marvel movie and Disney+ series timeline">
+      <!-- CONTEXTUAL ORDER EXPLAINER RIBBON (explains Release vs Timeline Order + Series Toggle + Share) -->
       <div class="order-context-wrap">
         <div class="order-context-ribbon" id="orderContextRibbon" role="status" aria-live="polite">
           <div class="order-context-copy">
-            <span class="order-context-badge" id="orderContextBadge">RELEASE ORDER · RECOMMENDED FOR FIRST-TIMERS</span>
+            <span class="order-context-badge" id="orderContextBadge">RELEASE ORDER · FILMS + DISNEY+ SERIES</span>
             <span class="order-context-text" id="orderContextText">
-              Theatrical order (2008–2027) — Watch exactly how audiences experienced it. Preserves every plot twist, mystery, and post-credits reveal.
+              Theatrical &amp; official Disney+ release order (2008–2027) — Watch every film and character-intro series in the exact sequence audiences experienced them, preserving every twist.
             </span>
           </div>
           <div class="order-context-actions">
-            <button type="button" class="context-pill-btn" id="ribbonBridgesBtn" aria-pressed="false" title="Toggle 8 essential Disney+ Series & Legacy Multiverse bridges">
-              +8 Disney+ &amp; Multiverse Bridges
+            <button type="button" class="context-pill-btn is-active" id="ribbonBridgesBtn" aria-pressed="true" title="All 16 official Disney+ MCU series &amp; 3 legacy multiverse packs are woven into the mix — click for 40 Movies Only">
+              ✓ Disney+ Series &amp; Bridges ON
             </button>
             <button type="button" class="context-pill-btn is-accent" id="ribbonQuizBtn">
               ✦ Path Quiz
@@ -447,9 +450,9 @@
           <p>Keep <strong>Newcomer</strong> active in the top bar for strict spoiler-free summaries and 15-second recaps. Flip to <strong>Fan Lore</strong> anytime to reveal hidden Easter eggs, secret cameos, and comic origins.</p>
         </div>
         <div class="guide-item">
-          <div class="drawer-kicker">03 · Disney+ &amp; Multiverse Bridges</div>
-          <h4>Optional Continuity Boost</h4>
-          <p>The 40 theatrical films stand strong on their own. Toggle <strong>+8 Bridges</strong> anytime to weave in essential Disney+ shows (<em>Loki, WandaVision</em>) and legacy multiverse hits (<em>Tobey/Andrew Spider-Man, Deadpool</em>).</p>
+          <div class="drawer-kicker">03 · Official Disney+ Series &amp; Bridges</div>
+          <h4>Complete Character Introductions</h4>
+          <p>All <strong>16 official live-action Disney+ series &amp; specials</strong> (<em>WandaVision, Loki, Agatha All Along, Daredevil: Born Again, VisionQuest</em> &amp; more) are woven right into the timeline by default — or toggle <strong>Movies Only</strong> anytime!</p>
         </div>
         <div class="guide-item">
           <div class="drawer-kicker">04 · Direct Disney+ Links</div>
@@ -476,7 +479,7 @@
   >
     <div class="drawer-header">
       <div>
-        <div class="drawer-kicker">How Every Marvel Movie &amp; Hero Connects</div>
+        <div class="drawer-kicker">How Every Marvel Movie, Disney+ Series &amp; Hero Connects</div>
         <h2 class="drawer-title" id="webModalTitle">Universe Story Web</h2>
       </div>
       <div class="web-header-controls">
@@ -524,6 +527,7 @@
           <span class="web-legend-item"><span class="web-arc-dot" style="background:#D9A441"></span>Builds On</span>
           <span class="web-legend-item"><span class="web-arc-dot" style="background:#D62828"></span>Selected</span>
           <span class="web-legend-item"><span class="web-arc-dot" style="background:#38BDF8"></span>Unlocks Next</span>
+          <span class="web-legend-item"><span class="web-arc-dot" style="background:#0B3B66;border:1.5px solid #3B9EFF"></span>Disney+ Series</span>
           <span class="web-legend-item is-hint"><span class="web-legend-arrow" aria-hidden="true">──➤</span>Hover line for story</span>
         </div>
       </div>
@@ -638,15 +642,15 @@
       </div>
 
       <div class="quiz-step">
-        <div class="drawer-kicker">03 · Include 8 essential Disney+ Series &amp; Legacy Multiverse Bridges?</div>
+        <div class="drawer-kicker">03 · Include Official Disney+ Series &amp; Legacy Multiverse Bridges?</div>
         <div class="quiz-options is-two" data-quiz-group="bridges">
-          <button type="button" class="quiz-opt is-selected" data-quiz-val="no">
-            <strong>Theatrical Movies Only</strong>
-            <span>Crisp, faster movie-night pace</span>
+          <button type="button" class="quiz-opt is-selected" data-quiz-val="yes">
+            <strong>Yes — Include Official Disney+ Series</strong>
+            <span>Adds WandaVision, Loki, Agatha, Daredevil, VisionQuest &amp; more for full character intros</span>
           </button>
-          <button type="button" class="quiz-opt" data-quiz-val="yes">
-            <strong>Yes — Weave In +8 Bridges</strong>
-            <span>Adds Loki, WandaVision, Tobey/Andrew Spidey &amp; Deadpool</span>
+          <button type="button" class="quiz-opt" data-quiz-val="no">
+            <strong>Theatrical Movies Only</strong>
+            <span>Crisp, faster movie-night pace (40 films)</span>
           </button>
         </div>
       </div>
@@ -742,11 +746,11 @@
     </div>
   </section>
 
-  <script src="./data.js?v=20261208i"></script>
-  <script src="./lore-data.js?v=20261208i"></script>
-  <script src="./bts-data.js?v=20261208i"></script>
-  <script src="./bts-facts-extra.js?v=20261208i"></script>
-  <script src="./passport.js?v=20261208i"></script>
-  <script src="./app.js?v=20261208j"></script>
+  <script src="./data.js?v=20261208l"></script>
+  <script src="./lore-data.js?v=20261208l"></script>
+  <script src="./bts-data.js?v=20261208l"></script>
+  <script src="./bts-facts-extra.js?v=20261208l"></script>
+  <script src="./passport.js?v=20261208l"></script>
+  <script src="./app.js?v=20261208l"></script>
 </body>
 </html>
