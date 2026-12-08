@@ -26,6 +26,9 @@
   let visibleMovies = [];
   let sceneEls = [];
   let rafPending = false;
+  let currentStepIdx = -1; // -1 = Hero, 0..N-1 = Movie scene, N = Footer
+  let wheelLockUntil = 0;
+  let stepSyncLockUntil = 0;
 
   const movieById = new Map(MCU_MOVIES.map((m) => [m.id, m]));
 
@@ -535,6 +538,15 @@
       refreshSceneMedia(prevPlaying);
     }
 
+    if (Date.now() >= stepSyncLockUntil) {
+      if (!inReel) {
+        currentStepIdx = -1;
+      } else {
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+        currentStepIdx = atBottom ? visibleMovies.length : closestIdx;
+      }
+    }
+
     if (state.focusedId !== focusedMovie.id) {
       state.focusedId = focusedMovie.id;
 
@@ -569,19 +581,60 @@
     }
   }
 
+  function stepToIndex(targetIdx) {
+    if (!visibleMovies.length) return;
+    const clamped = Math.max(-1, Math.min(visibleMovies.length, targetIdx));
+    currentStepIdx = clamped;
+    stepSyncLockUntil = Date.now() + 720;
+
+    if (clamped === -1) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (clamped >= visibleMovies.length) {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+      return;
+    }
+
+    const movie = visibleMovies[clamped];
+    const targetEl = document.getElementById(`scene-${movie.id}`);
+    if (!targetEl) return;
+
+    // Update HUD immediately so rapid key/wheel taps advance smoothly
+    els.hudCounter.textContent = `${padSeq(clamped + 1)} / ${padSeq(visibleMovies.length)}`;
+    els.hudPrevBtn.disabled = clamped <= 0;
+    els.hudNextBtn.disabled = clamped >= visibleMovies.length - 1;
+
+    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function stepByDelta(direction) {
+    if (!visibleMovies.length) return;
+    // If user is still on the Hero, first downward step goes straight to #01
+    if (currentStepIdx === -1 && direction > 0) {
+      stepToIndex(0);
+      return;
+    }
+    if (currentStepIdx === -1 && direction < 0) return;
+
+    const nextIdx = currentStepIdx + direction;
+    if (nextIdx < -1 || nextIdx > visibleMovies.length) return;
+    stepToIndex(nextIdx);
+  }
+
   function scrollToMovie(movieId) {
-    let targetEl = document.getElementById(`scene-${movieId}`);
-    if (!targetEl) {
+    let idx = visibleMovies.findIndex((m) => m.id === movieId);
+    if (idx === -1) {
       // Movie hidden by current filters/mode — reveal it cleanly
       resetFilters(false);
       if (state.mode === 'essential' && !movieById.get(movieId)?.essential) {
         setMode('release', false);
       }
       renderReel();
-      targetEl = document.getElementById(`scene-${movieId}`);
+      idx = visibleMovies.findIndex((m) => m.id === movieId);
     }
-    if (!targetEl) return;
-    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (idx !== -1) stepToIndex(idx);
   }
 
   /* ------------------------------------------------------------------------
@@ -808,22 +861,39 @@
       closeGuideModal(true);
     });
 
-    els.hudPrevBtn.addEventListener('click', () => {
-      const idx = visibleMovies.findIndex((m) => m.id === state.focusedId);
-      if (idx > 0) scrollToMovie(visibleMovies[idx - 1].id);
-    });
-
-    els.hudNextBtn.addEventListener('click', () => {
-      const idx = visibleMovies.findIndex((m) => m.id === state.focusedId);
-      if (idx >= 0 && idx < visibleMovies.length - 1) scrollToMovie(visibleMovies[idx + 1].id);
-    });
+    els.hudPrevBtn.addEventListener('click', () => stepByDelta(-1));
+    els.hudNextBtn.addEventListener('click', () => stepByDelta(1));
 
     els.hudSnapBtn.addEventListener('click', () => {
       state.snapEnabled = !state.snapEnabled;
       document.documentElement.classList.toggle('snap-enabled', state.snapEnabled);
       els.hudSnapBtn.classList.toggle('is-active', state.snapEnabled);
       els.hudSnapBtn.setAttribute('aria-pressed', String(state.snapEnabled));
+      els.hudSnapBtn.textContent = state.snapEnabled ? '1-Step' : 'Free';
     });
+
+    // Discrete 1-movie-per-mouse-wheel scroll (with smooth trackpad inertia guard)
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (!state.snapEnabled || !visibleMovies.length) return;
+        if (e.ctrlKey || e.metaKey) return;
+        if (els.dossierDrawer.classList.contains('is-open') || els.guideModal.classList.contains('is-open')) return;
+        if (e.target.closest('.dossier-drawer, .guide-modal, .filter-bar, select, textarea')) return;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+
+        // Always prevent raw pixel scrolling while in 1-Step mode so inertia never overshoots
+        e.preventDefault();
+
+        const now = Date.now();
+        if (now < wheelLockUntil) return;
+        if (Math.abs(e.deltaY) < 8) return;
+
+        wheelLockUntil = now + 660;
+        stepByDelta(e.deltaY > 0 ? 1 : -1);
+      },
+      { passive: false }
+    );
 
     els.resetProgressBtn.addEventListener('click', () => {
       if (!state.watchedIds.size) return;
@@ -914,7 +984,7 @@
       }
     });
 
-    // Keyboard stepping
+    // Keyboard stepping: Down/PageDown/Space/J -> Next movie; Up/PageUp/Shift+Space/K -> Previous movie
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -928,16 +998,29 @@
 
       if (els.dossierDrawer.classList.contains('is-open') || els.guideModal.classList.contains('is-open')) return;
 
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        const idx = visibleMovies.findIndex((m) => m.id === state.focusedId);
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          const nextIdx = idx < 0 ? 0 : Math.min(visibleMovies.length - 1, idx + 1);
-          if (visibleMovies[nextIdx]) scrollToMovie(visibleMovies[nextIdx].id);
-        } else if (e.key === 'ArrowUp' && idx > 0) {
-          e.preventDefault();
-          scrollToMovie(visibleMovies[idx - 1].id);
-        }
+      const isNext =
+        e.key === 'ArrowDown' ||
+        e.key === 'PageDown' ||
+        e.key === 'j' ||
+        (e.key === ' ' && !e.shiftKey && tag !== 'BUTTON' && tag !== 'A');
+      const isPrev =
+        e.key === 'ArrowUp' ||
+        e.key === 'PageUp' ||
+        e.key === 'k' ||
+        (e.key === ' ' && e.shiftKey && tag !== 'BUTTON' && tag !== 'A');
+
+      if (isNext) {
+        e.preventDefault();
+        stepByDelta(1);
+      } else if (isPrev) {
+        e.preventDefault();
+        stepByDelta(-1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        stepToIndex(-1);
+      } else if (e.key === 'End' && visibleMovies.length) {
+        e.preventDefault();
+        stepToIndex(visibleMovies.length - 1);
       }
     });
   }
