@@ -612,8 +612,17 @@
   }
 
   function syncViewportSnapMode() {
-    const allowSnap = state.snapEnabled && !isCompactViewport();
-    document.documentElement.classList.toggle('snap-enabled', allowSnap);
+    const compact = isCompactViewport();
+    const allowCssSnap = state.snapEnabled && !compact;
+    document.documentElement.classList.toggle('snap-enabled', allowCssSnap);
+    if (els.hudSnapBtn) {
+      els.hudSnapBtn.classList.toggle('is-active', state.snapEnabled);
+      els.hudSnapBtn.setAttribute('aria-pressed', String(state.snapEnabled));
+      els.hudSnapBtn.textContent = state.snapEnabled ? (compact ? 'Auto' : '1-Step') : 'Free';
+      els.hudSnapBtn.title = compact
+        ? 'Automatically focuses and aligns each movie card after scrolling (tap for Free scroll)'
+        : 'One movie per scroll or arrow key (click for Free scroll)';
+    }
   }
 
   function syncLoreToggleUI() {
@@ -1524,10 +1533,39 @@
 
     let closestIdx = 0;
     let closestAbs = Infinity;
+    let bestCompactScore = -1;
     const compact = isCompactViewport();
+    const topbarH = compact ? (document.querySelector('.topbar')?.offsetHeight || 98) : 60;
+    const safeTop = topbarH + 10;
+    const visibleH = Math.max(220, vh - safeTop);
+    const compactAnchorY = safeTop + visibleH * 0.34;
 
     sceneEls.forEach((el, idx) => {
       const rect = el.getBoundingClientRect();
+
+      if (compact) {
+        const card = el.querySelector('.reel-scene-card') || el;
+        const cRect = card.getBoundingClientRect();
+        const visTop = Math.max(cRect.top, safeTop);
+        const visBot = Math.min(cRect.bottom, vh);
+        const overlap = Math.max(0, visBot - visTop);
+        const coversAnchor = cRect.top <= compactAnchorY && cRect.bottom >= compactAnchorY;
+        const anchorDist = Math.abs((cRect.top + Math.min(cRect.height * 0.38, visibleH * 0.4)) - compactAnchorY);
+        const score = (coversAnchor ? 10000 : 0) + overlap * 4 - anchorDist * 0.25;
+
+        if (score > bestCompactScore) {
+          bestCompactScore = score;
+          closestIdx = idx;
+        }
+
+        const denom = Math.max(120, Math.min(cRect.height, visibleH * 0.62));
+        const rawFocus = Math.max(0, Math.min(1, overlap / denom));
+        const easedMobile = 0.5 - 0.5 * Math.cos(rawFocus * Math.PI);
+        el.style.setProperty('--focus', easedMobile.toFixed(3));
+        el.style.setProperty('--parallax', '0px');
+        return;
+      }
+
       const center = rect.top + rect.height * 0.5;
       const dist = center - viewportCenter;
       const absDist = Math.abs(dist);
@@ -1535,12 +1573,6 @@
       if (absDist < closestAbs) {
         closestAbs = absDist;
         closestIdx = idx;
-      }
-
-      if (compact) {
-        el.style.setProperty('--focus', '1');
-        el.style.setProperty('--parallax', '0px');
-        return;
       }
 
       if (rect.bottom < -vh || rect.top > vh * 2) return;
@@ -2993,12 +3025,104 @@
     els.hudSnapBtn.addEventListener('click', () => {
       state.snapEnabled = !state.snapEnabled;
       syncViewportSnapMode();
-      els.hudSnapBtn.classList.toggle('is-active', state.snapEnabled);
-      els.hudSnapBtn.setAttribute('aria-pressed', String(state.snapEnabled));
-      els.hudSnapBtn.textContent = state.snapEnabled ? '1-Step' : 'Free';
     });
 
-    // Discrete 1-movie-per-mouse-wheel scroll (desktop only; compact mobile uses native inertial scroll)
+    // Smart Magnetic Auto-Focus for touch mobiles & tablets (<=880px):
+    // Gently locks straddling cards cleanly below the header after scroll inertia settles,
+    // while NEVER yanking the user back while reading inside a tall card.
+    let isTouchActive = false;
+    let compactSnapTimer = null;
+    let autoSnapLockUntil = 0;
+    let lastScrollYTrack = window.scrollY;
+    let lastScrollDir = 1;
+
+    function runCompactAutoFocus() {
+      compactSnapTimer = null;
+      if (!isCompactViewport() || !state.snapEnabled || isTouchActive || anyOverlayOpen()) return;
+      if (!sceneEls.length || Date.now() < autoSnapLockUntil || Date.now() < stepSyncLockUntil) return;
+
+      const vh = window.innerHeight;
+      const reelRect = els.reelSection.getBoundingClientRect();
+      if (reelRect.top > vh * 0.52) return; // Still viewing Hero
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 28) return; // At footer
+
+      const topbarH = document.querySelector('.topbar')?.offsetHeight || 98;
+      const safeTop = topbarH + 10;
+
+      // Guard: if user is calmly reading the middle/lower half of a tall card, do NOT pull them back up
+      for (let i = 0; i < sceneEls.length; i++) {
+        const card = sceneEls[i].querySelector('.reel-scene-card') || sceneEls[i];
+        const r = card.getBoundingClientRect();
+        if (r.top < safeTop - 28 && r.bottom > vh - 36) {
+          return;
+        }
+      }
+
+      // Find the card whose top edge is entering or straddling the reading zone
+      let targetIdx = -1;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < sceneEls.length; i++) {
+        const card = sceneEls[i].querySelector('.reel-scene-card') || sceneEls[i];
+        const r = card.getBoundingClientRect();
+        if (r.bottom < safeTop + 20 || r.top > vh * 0.78) continue;
+
+        // If already neatly aligned under the topbar, no nudge needed
+        if (Math.abs(r.top - safeTop) <= 14) return;
+
+        // Bias slightly toward incoming card when scrolling down
+        const dist = Math.abs(r.top - safeTop) - (lastScrollDir > 0 && r.top > safeTop && r.top < vh * 0.66 ? 90 : 0);
+        if (dist < bestDist) {
+          bestDist = dist;
+          targetIdx = i;
+        }
+      }
+
+      if (targetIdx === -1) return;
+      const targetCard = sceneEls[targetIdx].querySelector('.reel-scene-card') || sceneEls[targetIdx];
+      const targetTop = targetCard.getBoundingClientRect().top + window.scrollY - safeTop;
+      if (Math.abs(targetTop - window.scrollY) < 14) return;
+
+      autoSnapLockUntil = Date.now() + 680;
+      stepSyncLockUntil = Date.now() + 680;
+      currentStepIdx = targetIdx;
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    }
+
+    function scheduleCompactAutoFocus(delayMs = 170) {
+      if (!isCompactViewport() || !state.snapEnabled || anyOverlayOpen()) return;
+      clearTimeout(compactSnapTimer);
+      compactSnapTimer = setTimeout(runCompactAutoFocus, delayMs);
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        const y = window.scrollY;
+        if (Math.abs(y - lastScrollYTrack) > 2) {
+          lastScrollDir = y > lastScrollYTrack ? 1 : -1;
+          lastScrollYTrack = y;
+        }
+        if (isCompactViewport() && state.snapEnabled && !isTouchActive && Date.now() >= autoSnapLockUntil && Date.now() >= stepSyncLockUntil) {
+          scheduleCompactAutoFocus(175);
+        }
+      },
+      { passive: true }
+    );
+
+    if ('onscrollend' in window) {
+      window.addEventListener(
+        'scrollend',
+        () => {
+          if (isCompactViewport() && state.snapEnabled && !isTouchActive && Date.now() >= autoSnapLockUntil && Date.now() >= stepSyncLockUntil) {
+            scheduleCompactAutoFocus(40);
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    // Discrete 1-movie-per-mouse-wheel scroll (desktop only; compact mobile uses native inertial scroll + Smart Magnetic Auto-Focus)
     window.addEventListener(
       'wheel',
       (e) => {
@@ -3038,7 +3162,8 @@
       true
     );
 
-    // Touch swipe 1-Step gesture (wide touchscreens only; phones <= 880px use natural smooth touch scroll)
+    // Touch gesture tracking: smooth inertial scroll + magnetic auto-focus on compact touch screens,
+    // and crisp 1-Step flick on wide tablets/touchscreens (> 880px).
     let touchStartY = 0;
     let touchStartX = 0;
     let touchStartTime = 0;
@@ -3046,6 +3171,8 @@
       'touchstart',
       (e) => {
         if (!e.touches.length || anyOverlayOpen()) return;
+        isTouchActive = true;
+        clearTimeout(compactSnapTimer);
         touchStartY = e.touches[0].clientY;
         touchStartX = e.touches[0].clientX;
         touchStartTime = Date.now();
@@ -3053,11 +3180,26 @@
       { passive: true }
     );
     window.addEventListener(
+      'touchcancel',
+      () => {
+        isTouchActive = false;
+        scheduleCompactAutoFocus(190);
+      },
+      { passive: true }
+    );
+    window.addEventListener(
       'touchend',
       (e) => {
-        if (!state.snapEnabled || isCompactViewport() || !visibleMovies.length || anyOverlayOpen()) return;
+        isTouchActive = false;
+        if (!state.snapEnabled || !visibleMovies.length || anyOverlayOpen()) return;
         if (!e.changedTouches.length) return;
         if (e.target.closest('.mobile-mode-strip, .filter-bar, .web-modal, .quiz-modal, .passport-modal, .bts-facts-scroll')) return;
+
+        if (isCompactViewport()) {
+          scheduleCompactAutoFocus(190);
+          return;
+        }
+
         const dy = touchStartY - e.changedTouches[0].clientY;
         const dx = Math.abs(touchStartX - e.changedTouches[0].clientX);
         const dt = Date.now() - touchStartTime;
