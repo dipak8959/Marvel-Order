@@ -292,7 +292,7 @@ a {
 /* Collapsible Clean Filter Drawer right below Topbar */
 .filter-bar {
   position: fixed;
-  top: 60px;
+  top: var(--topbar-h, 60px);
   left: 0;
   right: 0;
   z-index: 65;
@@ -3706,4 +3706,62 @@ a {
   transition:
     opacity 280ms ease,
     transform 360ms var(--ease-cinema);
+}
+
+
+/* Mobile & Narrow-Screen Dropdown & Filter Bar Polish */
+select,
+option {
+  background-color: #101218;
+  color: var(--ink-primary);
+}
+
+@media (max-width: 880px) {
+  .filter-bar {
+    top: var(--topbar-h, 102px);
+    max-height: calc(100vh - var(--topbar-h, 102px));
+    overflow: visible;
+  }
+
+  .filter-bar-inner {
+    padding: 0.72rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .filter-search-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .custom-select {
+    flex: 1 1 180px;
+  }
+
+  .custom-select-trigger {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .custom-select-menu {
+    width: 100%;
+  }
+
+  .custom-select-list {
+    max-height: min(260px, 42vh);
+  }
+
+  .filter-right-meta {
+    margin-left: auto;
+  }
+
+  .progress-counter {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 440px) {
+  .progress-ring-bar {
+    display: none;
+  }
 }

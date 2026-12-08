@@ -537,6 +537,10 @@
   }
 
   function syncAllGlidePills() {
+    const topbarEl = document.querySelector('.topbar');
+    if (topbarEl && topbarEl.offsetHeight) {
+      document.documentElement.style.setProperty('--topbar-h', `${topbarEl.offsetHeight}px`);
+    }
     document.querySelectorAll('.mode-switcher, .lore-switch-tabs, .web-view-tabs').forEach((group) => {
       const pill = group.querySelector('.tab-glide-pill');
       const active = group.querySelector('.is-active:not([hidden])');
