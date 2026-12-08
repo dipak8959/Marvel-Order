@@ -4667,5 +4667,695 @@ option {
   }
 }
 
+/* ==========================================================================
+   MOBILE BROWSER & MULTI-RESOLUTION RESPONSIVE SUITE
+   Covers iOS Safari / Android Chrome dynamic viewports (100dvh), safe areas,
+   tablets (<=1024px), phones (<=880px / <=768px / <=480px / 360px), and
+   short landscape mobile screens without horizontal overflow.
+   ========================================================================== */
+button,
+a,
+[role="tab"],
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.topbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.hero {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.web-modal,
+.quiz-modal,
+.passport-modal {
+  max-height: calc(100vh - 2.5rem);
+  max-height: calc(100dvh - 2.5rem);
+}
+
+.guide-modal {
+  max-height: calc(100vh - 3rem);
+  max-height: calc(100dvh - 3rem);
+}
+
+.crossover-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}
+
+/* Mobile Lore Toggle Pill inside .mobile-mode-strip (only shown <=640px where topbar lore switch hides) */
+.mobile-mode-pill.is-lore-pill {
+  display: none;
+  border-color: rgba(52, 179, 116, 0.45);
+  background: rgba(52, 179, 116, 0.14);
+  color: #6ee7b7;
+}
+
+@media (max-width: 640px) {
+  .mobile-mode-pill.is-lore-pill {
+    display: inline-flex;
+  }
+}
+
+.mobile-mode-pill.is-lore-pill.is-fan-active {
+  border-color: rgba(217, 164, 65, 0.55);
+  background: rgba(217, 164, 65, 0.18);
+  color: #f6cf78;
+}
+
+@media (max-width: 1024px) {
+  .topbar-inner {
+    gap: 0.65rem;
+    padding-inline: clamp(0.85rem, 2.5vw, 1.5rem);
+  }
+
+  .mode-btn {
+    padding: 0.32rem 0.72rem;
+    font-size: 0.74rem;
+  }
+
+  .reel-container {
+    padding-inline: clamp(0.85rem, 3vw, 1.75rem);
+  }
+}
+
+@media (max-width: 880px) {
+  /* Native 60fps smooth mobile scroll: keep all cards crisp & unblurred */
+  .reel-scene {
+    min-height: auto;
+    padding-top: 0.75rem;
+    padding-bottom: 1.05rem;
+    scroll-snap-align: none;
+  }
+
+  .reel-scene-card {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    padding: 1rem 0.95rem;
+    border-radius: 18px;
+    border-color: rgba(245, 241, 232, 0.11);
+  }
+
+  .reel-scene-accent {
+    opacity: 0.85;
+  }
+
+  .scene-watermark {
+    font-size: clamp(4.2rem, 16vw, 6.2rem);
+    top: -10px;
+    left: -4px;
+  }
+
+  /* Hero cleanly framed below 2-row mobile topbar */
+  .hero {
+    padding-top: calc(var(--topbar-h, 104px) + 1.5rem);
+    padding-bottom: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+    min-height: 100dvh;
+    scroll-snap-align: none;
+  }
+
+  .hero-content {
+    padding-inline: 1.15rem;
+  }
+
+  .hero-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.85rem;
+  }
+
+  .hero-lead {
+    margin: 1rem 0 1.5rem;
+    font-size: 0.94rem;
+    line-height: 1.58;
+  }
+
+  .hero-scroll-cue {
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Order context ribbon & chapter dividers */
+  .order-context-wrap {
+    padding-inline: 0.85rem;
+    padding-top: 0.75rem;
+  }
+
+  .order-context-ribbon {
+    padding: 0.78rem 0.92rem;
+    gap: 0.65rem;
+  }
+
+  .order-context-copy {
+    flex: 1 1 100%;
+  }
+
+  .order-context-actions {
+    width: 100%;
+    gap: 0.38rem;
+  }
+
+  .context-pill-btn {
+    font-size: 0.7rem;
+    padding: 0.34rem 0.66rem;
+  }
+
+  .reel-chapter-divider {
+    margin: 1.15rem 0 0.65rem;
+  }
+
+  .reel-chapter-title {
+    font-size: 1.15rem;
+  }
+
+  .saga-interlude {
+    min-height: 210px;
+    margin: 1.25rem 0;
+    border-radius: 16px;
+  }
+
+  .saga-interlude-inner {
+    padding: 1.5rem 1.15rem;
+  }
+
+  .saga-interlude-inner h2 {
+    font-size: clamp(1.9rem, 8vw, 2.6rem);
+  }
+
+  /* Single-row horizontal scroll for BTS category pills on phones */
+  .bts-feed-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bts-feed-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bts-cat-pill {
+    flex-shrink: 0;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form inputs */
+  .search-input,
+  .custom-select-search,
+  .passport-name-input {
+    font-size: 16px;
+  }
+
+  /* Clean mobile bottom HUD: generous tap targets, hide desktop 1-Step toggle */
+  .reel-hud {
+    right: 0.85rem;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 0.32rem 0.45rem;
+    gap: 0.28rem;
+  }
+
+  .hud-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .hud-snap-btn {
+    display: none;
+  }
+
+  .stone-toast {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+  }
+
+  .site-footer {
+    padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footer-inner {
+    padding-inline: 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .shared-banner {
+    padding-top: var(--topbar-h, 104px);
+  }
+
+  .filter-bar {
+    max-height: calc(100dvh - var(--topbar-h, 102px));
+  }
+}
+
+/* FULL-SCREEN MOBILE SHEETS & STORY WEB MOBILE LAYOUT (<= 768px) */
+@media (max-width: 768px) {
+  .web-modal {
+    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+    transform: translateY(18px);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .web-modal.is-open {
+    transform: translateY(0);
+  }
+
+  .web-modal .drawer-header {
+    padding: 0.75rem 0.95rem 0.7rem;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .web-modal .drawer-kicker {
+    font-size: 0.6rem;
+  }
+
+  .web-modal .drawer-title {
+    font-size: 1.38rem;
+  }
+
+  .web-header-controls {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .web-modal .close-circle-btn {
+    position: absolute;
+    top: calc(0.68rem + env(safe-area-inset-top, 0px));
+    right: 0.85rem;
+    width: 34px;
+    height: 34px;
+  }
+
+  .web-view-tabs {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+
+  .web-view-tab {
+    flex: 1;
+    text-align: center;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.7rem;
+  }
+
+  .web-modal .lore-switch-tabs {
+    display: inline-flex;
+  }
+
+  .web-modal .lore-tab {
+    padding: 0.26rem 0.5rem;
+    font-size: 0.64rem;
+  }
+
+  .web-toolbar {
+    padding: 0.52rem 0.85rem;
+    gap: 0.45rem;
+  }
+
+  .web-arc-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .web-arc-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .web-arc-btn {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    padding: 0.26rem 0.62rem;
+  }
+
+  .web-legend {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    font-size: 0.62rem;
+  }
+
+  .web-legend-item.is-hint {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .web-canvas-scroller {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    padding: 0.2rem 0;
+  }
+
+  .web-svg {
+    min-height: 270px;
+  }
+
+  .web-canvas-explain {
+    margin: 0 0.75rem 0.5rem;
+    padding: 0.52rem 0.75rem;
+  }
+
+  .web-explain-pair {
+    font-size: 0.76rem;
+  }
+
+  .web-explain-text {
+    font-size: 0.74rem;
+    line-height: 1.38;
+  }
+
+  .web-inspector {
+    padding: 0.68rem 0.85rem;
+    gap: 0.55rem;
+  }
+
+  .web-inspector-info {
+    width: 100%;
+    max-width: none;
+  }
+
+  .web-inspector-title {
+    font-size: 0.86rem;
+  }
+
+  .web-inspector-link {
+    font-size: 0.75rem;
+    line-height: 1.38;
+  }
+
+  .web-conn-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .web-conn-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .web-conn-chip {
+    flex-shrink: 0;
+  }
+
+  #webJumpTimelineBtn {
+    width: 100%;
+    padding: 0.58rem 1rem;
+  }
+
+  .web-edge-tooltip {
+    width: min(295px, calc(100% - 20px));
+    padding: 0.58rem 0.72rem;
+  }
+
+  .crossover-scroll-body {
+    padding: 0.72rem 0.85rem 1.25rem;
+  }
+
+  .crossover-grid {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .crossover-card {
+    padding: 0.78rem 0.85rem;
+  }
+
+  /* Guide, Path Quiz & MCU Passport Modals on Mobile */
+  .guide-modal,
+  .quiz-modal,
+  .passport-modal {
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1.25rem);
+    border-radius: 16px;
+  }
+
+  .dossier-drawer {
+    width: 100vw;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .drawer-header {
+    padding: 1rem 1rem 0.85rem;
+  }
+
+  .drawer-title {
+    font-size: 1.55rem;
+  }
+
+  .drawer-body {
+    padding: 1rem 1rem 1.65rem;
+    gap: 1.05rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .quiz-options {
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-preview-bar,
+  .passport-export-bar {
+    padding: 0.8rem 0.85rem;
+  }
+
+  .quiz-preview-actions,
+  .passport-export-actions {
+    width: 100%;
+  }
+
+  .quiz-preview-actions .btn,
+  .passport-export-actions .btn {
+    flex: 1 1 130px;
+  }
+
+  .passport-rank-card {
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+}
+
+/* NARROW PHONES (<= 480px — iPhone SE, Mini, 360px Android) */
+@media (max-width: 480px) {
+  .topbar-inner {
+    height: 54px;
+    padding-inline: 0.75rem;
+    gap: 0.45rem;
+  }
+
+  .brand {
+    gap: 0.45rem;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    font-size: 1rem;
+  }
+
+  .brand-title {
+    font-size: 0.98rem;
+    letter-spacing: 0.06em;
+  }
+
+  .topbar-right {
+    gap: 0.35rem;
+  }
+
+  .nav-pill-btn {
+    padding: 0.32rem 0.62rem;
+    font-size: 0.72rem;
+  }
+
+  .progress-counter {
+    padding: 0.3rem 0.58rem;
+    font-size: 0.7rem;
+  }
+
+  .mobile-mode-strip {
+    padding: 0.36rem 0.75rem 0.48rem;
+    gap: 0.34rem;
+  }
+
+  .mobile-mode-pill {
+    padding: 0.28rem 0.64rem;
+    font-size: 0.68rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.35rem, 11vw, 3.2rem);
+  }
+
+  .hero-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    padding: 0.74rem 1.1rem;
+    font-size: 0.86rem;
+  }
+
+  .reel-container {
+    padding-inline: 0.65rem;
+  }
+
+  .reel-scene-card {
+    padding: 0.9rem 0.82rem;
+    border-radius: 16px;
+  }
+
+  .scene-meta-top {
+    font-size: 0.63rem;
+    gap: 0.38rem;
+  }
+
+  .scene-title {
+    font-size: clamp(1.65rem, 7.6vw, 2.2rem);
+  }
+
+  .scene-title.bts-title {
+    font-size: clamp(1.42rem, 6.8vw, 1.85rem);
+  }
+
+  .scene-hook {
+    font-size: 0.86rem;
+  }
+
+  .scene-why {
+    font-size: 0.77rem;
+  }
+
+  .scene-actions {
+    gap: 0.42rem;
+  }
+
+  .scene-actions .btn-disney {
+    width: 100%;
+  }
+
+  .bts-actions .btn-disney {
+    flex: 1 1 auto;
+  }
+
+  .cinema-clips-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .clip-pills {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+
+  .clip-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .clip-pill {
+    flex-shrink: 0;
+  }
+
+  .story-chain-strip {
+    padding-top: 0.68rem;
+  }
+
+  .chain-col.is-center {
+    text-align: left;
+    align-items: flex-start;
+    padding: 0.48rem 0.62rem;
+  }
+
+  .passport-stats-grid {
+    gap: 0.42rem;
+  }
+
+  .passport-stat {
+    padding: 0.58rem 0.66rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .passport-stones-tray {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .brand-title {
+    font-size: 0.9rem;
+  }
+
+  .card-tab-btn {
+    padding: 0.34rem 0.42rem;
+    font-size: 0.58rem;
+    gap: 0.24rem;
+  }
+}
+
+/* SHORT LANDSCAPE MOBILE VIEWPORTS (e.g. 844x390 rotated phone) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero {
+    padding-top: calc(var(--topbar-h, 96px) + 0.85rem);
+    padding-bottom: 1.5rem;
+    min-height: auto;
+  }
+
+  .hero-lead {
+    margin: 0.6rem 0 1rem;
+    font-size: 0.88rem;
+  }
+
+  .hero-scroll-cue {
+    display: none;
+  }
+
+  .web-modal .drawer-header {
+    padding: 0.48rem 0.85rem;
+  }
+
+  .web-toolbar {
+    padding: 0.35rem 0.85rem;
+  }
+
+  .web-svg {
+    min-height: 210px;
+  }
+
+  .web-canvas-explain {
+    padding: 0.38rem 0.68rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .web-inspector {
+    padding: 0.45rem 0.85rem;
+  }
+}
+
+
 
 
