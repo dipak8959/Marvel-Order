@@ -850,3 +850,175 @@ const MCU_BRIDGES = [
     }
   }
 ];
+
+
+/* --------------------------------------------------------------------------
+   PAIRWISE STORY CONNECTION EXPLANATIONS (SPOILER-FREE vs. FAN LORE)
+   Shown directly on the Story Web visualization when inspecting connections.
+   -------------------------------------------------------------------------- */
+const STORY_EDGE_NOTES = {
+  'iron-man->iron-man-2': {
+    safe: 'Direct sequel exploring the public fallout of Tony Stark stepping into the spotlight as Iron Man.',
+    lore: 'Picks up six months after "I am Iron Man," introducing Black Widow, War Machine, and Howard Stark’s Tesseract notebook sketch.'
+  },
+  'iron-man->the-avengers': {
+    safe: 'Introduces Tony Stark and Nick Fury’s secret initiative that brings Earth’s heroes together.',
+    lore: 'Pays off the 2008 post-credits Avengers Initiative tease as Tony joins Cap, Thor, Hulk, Widow, and Hawkeye in New York.'
+  },
+  'incredible-hulk->the-avengers': {
+    safe: 'Introduces Bruce Banner’s struggle to control the Hulk before S.H.I.E.L.D. recruits him.',
+    lore: 'Establishes Banner’s fugitive origins and sets up his "I’m always angry" transformation during the Battle of New York.'
+  },
+  'iron-man-2->the-avengers': {
+    safe: 'Brings Black Widow and S.H.I.E.L.D. directly into Tony Stark’s orbit ahead of the first team-up.',
+    lore: 'Connects Natasha Romanoff, Nick Fury, and Agent Coulson’s New Mexico detour straight into The Avengers.'
+  },
+  'thor->the-avengers': {
+    safe: 'Introduces Thor, Asgard, and the villain whose cosmic scheme triggers the Avengers’ assembly.',
+    lore: 'After falling from the Bifrost, Loki strikes a deal with Thanos and returns with the Chitauri army and the Mind Stone scepter.'
+  },
+  'captain-america-1->the-avengers': {
+    safe: 'Reveals Steve Rogers’s WWII origin and the mysterious blue cube that sparks the Battle of New York.',
+    lore: 'Thaws Cap into the modern day and delivers the Space Stone (Tesseract) straight from Hydra’s vault into S.H.I.E.L.D.’s lab.'
+  },
+  'the-avengers->iron-man-3': {
+    safe: 'Follows Tony Stark coping with the psychological shock of defending New York from an alien threat.',
+    lore: 'Carrying a nuke through the Chitauri wormhole leaves Tony with PTSD and triggers his obsessive Iron Legion suit building.'
+  },
+  'the-avengers->thor-2': {
+    safe: 'Picks up with Thor and Loki returning to Asgard in the aftermath of the Battle of New York.',
+    lore: 'Thor imprisons Loki for invading Earth and brings the Tesseract back to Odin’s vault just as the crimson Reality Stone awakens.'
+  },
+  'the-avengers->captain-america-2': {
+    safe: 'Shows Steve Rogers and Black Widow adjusting to S.H.I.E.L.D.’s expanding post-New York operations.',
+    lore: 'New York’s invasion pushes S.H.I.E.L.D. to build Project Insight Helicarriers — secretly hijacked from within by Hydra.'
+  },
+  'the-avengers->avengers-2': {
+    safe: 'Reunites the core Avengers team as they try to keep Earth safe after surviving their first invasion.',
+    lore: 'The team raids Hydra to reclaim Loki’s Mind Stone scepter — unintentionally giving Tony the AI blueprint that spawns Ultron.'
+  },
+  'captain-america-2->avengers-2': {
+    safe: 'Reshapes S.H.I.E.L.D., leaving the Avengers operating independently on their next global mission.',
+    lore: 'Hydra’s collapse scatters Loki’s scepter to Baron Strucker in Sokovia, where Wanda and Pietro gain their powers.'
+  },
+  'captain-america-2->captain-america-3': {
+    safe: 'Continues Steve Rogers’s personal search for his long-lost WWII friend Bucky Barnes.',
+    lore: 'Bucky’s brainwashed Winter Soldier history — including the 1991 Stark assassination — becomes the fuse that splits the Avengers.'
+  },
+  'avengers-2->captain-america-3': {
+    safe: 'Global fallout from the team’s battle in Sokovia sparks a fierce debate over superhero oversight.',
+    lore: 'Sokovia’s destruction drives the Sokovia Accords and fuels Helmut Zemo’s revenge plot to tear Iron Man and Cap apart.'
+  },
+  'avengers-2->thor-3': {
+    safe: 'Explains where Thor and the Hulk headed next after the dramatic finale of Age of Ultron.',
+    lore: 'Hulk’s vanished Quinjet crash-lands on Sakaar as a gladiator while Thor’s Infinity Stone vision sends him hunting across the cosmos.'
+  },
+  'avengers-2->avengers-infinity-war': {
+    safe: 'Introduces Vision and Wanda Maximoff, two heroes at the heart of the coming cosmic storm.',
+    lore: 'Places the Mind Stone directly in Vision’s forehead — making him and Wanda primary targets of Thanos’s Black Order.'
+  },
+  'guardians-1->guardians-2': {
+    safe: 'Continues right after the Guardians unite as a found family and take on new cosmic jobs.',
+    lore: 'Follows up the Nova Corps reveal that Peter Quill is only half-human by introducing his Celestial father, Ego.'
+  },
+  'guardians-1->avengers-infinity-war': {
+    safe: 'Introduces the cosmic Guardians, the Power Stone, and the looming threat of Thanos.',
+    lore: 'Establishes Gamora and Nebula’s tragic past as Thanos’s daughters and places the Power Stone on Xandar — Thanos’s first stop.'
+  },
+  'captain-america-3->spider-man-1': {
+    safe: 'Follows teenage Peter Parker heading back to high school after Tony Stark recruits him.',
+    lore: 'Picks up right after the Berlin airport clash with Peter eager to prove he’s worthy of keeping Tony’s high-tech Stark suit.'
+  },
+  'captain-america-3->black-panther': {
+    safe: 'Brings Prince T’Challa back home to Wakanda to step up as king after Civil War’s tragedy.',
+    lore: 'Follows King T’Chaka’s assassination in Vienna and quietly hides Bucky Barnes in Wakanda to cure his Hydra programming.'
+  },
+  'captain-america-3->black-widow': {
+    safe: 'Follows Natasha Romanoff on the run immediately after the rift among the Avengers.',
+    lore: 'Fleeing Secretary Ross for helping Steve escape, Natasha confronts her Red Room past and reunites with Yelena Belova.'
+  },
+  'captain-america-3->avengers-infinity-war': {
+    safe: 'Sets up where Earth’s heroes stand as a team right before the universe’s biggest threat arrives.',
+    lore: 'Leaves the Avengers fractured — Tony in New York, Steve’s covert team underground — right when Thanos launches his ambush.'
+  },
+  'doctor-strange->thor-3': {
+    safe: 'Crosses Earth’s new Master of the Mystic Arts with Thor when Asgardian magic reaches New York.',
+    lore: 'Pays off Doctor Strange’s mid-credits beer scene as Strange helps Thor and Loki locate a banished Odin in Norway.'
+  },
+  'doctor-strange->avengers-infinity-war': {
+    safe: 'Introduces Earth’s mystic protector and the emerald Time Stone before Thanos arrives.',
+    lore: 'Brings the Time Stone (Eye of Agamotto) and Strange’s 14,000,605 future-sight straight into the battle on Titan.'
+  },
+  'thor-3->avengers-infinity-war': {
+    safe: 'Leads directly into the opening moments of Infinity War as Thor guides his surviving people through space.',
+    lore: 'Ends seconds before Thanos’s Sanctuary II intercepts the Asgardian refugee ship to claim Loki’s Space Stone.'
+  },
+  'black-panther->avengers-infinity-war': {
+    safe: 'Establishes Wakanda’s unmatched technology and warriors as Earth’s strongest line of defense.',
+    lore: 'Turns Wakanda into the final battleground where Shuri tries to safely separate the Mind Stone from Vision.'
+  },
+  'ant-man-2->avengers-endgame': {
+    safe: 'Explores the subatomic Quantum Realm, which becomes a crucial piece of the Avengers’ next plan.',
+    lore: 'Leaves Scott Lang trapped in the Quantum Realm during Thanos’s Snap — revealing the time dilation key behind the Time Heist.'
+  },
+  'captain-marvel->avengers-endgame': {
+    safe: 'Introduces Carol Danvers, the cosmic powerhouse Nick Fury called for help in Earth’s darkest hour.',
+    lore: 'Answers Fury’s 1995 pager so Carol can rescue a stranded Tony Stark and Nebula from deep space.'
+  },
+  'avengers-infinity-war->avengers-endgame': {
+    safe: 'Direct Part 2 conclusion — pick up immediately to see how the surviving heroes respond.',
+    lore: 'Five years after Thanos’s Snap erases half of all life, the remaining Avengers launch a desperate Quantum Time Heist.'
+  },
+  'avengers-endgame->spider-man-2': {
+    safe: 'Follows Peter Parker navigating a changed world and the weight of carrying on a legacy.',
+    lore: 'Set eight months after Tony Stark’s sacrifice, with Peter inheriting E.D.I.T.H. glasses and facing Mysterio’s identity reveal.'
+  },
+  'spider-man-2->spider-man-3': {
+    safe: 'Picks up seconds after a shocking cliffhanger turns Peter Parker’s life upside down.',
+    lore: 'Mysterio exposes Spider-Man’s identity to the world, pushing Peter to Doctor Strange’s spell that tears open the Multiverse.'
+  },
+  'spider-man-3->doctor-strange-2': {
+    safe: 'Follows Doctor Strange dealing with the dangerous multiversal fallout of bending reality.',
+    lore: 'After witnessing the Multiverse crack open for Peter Parker, Strange faces full-scale reality Incursions and America Chavez.'
+  },
+  'spider-man-3->spider-man-4': {
+    safe: 'Continues Peter Parker’s fresh new chapter following No Way Home’s emotional finale.',
+    lore: 'With everyone’s memory of Peter Parker erased by Strange’s spell, Spider-Man begins a clean-slate street-level life.'
+  },
+  'bridge-wandavision->doctor-strange-2': {
+    safe: 'Explains Wanda Maximoff’s powerful magical transformation before she crosses paths with Doctor Strange.',
+    lore: 'Shows Wanda creating Westview’s Hex, embracing the Scarlet Witch mantle, and studying the forbidden Darkhold.'
+  },
+  'bridge-loki->deadpool-wolverine': {
+    safe: 'Introduces the Time Variance Authority (TVA), the organization that pulls Deadpool across timelines.',
+    lore: 'Establishes the TVA, timeline pruning, and The Void — the exact wasteland where Deadpool and Wolverine fight to save Earth-10005.'
+  },
+  'bridge-loki->avengers-doomsday': {
+    safe: 'Explains how branching realities work across the Multiverse ahead of Phase 6’s crossover.',
+    lore: 'Crowns Loki as the God of Stories physically holding the living Multiverse tree together before Doom’s convergence.'
+  },
+  'bridge-falcon-winter-soldier->captain-america-4': {
+    safe: 'Shows Sam Wilson stepping into the Captain America mantle ahead of his first solo film.',
+    lore: 'Follows Sam reclaiming the shield from John Walker and honoring forgotten super-soldier Isaiah Bradley.'
+  },
+  'black-widow->thunderbolts': {
+    safe: 'Introduces Yelena Belova and Red Guardian before they are pulled into a shadowy team mission.',
+    lore: 'Launches Valentina Allegra de Fontaine’s secret recruitment of Yelena into the Thunderbolts* squad.'
+  },
+  'eternals->captain-america-4': {
+    safe: 'Leaves behind a massive global discovery in the ocean that nations race to claim.',
+    lore: 'The frozen Celestial Tiamut rising out of the Indian Ocean becomes the MCU’s source of Adamantium.'
+  },
+  'fantastic-four->avengers-doomsday': {
+    safe: 'Introduces Marvel’s First Family from an alternate retro-Earth before worlds collide in Doomsday.',
+    lore: 'Brings Reed, Sue, Johnny, and Ben from Earth-828 straight into the Multiverse convergence against Victor von Doom.'
+  },
+  'thunderbolts->avengers-doomsday': {
+    safe: 'Forges a brand-new, battle-tested hero squad heading directly into Phase 6’s Avengers event.',
+    lore: 'Sets up the team’s Avengers Tower headquarters and Sentry’s power right before Doomsday strikes.'
+  },
+  'avengers-doomsday->avengers-secret-wars': {
+    safe: 'Part 1 to Part 2 grand finale of the entire Multiverse Saga.',
+    lore: 'Doomsday’s cataclysmic incursions shatter surviving realities into Battleworld for Secret Wars.'
+  }
+};

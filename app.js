@@ -127,12 +127,19 @@
 
     webModal: document.getElementById('webModal'),
     closeWebBtn: document.getElementById('closeWebBtn'),
+    webLoreToggleBtn: document.getElementById('webLoreToggleBtn'),
+    webLoreToggleLabel: document.getElementById('webLoreToggleLabel'),
     webArcPills: document.getElementById('webArcPills'),
     webScroller: document.getElementById('webScroller'),
     webSvg: document.getElementById('webSvg'),
+    webCanvasExplain: document.getElementById('webCanvasExplain'),
+    webExplainPill: document.getElementById('webExplainPill'),
+    webExplainPair: document.getElementById('webExplainPair'),
+    webExplainMode: document.getElementById('webExplainMode'),
+    webExplainText: document.getElementById('webExplainText'),
     webInspTitle: document.getElementById('webInspTitle'),
     webInspLink: document.getElementById('webInspLink'),
-    webInspChain: document.getElementById('webInspChain'),
+    webConnChips: document.getElementById('webConnChips'),
     webJumpTimelineBtn: document.getElementById('webJumpTimelineBtn'),
 
     quizModal: document.getElementById('quizModal'),
@@ -454,6 +461,14 @@
     els.loreToggleBtn.classList.toggle('is-lore', state.loreMode);
     els.loreToggleBtn.setAttribute('aria-pressed', String(state.loreMode));
     els.loreToggleLabel.textContent = state.loreMode ? 'Fan Lore' : 'Newcomer';
+
+    if (els.webLoreToggleBtn) {
+      els.webLoreToggleBtn.classList.toggle('is-lore', state.loreMode);
+      els.webLoreToggleBtn.setAttribute('aria-pressed', String(state.loreMode));
+      els.webLoreToggleLabel.textContent = state.loreMode
+        ? '✦ Fan Lore · Deep Secrets'
+        : '🛡 Newcomer · Spoiler-Free';
+    }
   }
 
   function syncBridgesToggleUI() {
@@ -1384,10 +1399,67 @@
   /* ------------------------------------------------------------------------
      INTERACTIVE STORY WEB CONSTELLATION MODAL
      ------------------------------------------------------------------------ */
+  function getEdgeExplanation(fromMovie, toMovie) {
+    const key = `${fromMovie.id}->${toMovie.id}`;
+    const curated = typeof STORY_EDGE_NOTES !== 'undefined' ? STORY_EDGE_NOTES[key] : null;
+    if (curated) {
+      return state.loreMode ? curated.lore : curated.safe;
+    }
+
+    // Smart automatic fallback respecting Newcomer (Spoiler-Free) vs Fan Lore
+    const sharedHeroes = fromMovie.heroes.filter((h) => toMovie.heroes.includes(h));
+    if (state.loreMode) {
+      const linkPart = fromMovie.storyLink || fromMovie.whyItMatters;
+      return `${linkPart} — setting up ${toMovie.title} (${toMovie.artifact}).`;
+    }
+    if (sharedHeroes.length) {
+      return `Continues ${sharedHeroes.slice(0, 2).join(' & ')}’s journey from ${fromMovie.title} directly into ${toMovie.title} (spoiler-free).`;
+    }
+    return `Introduces key world-building and characters from ${fromMovie.title} that pay off when you watch ${toMovie.title}.`;
+  }
+
+  function spotlightWebEdge(edgeKey) {
+    state.webActiveEdgeKey = edgeKey;
+    const edgeGroups = els.webSvg.querySelectorAll('.web-edge-group');
+    edgeGroups.forEach((g) => {
+      const k = g.getAttribute('data-web-edge');
+      const isSpot = k === edgeKey;
+      g.classList.toggle('is-spotlit', isSpot);
+      const vis = g.querySelector('.web-edge-visual');
+      if (vis) {
+        vis.setAttribute('stroke-width', isSpot ? '3.8' : '2.2');
+        vis.setAttribute('stroke-opacity', edgeKey ? (isSpot ? '1' : '0.32') : '0.92');
+      }
+    });
+
+    if (els.webConnChips) {
+      els.webConnChips.querySelectorAll('.web-conn-chip').forEach((chip) => {
+        chip.classList.toggle('is-active', chip.getAttribute('data-web-edge-chip') === edgeKey);
+      });
+    }
+
+    if (!edgeKey) return;
+    const [fromId, toId] = edgeKey.split('->');
+    const fromM = entryById.get(fromId);
+    const toM = entryById.get(toId);
+    if (!fromM || !toM) return;
+
+    const isPrereq = toId === state.webSelectedId;
+    els.webCanvasExplain.classList.toggle('is-prereq', isPrereq);
+    els.webCanvasExplain.classList.toggle('is-sequel', !isPrereq);
+    els.webExplainPill.textContent = isPrereq ? 'BUILDS INTO THIS FILM' : 'UNLOCKS NEXT';
+    els.webExplainPair.textContent = `${fromM.title}  →  ${toM.title}`;
+    els.webExplainMode.textContent = state.loreMode ? '✦ Fan Lore Mode' : '🛡 Newcomer · Spoiler-Free';
+    els.webExplainMode.classList.toggle('is-lore', state.loreMode);
+    els.webExplainText.textContent = getEdgeExplanation(fromM, toM);
+  }
+
   function openWebModal(targetMovieId) {
     const chosenId = typeof targetMovieId === 'string' && entryById.has(targetMovieId) ? targetMovieId : null;
     state.webSelectedId = chosenId || state.focusedId || (visibleMovies[0] && visibleMovies[0].id) || 'iron-man';
+    state.webActiveEdgeKey = null;
     if (chosenId) state.webArc = 'all';
+    syncLoreToggleUI();
     openOverlayEl(els.webModal);
     renderStoryWeb(true);
   }
@@ -1408,8 +1480,8 @@
     const stepX = 138;
     const padX = 76;
     const width = Math.max(960, padX * 2 + (movies.length - 1) * stepX);
-    const height = 365;
-    const centerY = 188;
+    const height = 318;
+    const centerY = 164;
 
     els.webSvg.setAttribute('width', String(width));
     els.webSvg.setAttribute('height', String(height));
@@ -1418,8 +1490,8 @@
     const posMap = new Map();
     movies.forEach((m, i) => {
       const x = padX + i * stepX;
-      let yOff = i % 2 === 0 ? -38 : 40;
-      if (m.arcs.includes('avengers') && m.title.startsWith('Avengers')) yOff = -62;
+      let yOff = i % 2 === 0 ? -34 : 36;
+      if (m.arcs.includes('avengers') && m.title.startsWith('Avengers')) yOff = -54;
       posMap.set(m.id, { x, y: centerY + yOff, movie: m, idx: i });
     });
 
@@ -1449,8 +1521,8 @@
       const fill = idx % 2 === 0 ? 'rgba(245,241,232,0.015)' : 'rgba(245,241,232,0.032)';
       const col = sp.saga === 'Infinity Saga' ? '#D9A441' : '#38BDF8';
       parts.push(`
-        <rect x="${x1}" y="12" width="${x2 - x1}" height="${height - 24}" rx="8" fill="${fill}" pointer-events="none" />
-        <text x="${(x1 + x2) / 2}" y="29" text-anchor="middle" fill="${col}" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.2" pointer-events="none">${escapeHtml(sp.key.toUpperCase())}</text>
+        <rect x="${x1}" y="10" width="${x2 - x1}" height="${height - 20}" rx="8" fill="${fill}" pointer-events="none" />
+        <text x="${(x1 + x2) / 2}" y="26" text-anchor="middle" fill="${col}" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.2" pointer-events="none">${escapeHtml(sp.key.toUpperCase())}</text>
       `);
     });
 
@@ -1466,6 +1538,7 @@
     });
     parts.push(`<path d="${spineD}" fill="none" stroke="rgba(245,241,232,0.12)" stroke-width="1.6" pointer-events="none" />`);
 
+    const directEdges = [];
     const arcObj = STORY_ARCS.find((a) => a.id === state.webArc);
     movies.forEach((m) => {
       const from = posMap.get(m.id);
@@ -1481,7 +1554,7 @@
         if (state.webArc !== 'all' && !isArcEdge && !isDirect) return;
 
         const dx = Math.abs(to.x - from.x);
-        const lift = Math.min(118, 30 + dx * 0.14);
+        const lift = Math.min(104, 28 + dx * 0.13);
         const dir = from.y <= centerY ? -1 : 1;
         const cpY = centerY + dir * lift;
         const midX = (from.x + to.x) / 2;
@@ -1494,15 +1567,31 @@
               ? arcObj.color
               : 'rgba(245,241,232,0.16)';
 
-        parts.push(`
-          <path d="M ${from.x} ${from.y} Q ${midX} ${cpY} ${to.x} ${to.y}"
-            fill="none"
-            stroke="${stroke}"
-            stroke-opacity="${isDirect ? 0.95 : isArcEdge ? 0.72 : 0.08}"
-            stroke-width="${isDirect ? 2.5 : isArcEdge ? 1.8 : 1}"
-            pointer-events="none"
-            ${isDirect ? '' : 'stroke-dasharray="4 4"'} />
-        `);
+        const pathD = `M ${from.x} ${from.y} Q ${midX} ${cpY} ${to.x} ${to.y}`;
+        if (isDirect) {
+          const edgeKey = `${m.id}->${tid}`;
+          directEdges.push({ key: edgeKey, from: m, to: to.movie, isPrereq: isPrereqEdge });
+          // Midpoint on quadratic Bezier at t=0.5 for subtle interactive dot indicator
+          const mx = 0.25 * from.x + 0.5 * midX + 0.25 * to.x;
+          const my = 0.25 * from.y + 0.5 * cpY + 0.25 * to.y;
+          parts.push(`
+            <g class="web-edge-group" data-web-edge="${edgeKey}" role="button" tabindex="0">
+              <path d="${pathD}" fill="none" stroke="transparent" stroke-width="16" pointer-events="stroke" />
+              <path class="web-edge-visual" d="${pathD}" fill="none" stroke="${stroke}" stroke-opacity="0.92" stroke-width="2.4" pointer-events="none" />
+              <circle cx="${mx}" cy="${my}" r="4" fill="${stroke}" stroke="#0d0f14" stroke-width="1.4" pointer-events="none" />
+            </g>
+          `);
+        } else {
+          parts.push(`
+            <path d="${pathD}"
+              fill="none"
+              stroke="${stroke}"
+              stroke-opacity="${isArcEdge ? 0.68 : 0.08}"
+              stroke-width="${isArcEdge ? 1.8 : 1}"
+              pointer-events="none"
+              stroke-dasharray="4 4" />
+          `);
+        }
       });
     });
 
@@ -1516,7 +1605,7 @@
       const isSeq = sequelSet.has(m.id);
       const isDim = hlSet && !hlSet.has(m.id);
 
-      const r = isSel ? 19 : m.essential ? 16 : 13;
+      const r = isSel ? 18 : m.essential ? 15 : 12.5;
       const fill = isSel
         ? '#D62828'
         : isPre
@@ -1531,8 +1620,8 @@
       const stroke = isSel ? '#F5F1E8' : isPre ? '#ECC26C' : isSeq ? '#7DD3FC' : 'rgba(245,241,232,0.32)';
 
       const above = y < centerY;
-      const ty = above ? y - r - 24 : y + r + 20;
-      const yy = above ? y - r - 10 : y + r + 34;
+      const ty = above ? y - r - 22 : y + r + 18;
+      const yy = above ? y - r - 9 : y + r + 31;
       const hitY = above ? ty - 14 : y - r - 6;
       const hitH = above ? y + r + 6 - hitY : yy + 8 - hitY;
       const shortT = m.title.length > 21 ? m.title.slice(0, 19) + '…' : m.title;
@@ -1542,21 +1631,60 @@
           <rect x="${x - 54}" y="${hitY}" width="108" height="${hitH}" rx="8" fill="transparent" />
           ${isSel ? `<circle cx="${x}" cy="${y}" r="${r + 6}" fill="none" stroke="#D9A441" stroke-width="1.6" stroke-dasharray="3 3" pointer-events="none" />` : ''}
           <circle class="web-node-circle" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel || isPre || isSeq ? 2.2 : 1.2}" />
-          <text x="${x}" y="${y + 4}" text-anchor="middle" fill="#FFF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" pointer-events="none">${padSeq(m.activeSeq)}</text>
-          <text x="${x}" y="${ty}" text-anchor="middle" fill="${isSel ? '#ECC26C' : '#F5F1E8'}" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="${isSel || isPre || isSeq ? '700' : '500'}" pointer-events="none">${escapeHtml(shortT)}</text>
-          <text x="${x}" y="${yy}" text-anchor="middle" fill="#8A857C" font-family="JetBrains Mono, monospace" font-size="9.5" pointer-events="none">${m.releaseYear}</text>
+          <text x="${x}" y="${y + 4}" text-anchor="middle" fill="#FFF" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" pointer-events="none">${padSeq(m.activeSeq)}</text>
+          <text x="${x}" y="${ty}" text-anchor="middle" fill="${isSel ? '#ECC26C' : '#F5F1E8'}" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="${isSel || isPre || isSeq ? '700' : '500'}" pointer-events="none">${escapeHtml(shortT)}</text>
+          <text x="${x}" y="${yy}" text-anchor="middle" fill="#8A857C" font-family="JetBrains Mono, monospace" font-size="9" pointer-events="none">${m.releaseYear}</text>
         </g>
       `);
     });
 
     els.webSvg.innerHTML = parts.join('');
 
-    const preNames = selected.watchBefore.map((id) => entryById.get(id)?.title).filter(Boolean);
-    const seqNames = selected.leadsInto.map((id) => entryById.get(id)?.title).filter(Boolean);
+    // Inspector copy respects Newcomer (Spoiler-Free) vs Fan Lore!
     els.webInspTitle.textContent = `#${padSeq(selected.activeSeq)} · ${selected.title} (${selected.releaseYear})`;
-    els.webInspLink.textContent = selected.storyLink || selected.whyItMatters;
-    els.webInspChain.textContent =
-      `Builds on: ${preNames.length ? preNames.join(', ') : 'None (Origin)'}   ·   Unlocks: ${seqNames.length ? seqNames.join(', ') : 'Saga Climax'}`;
+    els.webInspLink.textContent = state.loreMode
+      ? selected.storyLink || selected.whyItMatters
+      : selected.starterHook || selected.hook || selected.whyItMatters;
+
+    // Interactive connection chips (hover/click spotlights the curve & explains the connection!)
+    const preChips = directEdges
+      .filter((e) => e.isPrereq)
+      .map(
+        (e) =>
+          `<button type="button" class="web-conn-chip is-prereq" data-web-edge-chip="${e.key}" data-web-target="${e.from.id}" title="Click to explain · Click again to jump to ${escapeHtml(e.from.title)}">← ${escapeHtml(e.from.title)}</button>`
+      )
+      .join('');
+    const seqChips = directEdges
+      .filter((e) => !e.isPrereq)
+      .map(
+        (e) =>
+          `<button type="button" class="web-conn-chip is-sequel" data-web-edge-chip="${e.key}" data-web-target="${e.to.id}" title="Click to explain · Click again to jump to ${escapeHtml(e.to.title)}">${escapeHtml(e.to.title)} →</button>`
+      )
+      .join('');
+
+    els.webConnChips.innerHTML =
+      preChips || seqChips
+        ? `${preChips}${seqChips}`
+        : '<span style="font-size:0.74rem;color:var(--ink-muted)">Standalone starting point — click another movie node to trace connections.</span>';
+
+    // Immediately explain the primary connection right on the visualization!
+    const preferredKey =
+      state.webActiveEdgeKey && directEdges.some((e) => e.key === state.webActiveEdgeKey)
+        ? state.webActiveEdgeKey
+        : directEdges[0]?.key || null;
+
+    if (preferredKey) {
+      spotlightWebEdge(preferredKey);
+    } else {
+      els.webCanvasExplain.classList.remove('is-prereq', 'is-sequel');
+      els.webExplainPill.textContent = 'ORIGIN CHAPTER';
+      els.webExplainPair.textContent = selected.title;
+      els.webExplainMode.textContent = state.loreMode ? '✦ Fan Lore Mode' : '🛡 Newcomer · Spoiler-Free';
+      els.webExplainMode.classList.toggle('is-lore', state.loreMode);
+      els.webExplainText.textContent = state.loreMode
+        ? selected.storyLink || selected.whyItMatters
+        : selected.starterHook || selected.hook || selected.whyItMatters;
+    }
 
     if (centerSelected && posMap.has(selected.id)) {
       const targetX = Math.max(0, posMap.get(selected.id).x - els.webScroller.clientWidth / 2);
@@ -1731,7 +1859,7 @@
       setMode(e.target.value);
     });
 
-    els.loreToggleBtn.addEventListener('click', () => {
+    const toggleLoreMode = () => {
       state.loreMode = !state.loreMode;
       savePrefs();
       syncLoreToggleUI();
@@ -1741,7 +1869,29 @@
         const idx = visibleMovies.findIndex((m) => m.id === prevFocused);
         if (idx !== -1) currentStepIdx = idx;
       }
+      if (els.webModal.classList.contains('is-open')) {
+        renderStoryWeb(false);
+      }
+    };
+
+    els.loreToggleBtn.addEventListener('click', toggleLoreMode);
+    if (els.webLoreToggleBtn) els.webLoreToggleBtn.addEventListener('click', toggleLoreMode);
+
+    // Hovering any glowing SVG connection line or connection chip spotlights it & updates the on-canvas explanation
+    els.webSvg.addEventListener('mouseover', (e) => {
+      const edgeGroup = e.target.closest('[data-web-edge]');
+      if (edgeGroup) {
+        spotlightWebEdge(edgeGroup.getAttribute('data-web-edge'));
+      }
     });
+    if (els.webConnChips) {
+      els.webConnChips.addEventListener('mouseover', (e) => {
+        const chip = e.target.closest('[data-web-edge-chip]');
+        if (chip) {
+          spotlightWebEdge(chip.getAttribute('data-web-edge-chip'));
+        }
+      });
+    }
 
     els.toggleFilterBtn.addEventListener('click', () => {
       const open = els.filterBar.classList.toggle('is-open');
@@ -2015,11 +2165,36 @@
         return;
       }
 
+      const webEdge = e.target.closest('[data-web-edge]');
+      if (webEdge) {
+        spotlightWebEdge(webEdge.getAttribute('data-web-edge'));
+        return;
+      }
+
+      const webEdgeChip = e.target.closest('[data-web-edge-chip]');
+      if (webEdgeChip) {
+        const edgeKey = webEdgeChip.getAttribute('data-web-edge-chip');
+        const targetId = webEdgeChip.getAttribute('data-web-target');
+        if (state.webActiveEdgeKey === edgeKey && targetId && entryById.has(targetId)) {
+          state.webSelectedId = targetId;
+          state.webActiveEdgeKey = null;
+          const targetMovie = entryById.get(targetId);
+          if (state.webArc !== 'all' && targetMovie && !targetMovie.arcs.includes(state.webArc)) {
+            state.webArc = 'all';
+          }
+          renderStoryWeb(true);
+        } else {
+          spotlightWebEdge(edgeKey);
+        }
+        return;
+      }
+
       const webNode = e.target.closest('[data-web-node]');
       if (webNode) {
         const clickedId = webNode.getAttribute('data-web-node');
         const clickedMovie = entryById.get(clickedId);
         state.webSelectedId = clickedId;
+        state.webActiveEdgeKey = null;
         if (state.webArc !== 'all' && clickedMovie && !clickedMovie.arcs.includes(state.webArc)) {
           state.webArc = 'all';
         }

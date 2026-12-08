@@ -2853,3 +2853,152 @@ a {
   border-color: rgba(52, 179, 116, 0.48);
   color: #5ee29e;
 }
+
+
+/* ==========================================================================
+   STORY WEB ON-VISUALIZATION CONNECTION EXPLANATION & IN-MODAL LORE SWITCH
+   ========================================================================== */
+.web-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.web-stage-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.web-stage-wrap .web-canvas-scroller {
+  padding: 0.35rem 0 0.25rem;
+}
+
+.web-svg {
+  min-height: 318px;
+}
+
+.web-edge-group {
+  cursor: pointer;
+}
+
+.web-edge-visual {
+  transition: stroke-opacity 180ms ease, stroke-width 180ms ease;
+}
+
+.web-edge-group.is-spotlit .web-edge-visual {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+/* Floating On-Visualization Connection Explanation Bar */
+.web-canvas-explain {
+  margin: 0 1.25rem 0.65rem;
+  padding: 0.62rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(16, 18, 25, 0.92);
+  border: 1px solid var(--line-subtle);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  transition: border-color 180ms ease;
+}
+
+.web-canvas-explain.is-prereq {
+  border-color: rgba(217, 164, 65, 0.48);
+}
+
+.web-canvas-explain.is-sequel {
+  border-color: rgba(56, 189, 248, 0.48);
+}
+
+.web-explain-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.web-explain-pill {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(245, 241, 232, 0.08);
+  color: var(--ink-secondary);
+}
+
+.web-canvas-explain.is-prereq .web-explain-pill {
+  background: rgba(217, 164, 65, 0.16);
+  color: var(--brass-bright);
+}
+
+.web-canvas-explain.is-sequel .web-explain-pill {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.web-explain-pair {
+  font-size: 0.82rem;
+  color: var(--ink-primary);
+}
+
+.web-explain-mode {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: var(--emerald);
+}
+
+.web-explain-mode.is-lore {
+  color: var(--brass-bright);
+}
+
+.web-explain-text {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.42;
+}
+
+/* Interactive Connection Pills inside Story Web Inspector */
+.web-conn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+}
+
+.web-conn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-faint);
+  background: rgba(245, 241, 232, 0.04);
+  font-size: 0.71rem;
+  color: var(--ink-secondary);
+  transition: all 160ms ease;
+}
+
+.web-conn-chip.is-prereq:hover,
+.web-conn-chip.is-prereq.is-active {
+  border-color: var(--brass);
+  background: rgba(217, 164, 65, 0.16);
+  color: var(--brass-bright);
+}
+
+.web-conn-chip.is-sequel:hover,
+.web-conn-chip.is-sequel.is-active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
