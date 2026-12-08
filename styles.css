@@ -2146,6 +2146,15 @@ a {
   display: block;
   min-height: 360px;
   user-select: none;
+  outline: none;
+}
+
+.web-node,
+.web-node *,
+.web-edge-group,
+.web-edge-group * {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .web-node {
@@ -2159,6 +2168,12 @@ a {
 
 .web-node:hover .web-node-circle {
   filter: brightness(1.22);
+}
+
+.web-node:focus-visible .web-node-circle {
+  stroke: #f6cf78;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px rgba(217, 164, 65, 0.72));
 }
 
 /* Bottom Inspector Bar inside Story Web Modal */
