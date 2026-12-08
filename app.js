@@ -59,8 +59,10 @@
   let stoneToastTimer = null;
 
   const els = {
-    modeBtns: Array.from(document.querySelectorAll('.mode-btn')),
+    modeSwitcher: document.getElementById('modeSwitcher'),
+    modeBtns: Array.from(document.querySelectorAll('.mode-btn[data-mode]')),
     mobileModePills: Array.from(document.querySelectorAll('.mobile-mode-pill[data-mode]')),
+    mobileWebPill: document.getElementById('mobileWebPill'),
     customModeTab: document.getElementById('customModeTab'),
     mobileCustomTab: document.getElementById('mobileCustomTab'),
     mobileQuizPill: document.getElementById('mobileQuizPill'),
@@ -467,6 +469,61 @@
     updateQuizPreview();
   }
 
+  function syncAllGlidePills() {
+    document.querySelectorAll('.mode-switcher, .lore-switch-tabs, .web-view-tabs').forEach((group) => {
+      const pill = group.querySelector('.tab-glide-pill');
+      const active = group.querySelector('.is-active:not([hidden])');
+      if (!pill || !active || group.offsetWidth === 0 || active.offsetWidth === 0) return;
+      pill.style.transform = `translateX(${active.offsetLeft}px)`;
+      pill.style.width = `${active.offsetWidth}px`;
+      pill.classList.add('is-ready');
+      group.classList.add('has-glide');
+    });
+    if (els.modeSwitcher) {
+      const customActive = els.customModeTab && els.customModeTab.classList.contains('is-active');
+      els.modeSwitcher.classList.toggle('is-custom-active', Boolean(customActive));
+    }
+    document.querySelectorAll('.lore-switch-tabs').forEach((g) => {
+      g.classList.toggle('is-fan-active', state.loreMode);
+    });
+  }
+
+  function syncMainTabsUI(webOpen = false) {
+    els.modeBtns.forEach((b) => {
+      const on = !webOpen && b.getAttribute('data-mode') === state.mode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    if (els.openWebBtn) {
+      els.openWebBtn.classList.toggle('is-active', webOpen);
+      els.openWebBtn.setAttribute('aria-selected', String(webOpen));
+    }
+    els.mobileModePills.forEach((b) => {
+      b.classList.toggle('is-active', !webOpen && b.getAttribute('data-mode') === state.mode);
+    });
+    if (els.mobileWebPill) {
+      els.mobileWebPill.classList.toggle('is-active', webOpen);
+    }
+    requestAnimationFrame(syncAllGlidePills);
+  }
+
+  let pageTransitionTimer = null;
+  function transitionReelSwitch(workFn, afterFn) {
+    clearTimeout(pageTransitionTimer);
+    els.reelContainer.classList.add('is-page-transitioning');
+    if (els.orderContextRibbon) els.orderContextRibbon.classList.add('is-ribbon-transitioning');
+    pageTransitionTimer = setTimeout(() => {
+      workFn();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          els.reelContainer.classList.remove('is-page-transitioning');
+          if (els.orderContextRibbon) els.orderContextRibbon.classList.remove('is-ribbon-transitioning');
+          if (typeof afterFn === 'function') afterFn();
+        });
+      });
+    }, 150);
+  }
+
   function syncLoreToggleUI() {
     const activeMode = state.loreMode ? 'fan' : 'newcomer';
     els.loreTabs.forEach((tab) => {
@@ -474,6 +531,7 @@
       tab.classList.toggle('is-active', on);
       tab.setAttribute('aria-selected', String(on));
     });
+    requestAnimationFrame(syncAllGlidePills);
   }
 
   function syncBridgesToggleUI() {
@@ -1198,6 +1256,7 @@
     });
     els.overlayBackdrop.classList.remove('is-open');
     setPageScrollLock(false);
+    syncMainTabsUI(false);
   }
 
   function openOverlayEl(el) {
@@ -1529,13 +1588,20 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', String(on));
     });
+    const activePane = state.webTab === 'crossovers' ? els.webCrossoversPane : els.webMapPane;
     if (els.webMapPane) els.webMapPane.hidden = state.webTab !== 'map';
     if (els.webCrossoversPane) els.webCrossoversPane.hidden = state.webTab !== 'crossovers';
+    if (activePane) {
+      activePane.classList.remove('is-pane-entering');
+      void activePane.offsetWidth;
+      activePane.classList.add('is-pane-entering');
+    }
     if (state.webTab === 'crossovers') {
       renderWebCrossovers();
     } else {
       renderStoryWeb(false);
     }
+    requestAnimationFrame(syncAllGlidePills);
   }
 
   function renderWebCrossovers() {
@@ -1606,8 +1672,10 @@
     }
     syncLoreToggleUI();
     openOverlayEl(els.webModal);
+    syncMainTabsUI(true);
     setWebTab(state.webTab);
     if (state.webTab === 'map') renderStoryWeb(true);
+    setTimeout(syncAllGlidePills, 60);
   }
 
   function renderStoryWeb(centerSelected = false) {
@@ -1847,14 +1915,7 @@
     state.playingMovieId = null;
     state.playingVideoId = null;
 
-    els.modeBtns.forEach((b) => {
-      const on = b.getAttribute('data-mode') === mode;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-selected', String(on));
-    });
-    els.mobileModePills.forEach((b) => {
-      b.classList.toggle('is-active', b.getAttribute('data-mode') === mode);
-    });
+    syncMainTabsUI(false);
     if (els.mobileModeSelect) els.mobileModeSelect.value = mode;
     if (shouldRender) renderReel();
   }
@@ -1978,19 +2039,34 @@
      ------------------------------------------------------------------------ */
   function bindEvents() {
     window.addEventListener('scroll', schedulePhysics, { passive: true });
-    window.addEventListener('resize', schedulePhysics, { passive: true });
+    window.addEventListener(
+      'resize',
+      () => {
+        schedulePhysics();
+        syncAllGlidePills();
+      },
+      { passive: true }
+    );
 
     const onModeClick = (mode) => {
-      setMode(mode);
-      // Scroll smoothly so the Order Context Ribbon + #01 rise clearly into view
-      if (els.orderContextRibbon) {
-        els.orderContextRibbon.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(() => {
-          if (visibleMovies[0]) stepToIndex(0);
-        }, 120);
-      } else if (visibleMovies[0]) {
-        scrollToMovie(visibleMovies[0].id);
-      }
+      if (anyOverlayOpen()) closeAllOverlays();
+      const targetMode = mode;
+      // Slide the topbar pill immediately for instant tactile feedback
+      state.mode = targetMode;
+      syncMainTabsUI(false);
+      transitionReelSwitch(
+        () => setMode(targetMode, true),
+        () => {
+          if (els.orderContextRibbon) {
+            els.orderContextRibbon.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => {
+              if (visibleMovies[0]) stepToIndex(0);
+            }, 140);
+          } else if (visibleMovies[0]) {
+            scrollToMovie(visibleMovies[0].id);
+          }
+        }
+      );
     };
 
     els.modeBtns.forEach((b) => {
@@ -2001,25 +2077,48 @@
       b.addEventListener('click', () => onModeClick(b.getAttribute('data-mode')));
     });
 
+    if (els.mobileWebPill) {
+      els.mobileWebPill.addEventListener('click', () => openWebModal());
+    }
+
     els.mobileModeSelect.addEventListener('change', (e) => {
-      setMode(e.target.value);
+      onModeClick(e.target.value);
     });
 
+    let loreFadeTimer = null;
     const setLoreMode = (isFan) => {
       const next = Boolean(isFan);
       if (state.loreMode === next) return;
       state.loreMode = next;
       savePrefs();
       syncLoreToggleUI();
-      const prevFocused = state.focusedId;
-      renderReel();
-      if (prevFocused && visibleMovies.some((m) => m.id === prevFocused)) {
-        const idx = visibleMovies.findIndex((m) => m.id === prevFocused);
-        if (idx !== -1) currentStepIdx = idx;
-      }
+
+      // Smooth crossfade on the timeline page when flipping Newcomer <-> Fan Lore
+      clearTimeout(loreFadeTimer);
+      els.reelContainer.classList.add('is-lore-transitioning');
+      loreFadeTimer = setTimeout(() => {
+        const prevFocused = state.focusedId;
+        const prevY = window.scrollY;
+        renderReel();
+        window.scrollTo(0, prevY);
+        if (prevFocused && visibleMovies.some((m) => m.id === prevFocused)) {
+          const idx = visibleMovies.findIndex((m) => m.id === prevFocused);
+          if (idx !== -1) currentStepIdx = idx;
+        }
+        requestAnimationFrame(() => {
+          els.reelContainer.classList.remove('is-lore-transitioning');
+        });
+      }, 105);
+
       if (els.webModal.classList.contains('is-open')) {
+        const activePane = state.webTab === 'crossovers' ? els.webCrossoversPane : els.webMapPane;
         if (state.webTab === 'crossovers') renderWebCrossovers();
         else renderStoryWeb(false);
+        if (activePane) {
+          activePane.classList.remove('is-pane-entering');
+          void activePane.offsetWidth;
+          activePane.classList.add('is-pane-entering');
+        }
       }
     };
 
@@ -2495,4 +2594,8 @@
   initStaticControls();
   bindEvents();
   applyInitialUrlParams();
+  requestAnimationFrame(syncAllGlidePills);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncAllGlidePills);
+  }
 })();

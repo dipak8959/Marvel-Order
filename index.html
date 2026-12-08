@@ -52,7 +52,8 @@
         <span class="brand-title">Marvel Order</span>
       </a>
 
-      <div class="mode-switcher" role="tablist" aria-label="Choose Marvel watch order">
+      <div class="mode-switcher" id="modeSwitcher" role="tablist" aria-label="Choose Marvel watch order or Story Web">
+        <span class="tab-glide-pill" aria-hidden="true"></span>
         <button
           type="button"
           role="tab"
@@ -86,6 +87,22 @@
         <button
           type="button"
           role="tab"
+          class="mode-btn is-web-tab"
+          id="openWebBtn"
+          aria-selected="false"
+          title="Explore the interactive Universe Story Web & Hero Crossovers"
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="5" cy="12" r="2.5"></circle>
+            <circle cx="19" cy="6" r="2.5"></circle>
+            <circle cx="19" cy="18" r="2.5"></circle>
+            <path d="M7.5 11.2L16.5 6.8M7.5 12.8L16.5 17.2"></path>
+          </svg>
+          Story Web
+        </button>
+        <button
+          type="button"
+          role="tab"
           class="mode-btn is-custom-tab"
           id="customModeTab"
           data-mode="custom"
@@ -98,6 +115,7 @@
 
       <div class="topbar-right">
         <div class="lore-switch-tabs" role="tablist" aria-label="Choose spoiler mode">
+          <span class="tab-glide-pill" aria-hidden="true"></span>
           <button
             type="button"
             role="tab"
@@ -119,16 +137,6 @@
             ✦ Fan Lore
           </button>
         </div>
-
-        <button type="button" class="nav-pill-btn" id="openWebBtn" title="Open interactive Universe Story Web">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="5" cy="12" r="2.5"></circle>
-            <circle cx="19" cy="6" r="2.5"></circle>
-            <circle cx="19" cy="18" r="2.5"></circle>
-            <path d="M7.5 11.2L16.5 6.8M7.5 12.8L16.5 17.2"></path>
-          </svg>
-          Story Web
-        </button>
 
         <button type="button" class="nav-pill-btn" id="toggleFilterBtn" aria-expanded="false" aria-controls="filterBar">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -159,6 +167,7 @@
       <button type="button" class="mobile-mode-pill is-active" data-mode="release">Release Order</button>
       <button type="button" class="mobile-mode-pill" data-mode="chronological">Timeline Order</button>
       <button type="button" class="mobile-mode-pill" data-mode="essential">26 Essentials</button>
+      <button type="button" class="mobile-mode-pill" id="mobileWebPill">Story Web</button>
       <button type="button" class="mobile-mode-pill is-custom-tab" id="mobileCustomTab" data-mode="custom" hidden>My Path</button>
       <button type="button" class="mobile-mode-pill is-quiz-pill" id="mobileQuizPill">✦ Path Quiz</button>
     </div>
@@ -434,6 +443,7 @@
       </div>
       <div class="web-header-controls">
         <div class="web-view-tabs" role="tablist" aria-label="Story Web view">
+          <span class="tab-glide-pill" aria-hidden="true"></span>
           <button type="button" role="tab" class="web-view-tab is-active" data-web-tab="map" aria-selected="true">
             Story Map
           </button>
@@ -442,6 +452,7 @@
           </button>
         </div>
         <div class="lore-switch-tabs" role="tablist" aria-label="Story Web spoiler mode">
+          <span class="tab-glide-pill" aria-hidden="true"></span>
           <button
             type="button"
             role="tab"
