@@ -2807,3 +2807,49 @@ a {
     bottom: 16px;
   }
 }
+
+/* Inline color dot + label inside scrubber hover tooltips */
+.scrubber-dot-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.tip-color-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tip-color-dot.is-prereq {
+  background: var(--brass-bright);
+}
+
+.tip-color-dot.is-now {
+  background: var(--crimson-bright);
+}
+
+.tip-color-dot.is-next {
+  background: #38bdf8;
+}
+
+.tip-color-dot.is-watched {
+  background: var(--emerald);
+}
+
+.tip-color-meta {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.tip-sep {
+  opacity: 0.45;
+}
+
+.scrubber-dot.is-watched .scrubber-dot-tip {
+  border-color: rgba(52, 179, 116, 0.48);
+  color: #5ee29e;
+}

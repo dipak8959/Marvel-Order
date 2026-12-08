@@ -1049,16 +1049,21 @@
         const tip = d.querySelector('.scrubber-dot-tip');
         const m = visibleMovies[i];
         if (tip && m) {
-          const prefix = isActive
-            ? 'Now · '
-            : isPrereq
-              ? 'Builds On · '
-              : isSequel
-                ? 'Next · '
-                : state.watchedIds.has(dotId)
-                  ? '✓ Watched · '
-                  : '';
-          tip.textContent = `${prefix}#${padSeq(m.activeSeq)} · ${m.title}`;
+          let badge = '';
+          if (isActive) {
+            badge = '<span class="tip-color-dot is-now"></span><span class="tip-color-meta">Red · Now viewing</span>';
+          } else if (isPrereq) {
+            badge = '<span class="tip-color-dot is-prereq"></span><span class="tip-color-meta">Gold · Builds into this film</span>';
+          } else if (isSequel) {
+            badge = '<span class="tip-color-dot is-next"></span><span class="tip-color-meta">Blue · Unlocks next</span>';
+          } else if (state.watchedIds.has(dotId)) {
+            badge = '<span class="tip-color-dot is-watched"></span><span class="tip-color-meta">Green · Watched</span>';
+          } else if (m.essential) {
+            badge = '<span class="tip-color-meta" style="color:var(--brass);opacity:0.85;">Faint Gold · Essential</span>';
+          }
+          tip.innerHTML = badge
+            ? `${badge}<span class="tip-sep">·</span><span>#${padSeq(m.activeSeq)} ${escapeHtml(m.title)}</span>`
+            : `#${padSeq(m.activeSeq)} · ${escapeHtml(m.title)}`;
         }
       });
       const fillEl = document.getElementById('scrubberLineFill');
