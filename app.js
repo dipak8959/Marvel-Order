@@ -20,6 +20,7 @@
 
   const BRIDGE_ENTRIES = typeof MCU_BRIDGES !== 'undefined' ? MCU_BRIDGES : [];
   const CROSSOVERS_LIST = typeof GUEST_HERO_CROSSOVERS !== 'undefined' ? GUEST_HERO_CROSSOVERS : [];
+  const BTS_MAP = typeof MCU_BTS !== 'undefined' ? MCU_BTS : {};
   const ALL_ENTRIES = [...ENRICHED_FILMS, ...BRIDGE_ENTRIES];
   const entryById = new Map(ALL_ENTRIES.map((m) => [m.id, m]));
 
@@ -42,6 +43,7 @@
     webActiveEdgeKey: null,
     webCrossoverHero: 'all',
     openRecapIds: new Set(),
+    cardTabByMovie: new Map(), // movieId -> 'story' | 'bts'
     activeClipByMovie: new Map(),
     playingMovieId: null,
     playingVideoId: null,
@@ -536,19 +538,24 @@
     updateQuizPreview();
   }
 
+  function syncGlideGroup(group) {
+    if (!group) return;
+    const pill = group.querySelector('.tab-glide-pill');
+    const active = group.querySelector('.is-active:not([hidden])');
+    if (!pill || !active || group.offsetWidth === 0 || active.offsetWidth === 0) return;
+    pill.style.transform = `translateX(${active.offsetLeft}px)`;
+    pill.style.width = `${active.offsetWidth}px`;
+    pill.classList.add('is-ready');
+    group.classList.add('has-glide');
+  }
+
   function syncAllGlidePills() {
     const topbarEl = document.querySelector('.topbar');
     if (topbarEl && topbarEl.offsetHeight) {
       document.documentElement.style.setProperty('--topbar-h', `${topbarEl.offsetHeight}px`);
     }
-    document.querySelectorAll('.mode-switcher, .lore-switch-tabs, .web-view-tabs').forEach((group) => {
-      const pill = group.querySelector('.tab-glide-pill');
-      const active = group.querySelector('.is-active:not([hidden])');
-      if (!pill || !active || group.offsetWidth === 0 || active.offsetWidth === 0) return;
-      pill.style.transform = `translateX(${active.offsetLeft}px)`;
-      pill.style.width = `${active.offsetWidth}px`;
-      pill.classList.add('is-ready');
-      group.classList.add('has-glide');
+    document.querySelectorAll('.mode-switcher, .lore-switch-tabs, .web-view-tabs, .card-tab-switch').forEach((group) => {
+      syncGlideGroup(group);
     });
     if (els.modeSwitcher) {
       const customActive = els.customModeTab && els.customModeTab.classList.contains('is-active');
@@ -844,6 +851,185 @@
   }
 
   /* ------------------------------------------------------------------------
+     BEHIND THE SCENES ARCHIVE PANE & INLINE SMOOTH CARD TAB SWITCHER
+     ------------------------------------------------------------------------ */
+  function isMovieUpcoming(movie) {
+    return movie.id === 'avengers-doomsday' || movie.id === 'avengers-secret-wars';
+  }
+
+  function renderSceneBtsHtml(movie) {
+    const bts = BTS_MAP[movie.id];
+    if (!bts) return '';
+
+    const upcoming = isMovieUpcoming(movie);
+    const isSeries = Boolean(movie.isBridge && bts.boxOffice === 'Disney+ Original');
+    const hasSpoilerGate = Boolean(bts.spoilerSafeIncident || bts.spoilerSafeMindBlower);
+    const incidentText = !state.loreMode && bts.spoilerSafeIncident ? bts.spoilerSafeIncident : bts.incident;
+    const mindBlowerText = !state.loreMode && bts.spoilerSafeMindBlower ? bts.spoilerSafeMindBlower : bts.mindBlower;
+
+    const boxOfficeCaption = isSeries
+      ? 'Streaming platform'
+      : upcoming
+        ? 'Theatrical premiere'
+        : 'Worldwide gross';
+
+    const ratioPct = Math.max(8, Math.min(100, Number(bts.ratioPct) || 30));
+    const showMoneyBar = !upcoming && !isSeries && ratioPct < 100;
+    const barCaptionLeft = `Budget (${bts.budget})`;
+    const barCaptionRight = `${bts.boxOffice} Global Box Office`;
+
+    const barHtml = showMoneyBar
+      ? `
+        <div class="bts-ratio-card" aria-label="Production budget compared to worldwide box office">
+          <div class="bts-ratio-head">
+            <span>${escapeHtml(barCaptionLeft)}</span>
+            <strong class="is-tone-${escapeHtml(bts.roiTone)}">${escapeHtml(barCaptionRight)}</strong>
+          </div>
+          <div class="bts-ratio-track">
+            <span class="bts-ratio-budget" style="width:${ratioPct}%" title="Production budget share"></span>
+            <span class="bts-ratio-gross is-tone-${escapeHtml(bts.roiTone)}" style="width:${100 - ratioPct}%" title="Box office surplus"></span>
+          </div>
+        </div>
+      `
+      : `
+        <div class="bts-ratio-card is-milestone">
+          <div class="bts-ratio-head">
+            <span>${upcoming ? 'Upcoming Release Milestone' : isSeries ? 'Streaming Milestone' : 'Box Office Context'}</span>
+            <strong class="is-tone-${escapeHtml(bts.roiTone)}">${escapeHtml(bts.returnVal)}</strong>
+          </div>
+          <div class="bts-milestone-sub">${escapeHtml(bts.returnSub)}</div>
+        </div>
+      `;
+
+    const spoilerShieldHtml =
+      hasSpoilerGate && !state.loreMode
+        ? `<button type="button" class="bts-spoiler-chip" data-bts-enable-lore="true" title="Switch to Fan Lore to unlock the full uncensored behind-the-scenes twist">🛡 Spoiler-safe BTS · Unlock full twist ✦</button>`
+        : '';
+
+    const disneyLabel = upcoming
+      ? 'Disney+ Marvel Hub'
+      : movie.isBridge
+        ? 'Watch on Disney+'
+        : 'Watch on Disney+';
+
+    return `
+      <div class="scene-bts-grid">
+        <div class="bts-left">
+          <div class="bts-header-block">
+            <span class="bts-kicker">BEHIND THE SCENES · PRODUCTION VAULT</span>
+            <h3 class="scene-title bts-title">${escapeHtml(movie.title)}</h3>
+          </div>
+
+          <div class="bts-stats-grid">
+            <div class="bts-stat-tile">
+              <span class="bts-stat-label">Budget</span>
+              <strong class="bts-stat-value">${escapeHtml(bts.budget)}</strong>
+              <span class="bts-stat-sub">Production cost</span>
+            </div>
+            <div class="bts-stat-tile">
+              <span class="bts-stat-label">${upcoming ? 'Release' : isSeries ? 'Format' : 'Box Office'}</span>
+              <strong class="bts-stat-value">${escapeHtml(bts.boxOffice)}</strong>
+              <span class="bts-stat-sub">${escapeHtml(boxOfficeCaption)}</span>
+            </div>
+            <div class="bts-stat-tile is-tone-${escapeHtml(bts.roiTone)}">
+              <span class="bts-stat-label">${upcoming ? 'Momentum' : isSeries ? 'Impact' : 'Return'}</span>
+              <strong class="bts-stat-value">${escapeHtml(bts.returnVal)}</strong>
+              <span class="bts-stat-sub">${escapeHtml(bts.returnSub)}</span>
+            </div>
+          </div>
+
+          ${barHtml}
+
+          <div class="bts-meta-pills">
+            <span class="bts-meta-pill" title="Primary filming locations">📍 ${escapeHtml(bts.locations)}</span>
+            <span class="bts-meta-pill is-award" title="Awards & records">★ ${escapeHtml(bts.award)}</span>
+          </div>
+
+          <div class="bts-actions">
+            <button type="button" class="bts-back-btn" data-card-tab="story" data-card-movie="${movie.id}">
+              ← Story &amp; Clips
+            </button>
+            <a
+              href="${movie.disneyUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-disney btn-sm"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"></path></svg>
+              ${disneyLabel}
+            </a>
+            ${spoilerShieldHtml}
+          </div>
+        </div>
+
+        <div class="bts-right">
+          <div class="bts-fact-card is-incident">
+            <div class="bts-fact-label">⚡ Wild On-Set Incident</div>
+            <p class="bts-fact-text">${escapeHtml(incidentText)}</p>
+          </div>
+          <div class="bts-fact-card is-secret">
+            <div class="bts-fact-label">✦ Mind-Blowing Production Secret</div>
+            <p class="bts-fact-text">${escapeHtml(mindBlowerText)}</p>
+          </div>
+          <div class="bts-fact-card is-legacy">
+            <div class="bts-fact-label">◈ Record &amp; Cultural Legacy</div>
+            <p class="bts-fact-text">${escapeHtml(bts.legacy)}</p>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function setCardTab(movieId, tabName) {
+    const nextTab = tabName === 'bts' ? 'bts' : 'story';
+    const currentTab = state.cardTabByMovie.get(movieId) || 'story';
+    if (currentTab === nextTab) return;
+
+    const sceneEl = document.getElementById(`scene-${movieId}`);
+    const movie = entryById.get(movieId);
+    if (!sceneEl || !movie) return;
+
+    state.cardTabByMovie.set(movieId, nextTab);
+
+    // Cleanly stop any playing YouTube video on this card when flipping to Behind the Scenes
+    if (nextTab === 'bts' && state.playingMovieId === movieId) {
+      state.playingMovieId = null;
+      state.playingVideoId = null;
+      refreshSceneMedia(movieId);
+    }
+
+    const tabSwitch = sceneEl.querySelector('.card-tab-switch');
+    if (tabSwitch) {
+      tabSwitch.classList.toggle('is-bts-active', nextTab === 'bts');
+      tabSwitch.querySelectorAll('.card-tab-btn').forEach((btn) => {
+        const on = btn.getAttribute('data-card-tab') === nextTab;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', String(on));
+      });
+      syncGlideGroup(tabSwitch);
+    }
+
+    const storyPane = sceneEl.querySelector('.scene-story-grid');
+    const btsPane = sceneEl.querySelector('.scene-bts-pane');
+    if (!storyPane || !btsPane) return;
+
+    if (nextTab === 'bts') {
+      btsPane.innerHTML = renderSceneBtsHtml(movie);
+      storyPane.hidden = true;
+      btsPane.hidden = false;
+      btsPane.classList.remove('is-card-pane-entering');
+      void btsPane.offsetWidth;
+      btsPane.classList.add('is-card-pane-entering');
+    } else {
+      btsPane.hidden = true;
+      storyPane.hidden = false;
+      storyPane.classList.remove('is-card-pane-entering');
+      void storyPane.offsetWidth;
+      storyPane.classList.add('is-card-pane-entering');
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      RENDER FULL-STAGE VERTICAL CINEMA REEL
      ------------------------------------------------------------------------ */
   function renderReel() {
@@ -938,8 +1124,10 @@
       }
 
       const isWatched = state.watchedIds.has(movie.id);
-      const isUpcoming = movie.releaseYear >= 2026;
+      const isUpcoming = isMovieUpcoming(movie);
       const isRecapOpen = state.openRecapIds.has(movie.id);
+      const hasBts = Boolean(BTS_MAP[movie.id]);
+      const activeCardTab = hasBts && state.cardTabByMovie.get(movie.id) === 'bts' ? 'bts' : 'story';
       const disneyLabel = isUpcoming
         ? 'Disney+ Marvel Hub'
         : movie.isBridge
@@ -982,6 +1170,35 @@
         ? `<button type="button" class="scene-tag is-guest" data-open-dossier="${movie.id}" title="Click to see why guest superheroes appear in ${escapeHtml(movie.title)}">⚡ Guest: ${escapeHtml(guestNames.join(' · '))}${movieCrossovers.length > 2 ? ` +${movieCrossovers.length - 2}` : ''}</button>`
         : '';
 
+      const cardTabSwitchHtml = hasBts
+        ? `
+          <div class="card-tab-switch ${activeCardTab === 'bts' ? 'is-bts-active' : ''}" role="tablist" aria-label="${escapeHtml(movie.title)} card view">
+            <span class="tab-glide-pill" aria-hidden="true"></span>
+            <button
+              type="button"
+              role="tab"
+              class="card-tab-btn ${activeCardTab === 'story' ? 'is-active' : ''}"
+              data-card-tab="story"
+              data-card-movie="${movie.id}"
+              aria-selected="${activeCardTab === 'story'}"
+            >
+              Story &amp; Clips
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="card-tab-btn is-bts-tab ${activeCardTab === 'bts' ? 'is-active' : ''}"
+              data-card-tab="bts"
+              data-card-movie="${movie.id}"
+              aria-selected="${activeCardTab === 'bts'}"
+              title="Budget, worldwide box office, wild on-set incidents & mind-blowing facts"
+            >
+              <span class="bts-tab-spark" aria-hidden="true">✦</span> Behind the Scenes
+            </button>
+          </div>
+        `
+        : '';
+
       parts.push(`
         <article
           class="reel-scene ${idx === 0 ? 'is-focused' : ''}"
@@ -994,7 +1211,7 @@
             <div class="reel-scene-accent" style="background: ${accentGrad};" aria-hidden="true"></div>
             <div class="scene-watermark" aria-hidden="true">${padSeq(movie.activeSeq)}</div>
 
-            <div class="scene-copy">
+            <div class="scene-card-topbar">
               <div class="scene-meta-top">
                 <span class="scene-seq-pill">#${padSeq(movie.activeSeq)} / ${padSeq(visibleMovies.length)}</span>
                 ${movie.isBridge ? `<span class="bridge-type-badge">${escapeHtml(movie.bridgeType)}</span>` : `<span>Phase ${movie.phase}</span>`}
@@ -1004,57 +1221,68 @@
                 <span>Story: ${escapeHtml(movie.timelineYear)}</span>
                 ${movie.essential ? '<span class="scene-essential-dot">Essential</span>' : ''}
               </div>
-
-              <h3 class="scene-title">${escapeHtml(movie.title)}</h3>
-              <p class="scene-hook">${escapeHtml(movie.starterHook || movie.hook || '')}</p>
-              ${chronoWarnHtml}
-              ${loreHtml || `<p class="scene-why">${escapeHtml(movie.whyItMatters)}</p>`}
-              ${bridgeHintHtml}
-
-              <div class="scene-tags">
-                <span class="scene-tag">${formatRuntime(movie.runtimeMin)}</span>
-                <span class="scene-tag is-artifact">★ ${escapeHtml(movie.artifact)}</span>
-                ${guestTagHtml}
-              </div>
-
-              <div class="scene-actions">
-                <a
-                  href="${movie.disneyUrl}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-disney btn-sm"
-                  title="Opens directly in the Disney+ app on mobile or DisneyPlus.com on desktop"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"></path></svg>
-                  ${disneyLabel}
-                </a>
-
-                ${
-                  recapBullets.length
-                    ? `<button type="button" class="recap-toggle-btn ${isRecapOpen ? 'is-open' : ''}" data-toggle-recap="${movie.id}" aria-expanded="${isRecapOpen}">
-                        ${isRecapOpen ? 'Hide Recap' : '↺ 15s Recap'}
-                      </button>`
-                    : ''
-                }
-
-                <button
-                  type="button"
-                  class="watch-pill-btn ${isWatched ? 'is-watched' : ''}"
-                  data-toggle-watch="${movie.id}"
-                  aria-pressed="${isWatched}"
-                >
-                  ${isWatched ? '✓ Watched' : 'Mark Watched'}
-                </button>
-
-                <button type="button" class="scene-more-btn" data-open-dossier="${movie.id}">
-                  ${state.loreMode ? 'Full Lore & Credits →' : 'Connections & Credits →'}
-                </button>
-              </div>
+              ${cardTabSwitchHtml}
             </div>
 
-            <div class="scene-media">
-              ${renderSceneMediaHtml(movie)}
-              ${recapPanelHtml}
+            <div class="scene-pane-stage">
+              <div class="scene-story-grid" ${activeCardTab === 'bts' ? 'hidden' : ''}>
+                <div class="scene-copy">
+                  <h3 class="scene-title">${escapeHtml(movie.title)}</h3>
+                  <p class="scene-hook">${escapeHtml(movie.starterHook || movie.hook || '')}</p>
+                  ${chronoWarnHtml}
+                  ${loreHtml || `<p class="scene-why">${escapeHtml(movie.whyItMatters)}</p>`}
+                  ${bridgeHintHtml}
+
+                  <div class="scene-tags">
+                    <span class="scene-tag">${formatRuntime(movie.runtimeMin)}</span>
+                    <span class="scene-tag is-artifact">★ ${escapeHtml(movie.artifact)}</span>
+                    ${guestTagHtml}
+                  </div>
+
+                  <div class="scene-actions">
+                    <a
+                      href="${movie.disneyUrl}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-disney btn-sm"
+                      title="Opens directly in the Disney+ app on mobile or DisneyPlus.com on desktop"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"></path></svg>
+                      ${disneyLabel}
+                    </a>
+
+                    ${
+                      recapBullets.length
+                        ? `<button type="button" class="recap-toggle-btn ${isRecapOpen ? 'is-open' : ''}" data-toggle-recap="${movie.id}" aria-expanded="${isRecapOpen}">
+                            ${isRecapOpen ? 'Hide Recap' : '↺ 15s Recap'}
+                          </button>`
+                        : ''
+                    }
+
+                    <button
+                      type="button"
+                      class="watch-pill-btn ${isWatched ? 'is-watched' : ''}"
+                      data-toggle-watch="${movie.id}"
+                      aria-pressed="${isWatched}"
+                    >
+                      ${isWatched ? '✓ Watched' : 'Mark Watched'}
+                    </button>
+
+                    <button type="button" class="scene-more-btn" data-open-dossier="${movie.id}">
+                      ${state.loreMode ? 'Full Lore & Credits →' : 'Connections & Credits →'}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="scene-media">
+                  ${renderSceneMediaHtml(movie)}
+                  ${recapPanelHtml}
+                </div>
+              </div>
+
+              <div class="scene-bts-pane" ${activeCardTab === 'bts' ? '' : 'hidden'}>
+                ${activeCardTab === 'bts' ? renderSceneBtsHtml(movie) : ''}
+              </div>
             </div>
 
             ${renderStoryChainHtml(movie)}
@@ -1066,7 +1294,10 @@
     els.reelContainer.innerHTML = parts.join('');
     sceneEls = Array.from(els.reelContainer.querySelectorAll('.reel-scene'));
 
-    requestAnimationFrame(updateReelPhysics);
+    requestAnimationFrame(() => {
+      updateReelPhysics();
+      syncAllGlidePills();
+    });
   }
 
   function renderStoryChainHtml(movie) {
@@ -2506,6 +2737,20 @@
       const openWebFor = e.target.closest('[data-open-web-for]');
       if (openWebFor) {
         openWebModal(openWebFor.getAttribute('data-open-web-for'));
+        return;
+      }
+
+      const cardTabBtn = e.target.closest('[data-card-tab]');
+      if (cardTabBtn) {
+        const movieId = cardTabBtn.getAttribute('data-card-movie');
+        const tabName = cardTabBtn.getAttribute('data-card-tab');
+        if (movieId && tabName) setCardTab(movieId, tabName);
+        return;
+      }
+
+      const btsLoreBtn = e.target.closest('[data-bts-enable-lore]');
+      if (btsLoreBtn) {
+        setLoreMode(true);
         return;
       }
 
