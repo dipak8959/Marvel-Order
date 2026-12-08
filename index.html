@@ -97,16 +97,28 @@
       </div>
 
       <div class="topbar-right">
-        <button
-          type="button"
-          class="nav-pill-btn lore-toggle-btn"
-          id="loreToggleBtn"
-          aria-pressed="false"
-          title="Switch between zero-spoiler Newcomer mode and deep Fan Lore Easter eggs & cameos"
-        >
-          <span class="lore-dot" aria-hidden="true"></span>
-          <span id="loreToggleLabel">Newcomer</span>
-        </button>
+        <div class="lore-switch-tabs" role="tablist" aria-label="Choose spoiler mode">
+          <button
+            type="button"
+            role="tab"
+            class="lore-tab is-newcomer is-active"
+            data-lore-mode="newcomer"
+            aria-selected="true"
+            title="Spoiler-free explanations with surprise cameos hidden"
+          >
+            🛡 Newcomer
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="lore-tab is-fan"
+            data-lore-mode="fan"
+            aria-selected="false"
+            title="Reveal Easter eggs, secret cameos, and deep plot lore"
+          >
+            ✦ Fan Lore
+          </button>
+        </div>
 
         <button type="button" class="nav-pill-btn" id="openWebBtn" title="Open interactive Universe Story Web">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -429,16 +441,28 @@
             ⚡ Hero Crossovers
           </button>
         </div>
-        <button
-          type="button"
-          class="nav-pill-btn lore-toggle-btn"
-          id="webLoreToggleBtn"
-          aria-pressed="false"
-          title="Switch Story Web explanations between Spoiler-Free Newcomer mode and deep Fan Lore"
-        >
-          <span class="lore-dot" aria-hidden="true"></span>
-          <span id="webLoreToggleLabel">🛡 Newcomer · Spoiler-Free</span>
-        </button>
+        <div class="lore-switch-tabs" role="tablist" aria-label="Story Web spoiler mode">
+          <button
+            type="button"
+            role="tab"
+            class="lore-tab is-newcomer is-active"
+            data-lore-mode="newcomer"
+            aria-selected="true"
+            title="Spoiler-free explanations with surprise cameos hidden"
+          >
+            🛡 Newcomer
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="lore-tab is-fan"
+            data-lore-mode="fan"
+            aria-selected="false"
+            title="Reveal Easter eggs, secret cameos, and deep plot lore"
+          >
+            ✦ Fan Lore
+          </button>
+        </div>
         <button type="button" class="close-circle-btn" id="closeWebBtn" aria-label="Close Story Web">✕</button>
       </div>
     </div>

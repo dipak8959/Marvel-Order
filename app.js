@@ -66,8 +66,7 @@
     mobileQuizPill: document.getElementById('mobileQuizPill'),
     mobileModeSelect: document.getElementById('mobileModeSelect'),
 
-    loreToggleBtn: document.getElementById('loreToggleBtn'),
-    loreToggleLabel: document.getElementById('loreToggleLabel'),
+    loreTabs: Array.from(document.querySelectorAll('.lore-tab[data-lore-mode]')),
     toggleFilterBtn: document.getElementById('toggleFilterBtn'),
     filterBar: document.getElementById('filterBar'),
     movieSearchInput: document.getElementById('movieSearchInput'),
@@ -140,8 +139,6 @@
     webCrossoverShieldText: document.getElementById('webCrossoverShieldText'),
     webCrossoverRevealBtn: document.getElementById('webCrossoverRevealBtn'),
     webCrossoverGrid: document.getElementById('webCrossoverGrid'),
-    webLoreToggleBtn: document.getElementById('webLoreToggleBtn'),
-    webLoreToggleLabel: document.getElementById('webLoreToggleLabel'),
     webArcPills: document.getElementById('webArcPills'),
     webScroller: document.getElementById('webScroller'),
     webSvg: document.getElementById('webSvg'),
@@ -471,17 +468,12 @@
   }
 
   function syncLoreToggleUI() {
-    els.loreToggleBtn.classList.toggle('is-lore', state.loreMode);
-    els.loreToggleBtn.setAttribute('aria-pressed', String(state.loreMode));
-    els.loreToggleLabel.textContent = state.loreMode ? 'Fan Lore' : 'Newcomer';
-
-    if (els.webLoreToggleBtn) {
-      els.webLoreToggleBtn.classList.toggle('is-lore', state.loreMode);
-      els.webLoreToggleBtn.setAttribute('aria-pressed', String(state.loreMode));
-      els.webLoreToggleLabel.textContent = state.loreMode
-        ? '✦ Fan Lore · Deep Secrets'
-        : '🛡 Newcomer · Spoiler-Free';
-    }
+    const activeMode = state.loreMode ? 'fan' : 'newcomer';
+    els.loreTabs.forEach((tab) => {
+      const on = tab.getAttribute('data-lore-mode') === activeMode;
+      tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-selected', String(on));
+    });
   }
 
   function syncBridgesToggleUI() {
@@ -2013,8 +2005,10 @@
       setMode(e.target.value);
     });
 
-    const toggleLoreMode = () => {
-      state.loreMode = !state.loreMode;
+    const setLoreMode = (isFan) => {
+      const next = Boolean(isFan);
+      if (state.loreMode === next) return;
+      state.loreMode = next;
       savePrefs();
       syncLoreToggleUI();
       const prevFocused = state.focusedId;
@@ -2029,12 +2023,13 @@
       }
     };
 
-    els.loreToggleBtn.addEventListener('click', toggleLoreMode);
-    if (els.webLoreToggleBtn) els.webLoreToggleBtn.addEventListener('click', toggleLoreMode);
-    if (els.webCrossoverRevealBtn) {
-      els.webCrossoverRevealBtn.addEventListener('click', () => {
-        if (!state.loreMode) toggleLoreMode();
+    els.loreTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        setLoreMode(tab.getAttribute('data-lore-mode') === 'fan');
       });
+    });
+    if (els.webCrossoverRevealBtn) {
+      els.webCrossoverRevealBtn.addEventListener('click', () => setLoreMode(true));
     }
 
     // Hovering any glowing SVG connection line or connection chip spotlights it & updates the on-canvas explanation

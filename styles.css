@@ -3229,3 +3229,63 @@ a {
   color: var(--ink-secondary);
   line-height: 1.46;
 }
+
+
+/* ==========================================================================
+   SEGMENTED NEWCOMER | FAN LORE SWITCH TABS (TOPBAR + STORY WEB MODAL)
+   ========================================================================== */
+.lore-switch-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(245, 241, 232, 0.04);
+  border: 1px solid var(--line-faint);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.lore-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.28rem 0.64rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.lore-tab:hover {
+  color: var(--ink-primary);
+}
+
+.lore-tab.is-newcomer.is-active {
+  background: rgba(52, 179, 116, 0.16);
+  border-color: rgba(52, 179, 116, 0.45);
+  color: #6ee7b7;
+}
+
+.lore-tab.is-fan.is-active {
+  background: rgba(217, 164, 65, 0.18);
+  border-color: rgba(217, 164, 65, 0.52);
+  color: var(--brass-bright);
+}
+
+@media (max-width: 1120px) {
+  .topbar .lore-tab {
+    padding: 0.25rem 0.52rem;
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar .lore-switch-tabs {
+    display: none;
+  }
+}
