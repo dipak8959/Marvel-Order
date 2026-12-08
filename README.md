@@ -8,9 +8,10 @@ An interactive, beginner-friendly visual guide to the **Marvel Cinematic Univers
   - **Starter Order (Release Order)** — Recommended for first-time viewers so twists, cameos, and post-credit scenes unfold without spoilers.
   - **Story Timeline (Chronological Order)** — Official in-universe historical sequence from World War II (*Captain America: The First Avenger*) through *The Fantastic Four: First Steps* and *Avengers: Doomsday*.
   - **Fast-Track Essentials (26 Films)** — Curated core story path to understand *Avengers: Endgame* and get ready for *Avengers: Doomsday*.
-- **Interactive Graphical Story Constellation (SVG)**:
-  - Plots every movie along a scrollable visual timeline with curved story-connection paths (`Watch Before` → `Leads Into`).
-  - Highlight specific storylines (*Avengers Tentpoles*, *Infinity Stones Trail*, *Captain America*, *Thor & Cosmic*, *Spider-Man Arc*, *Multiverse Nexus*).
+- **Interactive Vertical Scroll-Focus Timeline (Default View)**:
+  - Scroll down the glowing vertical spine (or use `↑` / `↓` keys) to bring **one movie at a time into focus** while a sticky Cinema Spotlight Stage updates live with full spoiler-free details, story connections, and direct Disney+ app links.
+  - **Famous YouTube Clips Theater**: Watch curated iconic scenes and official trailers for each focused movie right inline, with direct YouTube links.
+- **Alternative Views**: Switch anytime between **Vertical Focus**, **All Cards** (chaptered grid), and **Story Map** (interactive horizontal SVG constellation graph).
 - **Direct Disney+ App Deep Links**:
   - Every movie links directly to its official `disneyplus.com/browse/entity-...` universal link, which launches straight into the Disney+ app on iOS and Android or DisneyPlus.com on desktop.
 - **Spoiler-Free Beginner Dossier & Progress Tracker**:
