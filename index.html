@@ -1,15 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="snap-enabled">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marvel Universe Order — Interactive Vertical Timeline, YouTube Clips &amp; Disney+ Guide</title>
+  <title>Marvel Order — Cinematic Vertical MCU Timeline &amp; Disney+ Guide</title>
   <meta
     name="description"
-    content="Scroll through the complete 40-film Marvel Cinematic Universe vertical timeline one movie at a time, with spoiler-free starter guides, famous YouTube clips, progress tracking, and direct Disney+ app links."
+    content="An ultra-clean, interactive vertical cinema timeline of all 40 Marvel Cinematic Universe movies in sequence—featuring scroll-focus storytelling, famous YouTube clips, and direct Disney+ app links."
   />
 
-  <!-- Google Fonts: Barlow Condensed, Plus Jakarta Sans, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -20,508 +19,241 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- TOP NAVIGATION -->
+  <!-- LIVING AMBIENT CINEMA AURA (morphs smoothly per focused movie) -->
+  <div class="ambient-aura" aria-hidden="true">
+    <div class="ambient-aura-orb orb-primary"></div>
+    <div class="ambient-aura-orb orb-secondary"></div>
+  </div>
+
+  <!-- MINIMAL FLOATING TOPBAR -->
   <header class="topbar">
-    <div class="container topbar-inner">
-      <a href="#top" class="brand" aria-label="Marvel Universe Order Home">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" aria-label="Marvel Order Home">
         <span class="brand-mark" aria-hidden="true">M</span>
-        <span class="brand-text">
-          <span class="brand-title">Marvel Order Atlas</span>
-          <span class="brand-sub">Interactive Vertical MCU Timeline · Phases 1–6</span>
-        </span>
+        <span class="brand-title">Marvel Order</span>
       </a>
 
-      <nav class="topbar-nav" aria-label="Primary sections">
-        <a href="#starter-guide">Beginner Guide</a>
-        <a href="#vertical-timeline" id="navTimelineLink">Vertical Timeline</a>
-        <a href="#visual-map" id="navMapLink">Story Map</a>
-        <a href="#infinity-stones">Infinity Stones</a>
-      </nav>
+      <div class="mode-switcher" role="tablist" aria-label="Choose Marvel watch order">
+        <button type="button" role="tab" class="mode-btn is-active" data-mode="release" aria-selected="true">
+          Release Order
+        </button>
+        <button type="button" role="tab" class="mode-btn" data-mode="chronological" aria-selected="false">
+          Timeline Order
+        </button>
+        <button type="button" role="tab" class="mode-btn" data-mode="essential" aria-selected="false">
+          26 Essentials
+        </button>
+      </div>
 
-      <div class="topbar-progress">
-        <div class="progress-pill" title="Your saved MCU watch progress">
-          <div class="progress-bar-mini" aria-hidden="true">
-            <div id="topbarProgressFill" class="progress-bar-mini-fill"></div>
+      <div class="topbar-right">
+        <button type="button" class="nav-pill-btn" id="toggleFilterBtn" aria-expanded="false" aria-controls="filterBar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="7" y1="12" x2="17" y2="12"></line>
+            <line x1="10" y1="18" x2="14" y2="18"></line>
+          </svg>
+          Filter
+        </button>
+        <button type="button" class="nav-pill-btn" id="openGuideBtn">
+          Starter Guide
+        </button>
+        <div class="progress-counter" title="Movies marked as watched">
+          <div class="progress-ring-bar" aria-hidden="true">
+            <div id="topbarProgressFill" class="progress-ring-fill"></div>
           </div>
-          <span id="topbarProgressText">0 / 40 watched</span>
+          <span id="topbarProgressText">0 / 40</span>
         </div>
       </div>
     </div>
   </header>
 
+  <!-- COLLAPSIBLE CLEAN FILTER BAR -->
+  <div class="filter-bar" id="filterBar" aria-hidden="true">
+    <div class="filter-bar-inner">
+      <label for="movieSearchInput" class="sr-only">Search Marvel movies</label>
+      <input
+        type="search"
+        id="movieSearchInput"
+        class="search-input"
+        placeholder="Search movie, hero, year..."
+        autocomplete="off"
+      />
+
+      <label for="mobileModeSelect" class="sr-only">Watch order</label>
+      <select id="mobileModeSelect" class="select-control">
+        <option value="release">Release Order (Starter)</option>
+        <option value="chronological">Chronological Timeline (1942+)</option>
+        <option value="essential">Fast-Track (26 Essentials)</option>
+      </select>
+
+      <label for="heroFilterSelect" class="sr-only">Filter by superhero</label>
+      <select id="heroFilterSelect" class="select-control">
+        <option value="all">All Superheroes</option>
+      </select>
+
+      <div class="phase-filter-row" id="phaseFilterRow" role="group" aria-label="Filter by Phase">
+        <button type="button" class="phase-chip is-active" data-phase="all">All</button>
+        <button type="button" class="phase-chip" data-phase="1">P1</button>
+        <button type="button" class="phase-chip" data-phase="2">P2</button>
+        <button type="button" class="phase-chip" data-phase="3">P3</button>
+        <button type="button" class="phase-chip" data-phase="4">P4</button>
+        <button type="button" class="phase-chip" data-phase="5">P5</button>
+        <button type="button" class="phase-chip" data-phase="6">P6</button>
+      </div>
+
+      <button type="button" class="phase-chip" id="unwatchedToggleBtn" aria-pressed="false">Unwatched Only</button>
+      <span class="filter-summary" id="filterSummary">40 films</span>
+    </div>
+  </div>
+
+  <!-- FIXED LEFT PRECISION VERTICAL SCRUBBER RAIL -->
+  <aside class="scrubber-rail" id="scrubberRail" aria-label="Vertical timeline scrubber">
+    <div class="scrubber-track" id="scrubberTrack">
+      <div class="scrubber-line" aria-hidden="true">
+        <div class="scrubber-line-fill" id="scrubberLineFill"></div>
+      </div>
+      <!-- Populated by app.js -->
+    </div>
+  </aside>
+
   <main id="top">
-    <!-- CINEMATIC HERO -->
+    <!-- FULL-VIEWPORT OPENING CINEMA HERO -->
     <section class="hero" aria-labelledby="heroHeading">
-      <div class="hero-bg" aria-hidden="true"></div>
-      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-artwork" aria-hidden="true"></div>
+      <div class="hero-vignette" aria-hidden="true"></div>
 
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="hero-kicker">Complete 40-Film Interactive Atlas · Updated for 2026</p>
-          <h1 id="heroHeading">Every Marvel Movie, One Focus At A Time</h1>
-          <p class="hero-lead">
-            New to the Marvel Cinematic Universe? Glide down the interactive vertical timeline as each movie comes into focus with its spoiler-free story brief, famous YouTube clips, and a one-tap link to watch directly in the <strong>Disney+ app</strong>.
-          </p>
-
-          <div class="hero-actions">
-            <a href="#vertical-timeline" class="btn btn-primary" id="heroExploreTimelineBtn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <line x1="12" y1="3" x2="12" y2="21"></line>
-                <polyline points="7 16 12 21 17 16"></polyline>
-              </svg>
-              Start Vertical Timeline
-            </a>
-            <button type="button" class="btn btn-ghost" id="heroFastTrackBtn">
-              Start 26-Film Essential Path
-            </button>
-          </div>
-
-          <div class="hero-stats" aria-label="Universe overview stats">
-            <div class="stat-item">
-              <span class="stat-value" id="statTotalFilms">40</span>
-              <span class="stat-label">MCU Feature Films</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">2 Sagas</span>
-              <span class="stat-label">6 Connected Phases</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value" id="statHoursRemaining">89h</span>
-              <span class="stat-label">Runtime Left</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value" id="statCompletionPct">0%</span>
-              <span class="stat-label">Your Progress</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- DYNAMIC "UP NEXT FOR YOU" SPOTLIGHT -->
-        <aside class="up-next-card" aria-label="Recommended next movie to watch">
-          <div class="up-next-header">
-            <span class="up-next-label" id="upNextLabel">Your Starting Point</span>
-            <span class="up-next-seq" id="upNextSeq">#01 · Release Order</span>
-          </div>
-          <h2 class="up-next-title" id="upNextTitle">Iron Man</h2>
-          <div class="up-next-meta" id="upNextMeta">
-            <span>2008</span>
-            <span>·</span>
-            <span>2h 06m</span>
-            <span>·</span>
-            <span>Phase 1</span>
-          </div>
-          <p class="up-next-desc" id="upNextDesc">
-            Billionaire inventor Tony Stark builds an armored suit to escape captivity and kicks off the entire Marvel Cinematic Universe.
-          </p>
-          <div class="up-next-actions">
-            <a
-              id="upNextDisneyBtn"
-              href="https://www.disneyplus.com/browse/entity-0c520152-b81f-4c20-9310-003debd1947e"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-disney"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M8 5.14v14l11-7-11-7z"></path>
-              </svg>
-              Watch on Disney+ App
-            </a>
-            <button type="button" class="btn btn-ghost" id="upNextInspectBtn">
-              Focus &amp; Clips
-            </button>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- BEGINNER 60-SECOND ORIENTATION -->
-    <section class="starter-section" id="starter-guide" aria-labelledby="starterHeading">
-      <div class="container">
-        <div class="starter-header">
-          <div>
-            <p class="section-eyebrow">New to Marvel? Read This First</p>
-            <h2 class="section-heading" id="starterHeading">How the Marvel Universe Works in 60 Seconds</h2>
-          </div>
-          <button
-            type="button"
-            class="starter-toggle-btn"
-            id="toggleStarterBtn"
-            aria-expanded="true"
-            aria-controls="starterCardsGrid"
-          >
-            Hide Guide
-          </button>
-        </div>
-
-        <div class="starter-cards" id="starterCardsGrid">
-          <article class="starter-card">
-            <span class="starter-step">01 · Pick Your Order</span>
-            <h3>Release Order Is Best for Starters</h3>
-            <p>
-              Start with <strong>Release Order</strong> (beginning with <em>Iron Man</em>) so twists and post-credit scenes unfold without spoilers. Switch to <strong>Timeline Order</strong> if you want history from WWII forward.
-            </p>
-          </article>
-
-          <article class="starter-card">
-            <span class="starter-step">02 · Sagas &amp; Phases</span>
-            <h3>Two Giant Story Books</h3>
-            <p>
-              <strong>Phases 1–3</strong> form <em>The Infinity Saga</em> (23 films building up to Thanos &amp; Endgame). <strong>Phases 4–6</strong> form <em>The Multiverse Saga</em>, introducing parallel universes leading into <em>Avengers: Doomsday</em>.
-            </p>
-          </article>
-
-          <article class="starter-card">
-            <span class="starter-step">03 · Scroll &amp; Preview Clips</span>
-            <h3>One Movie In Focus At A Time</h3>
-            <p>
-              Scroll down the vertical timeline (or use your <strong>↑ / ↓</strong> keys) to bring each film into focus with its spoiler-free brief, post-credit alert, and famous YouTube scenes right beside it.
-            </p>
-          </article>
-
-          <article class="starter-card">
-            <span class="starter-step">04 · One-Tap Disney+ Links</span>
-            <h3>Direct Disney+ App Deep Links</h3>
-            <p>
-              Every <strong>Watch on Disney+</strong> button uses Disney+'s official universal link—tapping it on iOS or Android launches straight inside the Disney+ app, or opens DisneyPlus.com on desktop.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- WATCH MODE, VIEW SWITCHER & FILTER COMMAND BAR -->
-    <section class="controls-section" aria-label="Watch order and filters">
-      <div class="container controls-stack">
-        <div class="controls-row">
-          <div class="mode-tabs" role="tablist" aria-label="Choose Marvel watch order">
-            <button
-              type="button"
-              role="tab"
-              id="modeReleaseBtn"
-              class="mode-tab is-active"
-              data-mode="release"
-              aria-selected="true"
-            >
-              <span class="mode-tab-title">Starter Order (Release)</span>
-              <span class="mode-tab-sub">Best for first-time viewers · No spoilers</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="modeChronoBtn"
-              class="mode-tab"
-              data-mode="chronological"
-              aria-selected="false"
-            >
-              <span class="mode-tab-title">Story Timeline (Chronological)</span>
-              <span class="mode-tab-sub">In-universe history · 1942 to Multiverse</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="modeEssentialBtn"
-              class="mode-tab"
-              data-mode="essential"
-              aria-selected="false"
-            >
-              <span class="mode-tab-title">Fast-Track Essentials</span>
-              <span class="mode-tab-sub">26 core movies · Fastest path to Doomsday</span>
-            </button>
-          </div>
-
-          <div class="filter-inputs">
-            <div class="search-wrap">
-              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="M21 21l-4.35-4.35"></path>
-              </svg>
-              <label for="movieSearchInput" class="sr-only">Search Marvel movies or heroes</label>
-              <input
-                type="search"
-                id="movieSearchInput"
-                class="search-input"
-                placeholder="Search movie, hero, year..."
-                autocomplete="off"
-              />
-            </div>
-
-            <label for="heroFilterSelect" class="sr-only">Filter by superhero</label>
-            <select id="heroFilterSelect" class="select-control">
-              <option value="all">All Superheroes</option>
-            </select>
-
-            <button type="button" id="unwatchedToggleBtn" class="toggle-chip" aria-pressed="false">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M9 12l2 2 4-4"></path>
-              </svg>
-              Unwatched Only
-            </button>
-          </div>
-        </div>
-
-        <div class="controls-row">
-          <div class="phase-pills" id="phaseFilterBar" role="group" aria-label="Filter by Saga or Phase">
-            <button type="button" class="phase-pill is-active" data-phase="all">All Phases (1–6)</button>
-            <button type="button" class="phase-pill" data-phase="infinity">Infinity Saga</button>
-            <button type="button" class="phase-pill" data-phase="multiverse">Multiverse Saga</button>
-            <button type="button" class="phase-pill" data-phase="1">Phase 1</button>
-            <button type="button" class="phase-pill" data-phase="2">Phase 2</button>
-            <button type="button" class="phase-pill" data-phase="3">Phase 3</button>
-            <button type="button" class="phase-pill" data-phase="4">Phase 4</button>
-            <button type="button" class="phase-pill" data-phase="5">Phase 5</button>
-            <button type="button" class="phase-pill" data-phase="6">Phase 6</button>
-          </div>
-
-          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-left:auto;">
-            <span class="results-summary" id="resultsSummary" style="margin-left:0;">Showing 40 of 40 films</span>
-            <div class="view-switcher" role="group" aria-label="Switch timeline layout">
-              <button type="button" class="view-btn is-active" data-view="vertical" id="viewVerticalBtn">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <line x1="6" y1="3" x2="6" y2="21"></line>
-                  <rect x="10" y="4" width="11" height="5" rx="1"></rect>
-                  <rect x="10" y="13" width="11" height="7" rx="1"></rect>
-                </svg>
-                Vertical Focus
-              </button>
-              <button type="button" class="view-btn" data-view="grid" id="viewGridBtn">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                  <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                  <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                  <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                </svg>
-                All Cards
-              </button>
-              <button type="button" class="view-btn" data-view="map" id="viewMapBtn">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <circle cx="5" cy="12" r="2.5"></circle>
-                  <circle cx="19" cy="6" r="2.5"></circle>
-                  <circle cx="19" cy="18" r="2.5"></circle>
-                  <path d="M7.5 11.2L16.5 6.8M7.5 12.8L16.5 17.2"></path>
-                </svg>
-                Story Map
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         SIGNATURE VIEW: INTERACTIVE VERTICAL SCROLL-FOCUS TIMELINE
-         ==================================================================== -->
-    <section class="vtimeline-section" id="vertical-timeline" aria-labelledby="vtimelineHeading">
-      <div class="container">
-        <div class="vtimeline-header">
-          <div>
-            <p class="section-eyebrow" id="vtimelineEyebrow">Starter Recommended · Release Order</p>
-            <h2 class="section-heading" id="vtimelineHeading">Interactive Vertical Movie Timeline</h2>
-            <p class="atlas-sub" id="vtimelineSub">
-              Scroll slowly to bring one movie into focus at a time — watch famous YouTube clips, see how it connects, and launch directly in Disney+.
-            </p>
-          </div>
-
-          <div class="vtimeline-controls-right">
-            <div class="phase-jump-strip" id="phaseJumpStrip" aria-label="Jump to phase along vertical timeline">
-              <!-- Populated by app.js -->
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="jumpNextUnwatchedBtn">
-              Jump to Next Unwatched
-            </button>
-          </div>
-        </div>
-
-        <div class="vtimeline-layout" id="vtimelineLayout">
-          <!-- LEFT: VERTICAL TIMELINE SPINE & MOVIE STOPS -->
-          <div class="v-rail-wrap" id="vRailWrap">
-            <div class="v-spine-track" aria-hidden="true">
-              <div class="v-spine-fill" id="verticalSpineFill"></div>
-            </div>
-            <div class="v-rail-list" id="verticalRailList" role="list">
-              <!-- Vertical movie stops populated by app.js -->
-            </div>
-          </div>
-
-          <!-- RIGHT: STICKY INTERACTIVE CINEMA SPOTLIGHT STAGE -->
-          <div class="focus-stage-wrap">
-            <article class="focus-stage" id="focusStage" aria-live="polite" aria-label="Focused movie details and famous YouTube clips">
-              <!-- Populated dynamically as user scrolls -->
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- OPTIONAL VIEW 2: HORIZONTAL SVG STORY CONSTELLATION MAP -->
-    <section class="atlas-section is-hidden" id="visual-map" aria-labelledby="atlasHeading">
-      <div class="container">
-        <div class="atlas-header">
-          <div>
-            <p class="section-eyebrow">Interactive Visual Sequence Graph</p>
-            <h2 class="section-heading" id="atlasHeading">The Marvel Story Constellation</h2>
-            <p class="atlas-sub">
-              Click any film node to trace its prerequisites, watch famous clips, and open in Disney+. Drag or scroll sideways through every phase.
-            </p>
-          </div>
-
-          <div class="arc-filter-bar" id="arcFilterBar" role="group" aria-label="Highlight story arcs on the graph">
-            <!-- Populated by app.js -->
-          </div>
-        </div>
-
-        <div class="atlas-canvas-shell">
-          <div class="atlas-toolbar">
-            <div class="atlas-legend">
-              <span class="legend-item">
-                <span class="legend-swatch infinity"></span>
-                Infinity Saga (Phases 1–3)
-              </span>
-              <span class="legend-item">
-                <span class="legend-swatch multiverse"></span>
-                Multiverse Saga (Phases 4–6)
-              </span>
-              <span class="legend-item">
-                <span class="legend-swatch essential"></span>
-                Core Essential Film
-              </span>
-              <span class="legend-item">
-                <span class="legend-swatch watched"></span>
-                Watched
-              </span>
-            </div>
-
-            <div class="atlas-scroll-controls">
-              <button type="button" class="icon-btn" id="atlasScrollLeftBtn" aria-label="Scroll map left" title="Scroll left">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M15 18l-6-6 6-6"></path>
-                </svg>
-              </button>
-              <button type="button" class="icon-btn" id="atlasFocusNextBtn" aria-label="Jump to next unwatched movie" title="Jump to Next Up">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
-                </svg>
-              </button>
-              <button type="button" class="icon-btn" id="atlasScrollRightBtn" aria-label="Scroll map right" title="Scroll right">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M9 18l6-6-6-6"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="atlas-scroller" id="atlasScroller" tabindex="0" aria-label="Scrollable Marvel movie timeline map">
-            <svg id="atlasSvg" class="atlas-svg" role="img" aria-label="Interactive graphical Marvel Cinematic Universe sequence map"></svg>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- OPTIONAL VIEW 3: ALL-FILMS CHAPTERED GRID -->
-    <section class="sequence-section is-hidden" id="movie-sequence" aria-labelledby="sequenceHeading">
-      <div class="container">
-        <div class="atlas-header" style="margin-bottom: 1.8rem;">
-          <div>
-            <p class="section-eyebrow" id="sequenceModeEyebrow">Starter Recommended · Release Order</p>
-            <h2 class="section-heading" id="sequenceHeading">All-Films Chaptered Grid</h2>
-            <p class="atlas-sub" id="sequenceModeNote">
-              Browse all films at a glance or click any card for famous YouTube clips and story connections.
-            </p>
-          </div>
-        </div>
-
-        <div id="sequenceContainer">
-          <!-- Chapters & Movie Cards rendered dynamically by app.js -->
-        </div>
-      </div>
-    </section>
-
-    <!-- INFINITY STONES QUICK VISUAL GUIDE -->
-    <section class="lore-section" id="infinity-stones" aria-labelledby="stonesHeading">
-      <div class="container">
-        <p class="section-eyebrow">Beginner Cheat Sheet · The Infinity Saga</p>
-        <h2 class="section-heading" id="stonesHeading">The Six Infinity Stones Explained</h2>
-        <p class="atlas-sub">
-          Phases 1 through 3 quietly scatter six cosmic artifacts across different movies before Thanos hunts them down. Click any Stone to focus the movie where it first appears.
+      <div class="hero-content">
+        <p class="hero-kicker" id="heroKicker">40 Feature Films · Phases 1–6 · Official Disney+ App Links</p>
+        <h1 id="heroHeading">The Marvel Timeline</h1>
+        <p class="hero-lead">
+          Scroll gently through every Marvel movie in sequence. One film rises into focus at a time—with its spoiler-free story guide, iconic YouTube clips, and a one-tap link to watch in the Disney+ app.
         </p>
 
-        <div class="stones-grid" id="stonesGrid">
-          <!-- Populated by app.js -->
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="beginJourneyBtn">
+            Begin at #01 ↓
+          </button>
+          <button type="button" class="btn btn-ghost" id="heroGuideBtn">
+            New to Marvel? 60-Sec Guide
+          </button>
         </div>
+      </div>
+
+      <div class="hero-scroll-cue" aria-hidden="true">
+        <span>Scroll</span>
+        <span class="scroll-beam"></span>
+      </div>
+    </section>
+
+    <!-- FULL-STAGE VERTICAL CINEMA REEL -->
+    <section class="reel-main" id="cinema-reel" aria-label="Interactive vertical Marvel movie timeline">
+      <div class="reel-container" id="reelContainer">
+        <!-- Full-stage vertical movie scenes populated dynamically by app.js -->
       </div>
     </section>
   </main>
 
-  <!-- FOOTER -->
+  <!-- MINIMAL FLOATING BOTTOM-RIGHT REEL HUD -->
+  <div class="reel-hud" id="reelHud" aria-label="Timeline step controls">
+    <button type="button" class="hud-btn" id="hudPrevBtn" aria-label="Previous movie" title="Previous movie (↑)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 15l-6-6-6 6"></path>
+      </svg>
+    </button>
+    <span class="hud-counter" id="hudCounter">01 / 40</span>
+    <button type="button" class="hud-btn" id="hudNextBtn" aria-label="Next movie" title="Next movie (↓)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 9l6 6 6-6"></path>
+      </svg>
+    </button>
+    <button type="button" class="hud-snap-btn is-active" id="hudSnapBtn" aria-pressed="true" title="Toggle smooth scroll snap">
+      Snap
+    </button>
+  </div>
+
+  <!-- MINIMAL FOOTER -->
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong style="color: var(--ink-primary); letter-spacing: 0.04em; text-transform: uppercase;">Marvel Order Atlas</strong>
-        <p class="footer-disclaimer">
-          Unofficial fan-built interactive watch guide. All Disney+ links point directly to official DisneyPlus.com movie pages (which open automatically inside the Disney+ mobile app on iOS and Android where installed). Embedded YouTube clips load on demand via privacy-enhanced YouTube embeds with direct YouTube links.
-        </p>
-      </div>
-      <div class="footer-actions">
-        <button type="button" class="btn btn-ghost btn-sm" id="resetProgressBtn">Reset Watch Progress</button>
-        <a
-          href="https://www.disneyplus.com/explore/articles/marvel-movies-in-order"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-disney btn-sm"
-        >
-          Disney+ Official Marvel Hub
+    <div class="footer-inner">
+      <span>
+        Marvel Order Atlas · All Disney+ buttons open official Disney+ universal links (launches directly in the Disney+ mobile app on iOS/Android or DisneyPlus.com on desktop).
+      </span>
+      <div style="display:flex;gap:0.65rem;align-items:center;">
+        <button type="button" class="nav-pill-btn" id="resetProgressBtn">Reset Progress</button>
+        <a href="https://www.disneyplus.com/explore/articles/marvel-movies-in-order" target="_blank" rel="noopener noreferrer" class="nav-pill-btn">
+          Disney+ Hub ↗
         </a>
       </div>
     </div>
   </footer>
 
-  <!-- FLOATING GRAPH TOOLTIP (for Story Map view) -->
-  <div id="mapTooltip" class="map-tooltip" role="tooltip" aria-hidden="true"></div>
+  <!-- SHARED OVERLAY BACKDROP -->
+  <div class="overlay-backdrop" id="overlayBackdrop" aria-hidden="true"></div>
 
-  <!-- SLIDE-OVER MOVIE DOSSIER DRAWER (Mobile / Grid / Map full inspector with YouTube Clips) -->
-  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <!-- SLIDE-OVER STORY DETAILS & CONNECTIONS DRAWER -->
   <aside
-    id="dossierDrawer"
     class="dossier-drawer"
+    id="dossierDrawer"
     role="dialog"
     aria-modal="true"
     aria-labelledby="drawerTitle"
     aria-hidden="true"
   >
-    <div class="drawer-hero">
-      <div id="drawerHeroBg" class="drawer-hero-bg" aria-hidden="true"></div>
-      <div class="drawer-hero-inner">
-        <div class="drawer-top-controls">
-          <div class="drawer-nav-btns">
-            <button type="button" class="icon-btn" id="drawerPrevBtn" aria-label="Previous movie in sequence" title="Previous film">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M15 18l-6-6 6-6"></path>
-              </svg>
-            </button>
-            <button type="button" class="icon-btn" id="drawerNextBtn" aria-label="Next movie in sequence" title="Next film">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 18l6-6-6-6"></path>
-              </svg>
-            </button>
-          </div>
-          <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close movie brief">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 6L6 18M6 6l12 12"></path>
-            </svg>
-          </button>
-        </div>
-
-        <div class="drawer-kicker" id="drawerKicker">Sequence #01 · Phase 1 · Infinity Saga</div>
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker" id="drawerKicker">Sequence #01 · Phase 1</div>
         <h2 class="drawer-title" id="drawerTitle">Iron Man</h2>
-        <div class="drawer-chips" id="drawerChips"></div>
+      </div>
+      <button type="button" class="close-circle-btn" id="closeDrawerBtn" aria-label="Close details">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- BEGINNER 60-SECOND GUIDE & INFINITY STONES MODAL -->
+  <section
+    class="guide-modal"
+    id="guideModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="guideModalTitle"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker">New to Marvel? Read This In 60 Seconds</div>
+        <h2 class="drawer-title" id="guideModalTitle">Starter's Orientation</h2>
+      </div>
+      <button type="button" class="close-circle-btn" id="closeGuideBtn" aria-label="Close guide">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="drawer-kicker">01 · Recommended Order</div>
+          <h4>Start with Release Order</h4>
+          <p>Beginning with <em>Iron Man (2008)</em> reveals mysteries, heroes, and post-credit scenes in the exact order audiences experienced them—zero spoilers.</p>
+        </div>
+        <div class="guide-item">
+          <div class="drawer-kicker">02 · Sagas &amp; Phases</div>
+          <h4>Two Interconnected Sagas</h4>
+          <p><strong>Phases 1–3</strong> form <em>The Infinity Saga</em> (building to Thanos &amp; Endgame). <strong>Phases 4–6</strong> form <em>The Multiverse Saga</em>, leading into <em>Avengers: Doomsday</em>.</p>
+        </div>
+        <div class="guide-item">
+          <div class="drawer-kicker">03 · Post-Credit Scenes</div>
+          <h4>Don't Leave During Credits</h4>
+          <p>Almost every film hides 1–2 teaser scenes during or after the credits. Tap <strong>Connections &amp; Post-Credits →</strong> on any movie to see how many scenes to stay for.</p>
+        </div>
+        <div class="guide-item">
+          <div class="drawer-kicker">04 · Direct Disney+ Links</div>
+          <h4>One Tap to the Disney+ App</h4>
+          <p>Every <strong>Watch on Disney+</strong> button uses Disney+'s official universal link—opening straight into the Disney+ app on iOS/Android or DisneyPlus.com on desktop.</p>
+        </div>
+      </div>
+
+      <div>
+        <p class="drawer-section-label">The Six Infinity Stones — Click Any Stone to Glide to Its Debut Film</p>
+        <div class="stones-mini-grid" id="stonesModalGrid"></div>
       </div>
     </div>
-
-    <div class="drawer-body" id="drawerBody">
-      <!-- Populated dynamically by app.js -->
-    </div>
-  </aside>
+  </section>
 
   <script src="./data.js"></script>
   <script src="./app.js"></script>
