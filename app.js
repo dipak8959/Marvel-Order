@@ -151,8 +151,10 @@
     webCrossoverRevealBtn: document.getElementById('webCrossoverRevealBtn'),
     webCrossoverGrid: document.getElementById('webCrossoverGrid'),
     webArcPills: document.getElementById('webArcPills'),
+    webStageWrap: document.getElementById('webStageWrap'),
     webScroller: document.getElementById('webScroller'),
     webSvg: document.getElementById('webSvg'),
+    webEdgeTooltip: document.getElementById('webEdgeTooltip'),
     webCanvasExplain: document.getElementById('webCanvasExplain'),
     webExplainPill: document.getElementById('webExplainPill'),
     webExplainPair: document.getElementById('webExplainPair'),
@@ -1690,6 +1692,7 @@
   }
 
   function closeAllOverlays() {
+    hideWebEdgeTooltip();
     [els.dossierDrawer, els.guideModal, els.webModal, els.quizModal, els.passportModal].forEach((el) => {
       el.classList.remove('is-open');
       el.setAttribute('aria-hidden', 'true');
@@ -2020,18 +2023,112 @@
     return `Introduces key world-building and characters from ${fromMovie.title} that pay off when you watch ${toMovie.title}.`;
   }
 
+  function quadPointAndAngle(x1, y1, cx, cy, x2, y2, t) {
+    const mt = 1 - t;
+    const x = mt * mt * x1 + 2 * mt * t * cx + t * t * x2;
+    const y = mt * mt * y1 + 2 * mt * t * cy + t * t * y2;
+    const dx = 2 * mt * (cx - x1) + 2 * t * (x2 - cx);
+    const dy = 2 * mt * (cy - y1) + 2 * t * (y2 - cy);
+    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    return { x, y, angle };
+  }
+
+  let activeHoveredEdgeKey = null;
+
+  function positionWebEdgeTooltip(clientX, clientY) {
+    const tip = els.webEdgeTooltip;
+    const stage = els.webStageWrap;
+    if (!tip || !stage || !tip.classList.contains('is-visible')) return;
+
+    const stageRect = stage.getBoundingClientRect();
+    const relX = clientX - stageRect.left;
+    const relY = clientY - stageRect.top;
+    const tipW = tip.offsetWidth || 300;
+    const tipH = tip.offsetHeight || 110;
+    const pad = 12;
+
+    const left = Math.max(pad, Math.min(stageRect.width - tipW - pad, relX - tipW * 0.5));
+    // Prefer above the cursor so the arrow and line stay unobstructed; flip below if near the top
+    let top = relY - tipH - 18;
+    if (top < pad) {
+      top = Math.min(stageRect.height - tipH - pad, relY + 20);
+    }
+
+    tip.style.left = `${Math.round(left)}px`;
+    tip.style.top = `${Math.round(top)}px`;
+  }
+
+  function showWebEdgeTooltip(edgeKey, clientX, clientY) {
+    const tip = els.webEdgeTooltip;
+    if (!tip || !edgeKey) return;
+
+    const [fromId, toId] = edgeKey.split('->');
+    const fromM = entryById.get(fromId);
+    const toM = entryById.get(toId);
+    if (!fromM || !toM) return;
+
+    const isPrereq = toId === state.webSelectedId;
+    const isSequel = fromId === state.webSelectedId;
+    const roleCls = isPrereq ? 'is-prereq' : isSequel ? 'is-sequel' : 'is-ambient';
+    const roleLabel = isPrereq ? 'BUILDS INTO SELECTED' : isSequel ? 'UNLOCKS NEXT' : 'STORY CONNECTION';
+
+    if (activeHoveredEdgeKey !== edgeKey) {
+      activeHoveredEdgeKey = edgeKey;
+      els.webSvg.querySelectorAll('.web-edge-group').forEach((g) => {
+        g.classList.toggle('is-hovered', g.getAttribute('data-web-edge') === edgeKey);
+      });
+
+      const explanation = getEdgeExplanation(fromM, toM);
+      const modeBadge = state.loreMode ? '✦ Fan Lore' : '🛡 Spoiler-Free';
+
+      tip.className = `web-edge-tooltip is-visible ${roleCls}`;
+      tip.setAttribute('aria-hidden', 'false');
+      tip.innerHTML = `
+        <div class="web-tip-head">
+          <span class="web-tip-pill">${roleLabel}</span>
+          <span class="web-tip-mode ${state.loreMode ? 'is-lore' : ''}">${modeBadge}</span>
+        </div>
+        <div class="web-tip-flow">
+          <span>${escapeHtml(fromM.title)} <em class="web-tip-yr">(${fromM.releaseYear})</em></span>
+          <span class="web-tip-arrow" aria-hidden="true">──➤</span>
+          <span>${escapeHtml(toM.title)} <em class="web-tip-yr">(${toM.releaseYear})</em></span>
+        </div>
+        <p class="web-tip-body">${escapeHtml(explanation)}</p>
+        <div class="web-tip-foot">${isPrereq || isSequel ? 'Direction shows chronological story flow · Click to lock' : 'Direction shows story flow · Click line to focus these films'}</div>
+      `;
+    }
+
+    positionWebEdgeTooltip(clientX, clientY);
+  }
+
+  function hideWebEdgeTooltip() {
+    activeHoveredEdgeKey = null;
+    if (els.webEdgeTooltip) {
+      els.webEdgeTooltip.classList.remove('is-visible');
+      els.webEdgeTooltip.setAttribute('aria-hidden', 'true');
+    }
+    if (els.webSvg) {
+      els.webSvg.querySelectorAll('.web-edge-group.is-hovered').forEach((g) => {
+        g.classList.remove('is-hovered');
+      });
+    }
+  }
+
   function spotlightWebEdge(edgeKey) {
     state.webActiveEdgeKey = edgeKey;
-    const edgeGroups = els.webSvg.querySelectorAll('.web-edge-group');
+    const edgeGroups = els.webSvg.querySelectorAll('.web-edge-group.is-direct');
     edgeGroups.forEach((g) => {
       const k = g.getAttribute('data-web-edge');
       const isSpot = k === edgeKey;
       g.classList.toggle('is-spotlit', isSpot);
       const vis = g.querySelector('.web-edge-visual');
       if (vis) {
-        vis.setAttribute('stroke-width', isSpot ? '3.8' : '2.2');
-        vis.setAttribute('stroke-opacity', edgeKey ? (isSpot ? '1' : '0.32') : '0.92');
+        vis.setAttribute('stroke-width', isSpot ? '3.6' : '2.2');
+        vis.setAttribute('stroke-opacity', edgeKey ? (isSpot ? '1' : '0.35') : '0.92');
       }
+      g.querySelectorAll('.web-edge-arrow').forEach((arr) => {
+        arr.setAttribute('fill-opacity', edgeKey ? (isSpot ? '1' : '0.42') : '0.95');
+      });
     });
 
     if (els.webConnChips) {
@@ -2047,10 +2144,11 @@
     if (!fromM || !toM) return;
 
     const isPrereq = toId === state.webSelectedId;
+    const isSequel = fromId === state.webSelectedId;
     els.webCanvasExplain.classList.toggle('is-prereq', isPrereq);
-    els.webCanvasExplain.classList.toggle('is-sequel', !isPrereq);
-    els.webExplainPill.textContent = isPrereq ? 'BUILDS INTO THIS FILM' : 'UNLOCKS NEXT';
-    els.webExplainPair.textContent = `${fromM.title}  →  ${toM.title}`;
+    els.webCanvasExplain.classList.toggle('is-sequel', isSequel);
+    els.webExplainPill.textContent = isPrereq ? 'BUILDS INTO THIS FILM' : isSequel ? 'UNLOCKS NEXT' : 'STORY CONNECTION';
+    els.webExplainPair.textContent = `${fromM.title}  ──➤  ${toM.title}`;
     els.webExplainMode.textContent = state.loreMode ? '✦ Fan Lore Mode' : '🛡 Newcomer · Spoiler-Free';
     els.webExplainMode.classList.toggle('is-lore', state.loreMode);
     els.webExplainText.textContent = getEdgeExplanation(fromM, toM);
@@ -2069,6 +2167,7 @@
   ];
 
   function setWebTab(tab) {
+    hideWebEdgeTooltip();
     state.webTab = tab === 'crossovers' ? 'crossovers' : 'map';
     els.webViewTabs.forEach((b) => {
       const on = b.getAttribute('data-web-tab') === state.webTab;
@@ -2150,6 +2249,7 @@
   }
 
   function openWebModal(targetMovieId) {
+    hideWebEdgeTooltip();
     const chosenId = typeof targetMovieId === 'string' && entryById.has(targetMovieId) ? targetMovieId : null;
     state.webSelectedId = chosenId || state.focusedId || (visibleMovies[0] && visibleMovies[0].id) || 'iron-man';
     state.webActiveEdgeKey = null;
@@ -2166,6 +2266,7 @@
   }
 
   function renderStoryWeb(centerSelected = false) {
+    hideWebEdgeTooltip();
     const movies = getOrderedBaseList();
 
     els.webArcPills.innerHTML = STORY_ARCS.map((arc) => {
@@ -2240,6 +2341,8 @@
     parts.push(`<path d="${spineD}" fill="none" stroke="rgba(245,241,232,0.12)" stroke-width="1.6" pointer-events="none" />`);
 
     const directEdges = [];
+    const ambientEdgeParts = [];
+    const directEdgeParts = [];
     const arcObj = STORY_ARCS.find((a) => a.id === state.webArc);
     movies.forEach((m) => {
       const from = posMap.get(m.id);
@@ -2255,6 +2358,7 @@
         if (state.webArc !== 'all' && !isArcEdge && !isDirect) return;
 
         const dx = Math.abs(to.x - from.x);
+        const dy = Math.abs(to.y - from.y);
         const lift = Math.min(104, 28 + dx * 0.13);
         const dir = from.y <= centerY ? -1 : 1;
         const cpY = centerY + dir * lift;
@@ -2266,35 +2370,45 @@
             ? '#38BDF8'
             : isArcEdge && arcObj
               ? arcObj.color
-              : 'rgba(245,241,232,0.16)';
+              : '#9ca3af';
 
         const pathD = `M ${from.x} ${from.y} Q ${midX} ${cpY} ${to.x} ${to.y}`;
+        const edgeKey = `${m.id}->${tid}`;
+        const approxLen = Math.hypot(to.x - from.x, to.y - from.y) + lift * 0.45;
+        const targetR = tid === selected.id ? 18 : to.movie.essential ? 15 : 12.5;
+        const midPt = quadPointAndAngle(from.x, from.y, midX, cpY, to.x, to.y, 0.5);
+
         if (isDirect) {
-          const edgeKey = `${m.id}->${tid}`;
           directEdges.push({ key: edgeKey, from: m, to: to.movie, isPrereq: isPrereqEdge });
-          // Midpoint on quadratic Bezier at t=0.5 for subtle interactive dot indicator
-          const mx = 0.25 * from.x + 0.5 * midX + 0.25 * to.x;
-          const my = 0.25 * from.y + 0.5 * cpY + 0.25 * to.y;
-          parts.push(`
-            <g class="web-edge-group" data-web-edge="${edgeKey}" role="button" tabindex="0">
-              <path d="${pathD}" fill="none" stroke="transparent" stroke-width="16" pointer-events="stroke" />
-              <path class="web-edge-visual" d="${pathD}" fill="none" stroke="${stroke}" stroke-opacity="0.92" stroke-width="2.4" pointer-events="none" />
-              <circle cx="${mx}" cy="${my}" r="4" fill="${stroke}" stroke="#0d0f14" stroke-width="1.4" pointer-events="none" />
+          const endT = Math.max(0.7, Math.min(0.93, 1 - (targetR + 13) / Math.max(approxLen, 80)));
+          const endPt = quadPointAndAngle(from.x, from.y, midX, cpY, to.x, to.y, endT);
+          const roleClass = isPrereqEdge ? 'is-prereq' : 'is-sequel';
+
+          directEdgeParts.push(`
+            <g class="web-edge-group is-direct ${roleClass}" data-web-edge="${edgeKey}" role="button" tabindex="0" aria-label="${escapeHtml(m.title)} to ${escapeHtml(to.movie.title)}">
+              <path class="web-edge-hit" d="${pathD}" fill="none" stroke="transparent" stroke-width="18" pointer-events="stroke" />
+              <path class="web-edge-visual" d="${pathD}" fill="none" stroke="${stroke}" stroke-opacity="0.92" stroke-width="2.5" pointer-events="none" />
+              <path class="web-edge-flow" d="${pathD}" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6" stroke-dasharray="6 18" pointer-events="none" />
+              <path class="web-edge-arrow is-mid-arrow" d="M -7 -4.8 L 6.8 0 L -7 4.8 L -3.6 0 Z" transform="translate(${midPt.x.toFixed(1)} ${midPt.y.toFixed(1)}) rotate(${midPt.angle.toFixed(1)})" fill="${stroke}" stroke="#0b0c12" stroke-width="1.2" stroke-linejoin="round" pointer-events="none" />
+              <path class="web-edge-arrow is-end-arrow" d="M -5.8 -4 L 5.6 0 L -5.8 4 L -2.9 0 Z" transform="translate(${endPt.x.toFixed(1)} ${endPt.y.toFixed(1)}) rotate(${endPt.angle.toFixed(1)})" fill="${stroke}" stroke="#0b0c12" stroke-width="1.1" stroke-linejoin="round" pointer-events="none" />
             </g>
           `);
         } else {
-          parts.push(`
-            <path d="${pathD}"
-              fill="none"
-              stroke="${stroke}"
-              stroke-opacity="${isArcEdge ? 0.68 : 0.08}"
-              stroke-width="${isArcEdge ? 1.8 : 1}"
-              pointer-events="none"
-              stroke-dasharray="4 4" />
+          const baseOp = isArcEdge ? 0.66 : 0.16;
+          const baseW = isArcEdge ? 1.85 : 1.15;
+          const arrOp = isArcEdge ? 0.8 : 0.24;
+          ambientEdgeParts.push(`
+            <g class="web-edge-group is-ambient ${isArcEdge ? 'is-arc-edge' : ''}" data-web-edge="${edgeKey}" role="button" tabindex="0" aria-label="${escapeHtml(m.title)} to ${escapeHtml(to.movie.title)}">
+              <path class="web-edge-hit" d="${pathD}" fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" />
+              <path class="web-edge-visual" d="${pathD}" fill="none" stroke="${stroke}" stroke-opacity="${baseOp}" stroke-width="${baseW}" stroke-dasharray="${isArcEdge ? 'none' : '4 4'}" pointer-events="none" />
+              <path class="web-edge-arrow is-mid-arrow" d="M -5.5 -3.6 L 5.2 0 L -5.5 3.6 L -2.8 0 Z" transform="translate(${midPt.x.toFixed(1)} ${midPt.y.toFixed(1)}) rotate(${midPt.angle.toFixed(1)})" fill="${stroke}" fill-opacity="${arrOp}" stroke="#0b0c12" stroke-width="0.9" stroke-linejoin="round" pointer-events="none" />
+            </g>
           `);
         }
       });
     });
+
+    parts.push(...ambientEdgeParts, ...directEdgeParts);
 
     const prereqSet = new Set(selected.watchBefore);
     const sequelSet = new Set(selected.leadsInto);
@@ -2614,13 +2728,31 @@
       els.webCrossoverRevealBtn.addEventListener('click', () => setLoreMode(true));
     }
 
-    // Hovering any glowing SVG connection line or connection chip spotlights it & updates the on-canvas explanation
-    els.webSvg.addEventListener('mouseover', (e) => {
+    // Hovering any Story Web connection line illuminates its arrow, shows a cursor-tracking tooltip box, and updates the explanation bar
+    els.webSvg.addEventListener('mousemove', (e) => {
       const edgeGroup = e.target.closest('[data-web-edge]');
       if (edgeGroup) {
-        spotlightWebEdge(edgeGroup.getAttribute('data-web-edge'));
+        const key = edgeGroup.getAttribute('data-web-edge');
+        if (edgeGroup.classList.contains('is-direct')) {
+          spotlightWebEdge(key);
+        }
+        showWebEdgeTooltip(key, e.clientX, e.clientY);
+      } else if (activeHoveredEdgeKey) {
+        hideWebEdgeTooltip();
       }
     });
+    els.webSvg.addEventListener('mouseleave', () => {
+      hideWebEdgeTooltip();
+    });
+    if (els.webScroller) {
+      els.webScroller.addEventListener(
+        'scroll',
+        () => {
+          if (activeHoveredEdgeKey) hideWebEdgeTooltip();
+        },
+        { passive: true }
+      );
+    }
     if (els.webConnChips) {
       els.webConnChips.addEventListener('mouseover', (e) => {
         const chip = e.target.closest('[data-web-edge-chip]');
@@ -3018,7 +3150,17 @@
 
       const webEdge = e.target.closest('[data-web-edge]');
       if (webEdge) {
-        spotlightWebEdge(webEdge.getAttribute('data-web-edge'));
+        const edgeKey = webEdge.getAttribute('data-web-edge');
+        if (webEdge.classList.contains('is-direct')) {
+          spotlightWebEdge(edgeKey);
+        } else if (edgeKey) {
+          const [fromId] = edgeKey.split('->');
+          if (fromId && entryById.has(fromId)) {
+            state.webSelectedId = fromId;
+            state.webActiveEdgeKey = edgeKey;
+            renderStoryWeb(false);
+          }
+        }
         return;
       }
 

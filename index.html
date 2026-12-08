@@ -35,7 +35,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="./styles.css?v=20261208f" />
+  <link rel="stylesheet" href="./styles.css?v=20261208g" />
 </head>
 <body>
   <!-- LIVING AMBIENT CINEMA AURA (morphs smoothly per focused movie) -->
@@ -520,13 +520,17 @@
           <span class="web-legend-item"><span class="web-arc-dot" style="background:#D9A441"></span>Builds On</span>
           <span class="web-legend-item"><span class="web-arc-dot" style="background:#D62828"></span>Selected</span>
           <span class="web-legend-item"><span class="web-arc-dot" style="background:#38BDF8"></span>Unlocks Next</span>
+          <span class="web-legend-item is-hint"><span class="web-legend-arrow" aria-hidden="true">──➤</span>Hover line for story</span>
         </div>
       </div>
 
-      <div class="web-stage-wrap">
+      <div class="web-stage-wrap" id="webStageWrap">
         <div class="web-canvas-scroller" id="webScroller">
           <svg class="web-svg" id="webSvg" role="img" aria-label="Interactive Marvel movie connections graph"></svg>
         </div>
+
+        <!-- FLOATING CURSOR-TRACKING TOOLTIP FOR HOVERED CONNECTION LINES -->
+        <div class="web-edge-tooltip" id="webEdgeTooltip" role="tooltip" aria-hidden="true"></div>
 
         <!-- LIVE ON-VISUALIZATION CONNECTION EXPLANATION CALLOUT -->
         <div class="web-canvas-explain" id="webCanvasExplain" role="status" aria-live="polite">
@@ -734,11 +738,11 @@
     </div>
   </section>
 
-  <script src="./data.js?v=20261208f"></script>
-  <script src="./lore-data.js?v=20261208f"></script>
-  <script src="./bts-data.js?v=20261208f"></script>
-  <script src="./bts-facts-extra.js?v=20261208f"></script>
-  <script src="./passport.js?v=20261208f"></script>
-  <script src="./app.js?v=20261208f"></script>
+  <script src="./data.js?v=20261208g"></script>
+  <script src="./lore-data.js?v=20261208g"></script>
+  <script src="./bts-data.js?v=20261208g"></script>
+  <script src="./bts-facts-extra.js?v=20261208g"></script>
+  <script src="./passport.js?v=20261208g"></script>
+  <script src="./app.js?v=20261208g"></script>
 </body>
 </html>
