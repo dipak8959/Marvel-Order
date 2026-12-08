@@ -975,6 +975,8 @@
     const inReel = reelRect.top < vh * 0.72;
     els.scrubberRail.classList.toggle('is-visible', inReel);
     els.reelHud.classList.toggle('is-visible', inReel);
+    const legendHud = document.getElementById('scrubberLegendHud');
+    if (legendHud) legendHud.classList.toggle('is-visible', inReel);
 
     let closestIdx = 0;
     let closestAbs = Infinity;
@@ -1037,9 +1039,27 @@
       const dots = els.scrubberTrack.querySelectorAll('.scrubber-dot');
       dots.forEach((d, i) => {
         const dotId = d.getAttribute('data-scrub-id');
-        d.classList.toggle('is-active', i === closestIdx);
-        d.classList.toggle('is-prereq', prereqSet.has(dotId));
-        d.classList.toggle('is-sequel', sequelSet.has(dotId));
+        const isActive = i === closestIdx;
+        const isPrereq = prereqSet.has(dotId);
+        const isSequel = sequelSet.has(dotId);
+        d.classList.toggle('is-active', isActive);
+        d.classList.toggle('is-prereq', isPrereq);
+        d.classList.toggle('is-sequel', isSequel);
+
+        const tip = d.querySelector('.scrubber-dot-tip');
+        const m = visibleMovies[i];
+        if (tip && m) {
+          const prefix = isActive
+            ? 'Now · '
+            : isPrereq
+              ? 'Builds On · '
+              : isSequel
+                ? 'Next · '
+                : state.watchedIds.has(dotId)
+                  ? '✓ Watched · '
+                  : '';
+          tip.textContent = `${prefix}#${padSeq(m.activeSeq)} · ${m.title}`;
+        }
       });
       const fillEl = document.getElementById('scrubberLineFill');
       if (fillEl) {

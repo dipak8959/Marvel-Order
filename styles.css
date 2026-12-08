@@ -2708,3 +2708,102 @@ a {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+
+/* ==========================================================================
+   FLOATING BOTTOM-LEFT SCRUBBER RAIL COLOR LEGEND (SYMMETRIC WITH REEL HUD)
+   ========================================================================== */
+.scrubber-legend-hud {
+  position: fixed;
+  left: clamp(0.9rem, 2.2vw, 1.75rem);
+  bottom: 12px;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(14, 16, 22, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line-subtle);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 280ms ease, transform 280ms var(--ease-cinema);
+}
+
+.scrubber-legend-hud.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.rail-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  white-space: nowrap;
+}
+
+.rail-key-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rail-key-dot.is-prereq {
+  background: var(--brass-bright);
+  box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.28);
+}
+
+.rail-key-dot.is-now {
+  background: var(--crimson-bright);
+  box-shadow: 0 0 0 2px rgba(214, 40, 40, 0.32);
+}
+
+.rail-key-dot.is-next {
+  background: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
+}
+
+.rail-key-dot.is-watched {
+  background: var(--emerald);
+}
+
+/* Color-coded hover tooltips on left rail dots */
+.scrubber-dot.is-prereq .scrubber-dot-tip {
+  border-color: rgba(217, 164, 65, 0.45);
+  color: var(--brass-bright);
+}
+
+.scrubber-dot.is-active .scrubber-dot-tip {
+  border-color: rgba(214, 40, 40, 0.55);
+  color: #fff;
+}
+
+.scrubber-dot.is-sequel .scrubber-dot-tip {
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #7dd3fc;
+}
+
+/* Lift Stone Toast cleanly above bottom-left legend pill */
+.stone-toast {
+  bottom: 58px;
+}
+
+@media (max-width: 1024px) {
+  .scrubber-legend-hud {
+    display: none;
+  }
+
+  .stone-toast {
+    bottom: 16px;
+  }
+}

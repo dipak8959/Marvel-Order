@@ -277,6 +277,22 @@
     </section>
   </main>
 
+  <!-- MINIMAL FLOATING BOTTOM-LEFT SCRUBBER RAIL LEGEND (symmetric with bottom-right HUD) -->
+  <div class="scrubber-legend-hud" id="scrubberLegendHud" aria-label="Left timeline dot color key">
+    <span class="rail-key-item" title="Earlier movies that build into the current film">
+      <span class="rail-key-dot is-prereq" aria-hidden="true"></span>Builds On
+    </span>
+    <span class="rail-key-item" title="Currently focused movie">
+      <span class="rail-key-dot is-now" aria-hidden="true"></span>Now
+    </span>
+    <span class="rail-key-item" title="Later movies unlocked by the current film">
+      <span class="rail-key-dot is-next" aria-hidden="true"></span>Next
+    </span>
+    <span class="rail-key-item" title="Movies you marked as watched">
+      <span class="rail-key-dot is-watched" aria-hidden="true"></span>Watched
+    </span>
+  </div>
+
   <!-- MINIMAL FLOATING BOTTOM-RIGHT REEL HUD -->
   <div class="reel-hud" id="reelHud" aria-label="Timeline step controls">
     <button type="button" class="hud-btn" id="hudPrevBtn" aria-label="Previous movie" title="Previous movie (↑)">
