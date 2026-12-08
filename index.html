@@ -3,11 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marvel Order — Cinematic Vertical MCU Timeline &amp; Disney+ Guide</title>
+  <title>Marvel Order — Cinematic Vertical MCU Timeline, Story Web &amp; Disney+ Guide</title>
   <meta
     name="description"
-    content="An ultra-clean, interactive vertical cinema timeline of all 40 Marvel Cinematic Universe movies in sequence—featuring scroll-focus storytelling, famous YouTube clips, and direct Disney+ app links."
+    content="An ultra-clean, interactive vertical cinema timeline of all 40 Marvel Cinematic Universe movies—featuring 1-Step focus scroll, 15-second spoiler-free recaps, interactive Story Web, shareable MCU Passport, and direct Disney+ app links."
   />
+
+  <!-- OpenGraph & Twitter Card Social Premiere Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dipak8959.github.io/Marvel-Order/" />
+  <meta property="og:title" content="Marvel Order — The Interactive MCU Timeline &amp; Story Web" />
+  <meta
+    property="og:description"
+    content="Explore all 40 Marvel movies one cinematic stage at a time — with 15-second spoiler-free recaps, iconic YouTube clips, connected Story Web, custom Watch Path builder, and downloadable MCU Passport."
+  />
+  <meta property="og:image" content="https://dipak8959.github.io/Marvel-Order/assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Marvel Order — The Interactive MCU Timeline &amp; Story Web" />
+  <meta
+    name="twitter:description"
+    content="40 Marvel movies in Release or Chronological Timeline order, 15-sec spoiler-free recaps, interactive Story Web, and downloadable MCU Passport."
+  />
+  <meta name="twitter:image" content="https://dipak8959.github.io/Marvel-Order/assets/og-preview.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -34,27 +53,62 @@
       </a>
 
       <div class="mode-switcher" role="tablist" aria-label="Choose Marvel watch order">
-        <button type="button" role="tab" class="mode-btn is-active" data-mode="release" aria-selected="true">
+        <button
+          type="button"
+          role="tab"
+          class="mode-btn is-active"
+          data-mode="release"
+          aria-selected="true"
+          title="Theatrical release order (2008–2027) — Best for first-time viewers"
+        >
           Release Order
         </button>
-        <button type="button" role="tab" class="mode-btn" data-mode="chronological" aria-selected="false">
+        <button
+          type="button"
+          role="tab"
+          class="mode-btn"
+          data-mode="chronological"
+          aria-selected="false"
+          title="In-universe chronological story order (1942 WWII → Multiverse)"
+        >
           Timeline Order
         </button>
-        <button type="button" role="tab" class="mode-btn" data-mode="essential" aria-selected="false">
+        <button
+          type="button"
+          role="tab"
+          class="mode-btn"
+          data-mode="essential"
+          aria-selected="false"
+          title="26 core Avengers & Multiverse films (~56 hrs)"
+        >
           26 Essentials
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="mode-btn is-custom-tab"
+          id="customModeTab"
+          data-mode="custom"
+          aria-selected="false"
+          hidden
+        >
+          My Path
         </button>
       </div>
 
       <div class="topbar-right">
-        <button type="button" class="nav-pill-btn" id="toggleFilterBtn" aria-expanded="false" aria-controls="filterBar">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <line x1="4" y1="6" x2="20" y2="6"></line>
-            <line x1="7" y1="12" x2="17" y2="12"></line>
-            <line x1="10" y1="18" x2="14" y2="18"></line>
-          </svg>
-          Filter
+        <button
+          type="button"
+          class="nav-pill-btn lore-toggle-btn"
+          id="loreToggleBtn"
+          aria-pressed="false"
+          title="Switch between zero-spoiler Newcomer mode and deep Fan Lore Easter eggs & cameos"
+        >
+          <span class="lore-dot" aria-hidden="true"></span>
+          <span id="loreToggleLabel">Newcomer</span>
         </button>
-        <button type="button" class="nav-pill-btn" id="openWebBtn">
+
+        <button type="button" class="nav-pill-btn" id="openWebBtn" title="Open interactive Universe Story Web">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="5" cy="12" r="2.5"></circle>
             <circle cx="19" cy="6" r="2.5"></circle>
@@ -63,16 +117,38 @@
           </svg>
           Story Web
         </button>
-        <button type="button" class="nav-pill-btn" id="openGuideBtn">
-          Starter Guide
+
+        <button type="button" class="nav-pill-btn" id="toggleFilterBtn" aria-expanded="false" aria-controls="filterBar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="7" y1="12" x2="17" y2="12"></line>
+            <line x1="10" y1="18" x2="14" y2="18"></line>
+          </svg>
+          Filter
         </button>
-        <div class="progress-counter" title="Movies marked as watched">
+
+        <button
+          type="button"
+          class="progress-counter passport-trigger"
+          id="openPassportBtn"
+          title="Open your shareable MCU Passport & Infinity Stones Collector"
+        >
           <div class="progress-ring-bar" aria-hidden="true">
             <div id="topbarProgressFill" class="progress-ring-fill"></div>
           </div>
           <span id="topbarProgressText">0 / 40</span>
-        </div>
+          <span class="passport-chip-tag">Passport</span>
+        </button>
       </div>
+    </div>
+
+    <!-- MOBILE WATCH-ORDER STRIP (visible <= 880px so phone visitors see tabs immediately) -->
+    <div class="mobile-mode-strip" role="tablist" aria-label="Mobile watch order switcher">
+      <button type="button" class="mobile-mode-pill is-active" data-mode="release">Release Order</button>
+      <button type="button" class="mobile-mode-pill" data-mode="chronological">Timeline Order</button>
+      <button type="button" class="mobile-mode-pill" data-mode="essential">26 Essentials</button>
+      <button type="button" class="mobile-mode-pill is-custom-tab" id="mobileCustomTab" data-mode="custom" hidden>My Path</button>
+      <button type="button" class="mobile-mode-pill is-quiz-pill" id="mobileQuizPill">✦ Path Quiz</button>
     </div>
   </header>
 
@@ -93,6 +169,7 @@
         <option value="release">Release Order (Starter)</option>
         <option value="chronological">Chronological Timeline (1942+)</option>
         <option value="essential">Fast-Track (26 Essentials)</option>
+        <option value="custom">My Custom Watch Path</option>
       </select>
 
       <label for="heroFilterSelect" class="sr-only">Filter by superhero</label>
@@ -110,7 +187,11 @@
         <button type="button" class="phase-chip" data-phase="6">P6</button>
       </div>
 
+      <button type="button" class="phase-chip" id="bridgesToggleBtn" aria-pressed="false" title="Weave 8 essential Disney+ series & legacy multiverse bridges into the timeline">
+        +8 Bridges
+      </button>
       <button type="button" class="phase-chip" id="unwatchedToggleBtn" aria-pressed="false">Unwatched Only</button>
+      <button type="button" class="phase-chip" id="openGuideBtn">60s Guide</button>
       <span class="filter-summary" id="filterSummary">40 films</span>
     </div>
   </div>
@@ -126,6 +207,14 @@
   </aside>
 
   <main id="top">
+    <!-- SHARED PATH / PASSPORT WELCOME BANNER (shown only when arriving via shared link) -->
+    <div class="shared-banner" id="sharedBanner" hidden>
+      <div class="shared-banner-inner">
+        <span id="sharedBannerText"></span>
+        <button type="button" class="nav-pill-btn" id="closeSharedBannerBtn">Dismiss</button>
+      </div>
+    </div>
+
     <!-- FULL-VIEWPORT OPENING CINEMA HERO -->
     <section class="hero" aria-labelledby="heroHeading">
       <div class="hero-artwork" aria-hidden="true"></div>
@@ -135,15 +224,18 @@
         <p class="hero-kicker" id="heroKicker">40 Feature Films · Phases 1–6 · Official Disney+ App Links</p>
         <h1 id="heroHeading">The Marvel Timeline</h1>
         <p class="hero-lead">
-          Scroll gently through every Marvel movie in sequence. One film rises into focus at a time—with its spoiler-free story guide, iconic YouTube clips, and a one-tap link to watch in the Disney+ app.
+          Scroll gently through every Marvel movie in sequence. One film rises into focus at a time—with a 15-second spoiler-free recap, iconic YouTube clips, connected Story Web, and a one-tap link to watch in the Disney+ app.
         </p>
 
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" id="beginJourneyBtn">
-            Begin at #01 ↓
+            Begin at #01 · Iron Man ↓
+          </button>
+          <button type="button" class="btn btn-brass" id="openQuizBtn">
+            ✦ Build My Watch Path (15s)
           </button>
           <button type="button" class="btn btn-ghost" id="heroGuideBtn">
-            New to Marvel? 60-Sec Guide
+            60-Sec Starter Guide
           </button>
         </div>
       </div>
@@ -156,6 +248,29 @@
 
     <!-- FULL-STAGE VERTICAL CINEMA REEL -->
     <section class="reel-main" id="cinema-reel" aria-label="Interactive vertical Marvel movie timeline">
+      <!-- CONTEXTUAL ORDER EXPLAINER RIBBON (explains Release vs Timeline Order + Bridges + Share) -->
+      <div class="order-context-wrap">
+        <div class="order-context-ribbon" id="orderContextRibbon" role="status" aria-live="polite">
+          <div class="order-context-copy">
+            <span class="order-context-badge" id="orderContextBadge">RELEASE ORDER · RECOMMENDED FOR FIRST-TIMERS</span>
+            <span class="order-context-text" id="orderContextText">
+              Theatrical order (2008–2027) — Watch exactly how audiences experienced it. Preserves every plot twist, mystery, and post-credits reveal.
+            </span>
+          </div>
+          <div class="order-context-actions">
+            <button type="button" class="context-pill-btn" id="ribbonBridgesBtn" aria-pressed="false" title="Toggle 8 essential Disney+ Series & Legacy Multiverse bridges">
+              +8 Disney+ &amp; Multiverse Bridges
+            </button>
+            <button type="button" class="context-pill-btn is-accent" id="ribbonQuizBtn">
+              ✦ Path Quiz
+            </button>
+            <button type="button" class="context-pill-btn" id="ribbonShareBtn" title="Copy a direct link to this exact watch order">
+              Share Order
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="reel-container" id="reelContainer">
         <!-- Full-stage vertical movie scenes populated dynamically by app.js -->
       </div>
@@ -180,13 +295,24 @@
     </button>
   </div>
 
+  <!-- INFINITY STONE UNLOCKED VISUAL CELEBRATION TOAST -->
+  <div class="stone-toast" id="stoneToast" role="status" aria-live="polite" aria-hidden="true">
+    <span class="stone-toast-orb" id="stoneToastOrb" aria-hidden="true"></span>
+    <div class="stone-toast-copy">
+      <span class="stone-toast-kicker" id="stoneToastKicker">INFINITY STONE UNLOCKED</span>
+      <strong class="stone-toast-title" id="stoneToastTitle">Space Stone · The Tesseract</strong>
+    </div>
+    <button type="button" class="stone-toast-btn" id="stoneToastOpenPassport">View Passport →</button>
+  </div>
+
   <!-- MINIMAL FOOTER -->
   <footer class="site-footer">
     <div class="footer-inner">
       <span>
         Marvel Order Atlas · All Disney+ buttons open official Disney+ universal links (launches directly in the Disney+ mobile app on iOS/Android or DisneyPlus.com on desktop).
       </span>
-      <div style="display:flex;gap:0.65rem;align-items:center;">
+      <div style="display:flex;gap:0.65rem;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="nav-pill-btn" id="footerPassportBtn">MCU Passport</button>
         <button type="button" class="nav-pill-btn" id="resetProgressBtn">Reset Progress</button>
         <a href="https://www.disneyplus.com/explore/articles/marvel-movies-in-order" target="_blank" rel="noopener noreferrer" class="nav-pill-btn">
           Disney+ Hub ↗
@@ -236,19 +362,19 @@
     <div class="drawer-body">
       <div class="guide-grid">
         <div class="guide-item">
-          <div class="drawer-kicker">01 · Recommended Order</div>
+          <div class="drawer-kicker">01 · Release vs. Timeline Order</div>
           <h4>Start with Release Order</h4>
-          <p>Beginning with <em>Iron Man (2008)</em> reveals mysteries, heroes, and post-credit scenes in the exact order audiences experienced them—zero spoilers.</p>
+          <p><strong>Release Order</strong> (starting with <em>Iron Man 2008</em>) protects every plot twist. <strong>Timeline Order</strong> rearranges films in in-universe history from <em>Captain America (1942)</em> forward — best for rewatches!</p>
         </div>
         <div class="guide-item">
-          <div class="drawer-kicker">02 · Sagas &amp; Phases</div>
-          <h4>Two Interconnected Sagas</h4>
-          <p><strong>Phases 1–3</strong> form <em>The Infinity Saga</em> (building to Thanos &amp; Endgame). <strong>Phases 4–6</strong> form <em>The Multiverse Saga</em>, leading into <em>Avengers: Doomsday</em>.</p>
+          <div class="drawer-kicker">02 · Newcomer vs. Fan Lore</div>
+          <h4>Zero Spoilers When You Need It</h4>
+          <p>Keep <strong>Newcomer</strong> active in the top bar for strict spoiler-free summaries and 15-second recaps. Flip to <strong>Fan Lore</strong> anytime to reveal hidden Easter eggs, secret cameos, and comic origins.</p>
         </div>
         <div class="guide-item">
-          <div class="drawer-kicker">03 · Post-Credit Scenes</div>
-          <h4>Don't Leave During Credits</h4>
-          <p>Almost every film hides 1–2 teaser scenes during or after the credits. Tap <strong>Connections &amp; Post-Credits →</strong> on any movie to see how many scenes to stay for.</p>
+          <div class="drawer-kicker">03 · Disney+ &amp; Multiverse Bridges</div>
+          <h4>Optional Continuity Boost</h4>
+          <p>The 40 theatrical films stand strong on their own. Toggle <strong>+8 Bridges</strong> anytime to weave in essential Disney+ shows (<em>Loki, WandaVision</em>) and legacy multiverse hits (<em>Tobey/Andrew Spider-Man, Deadpool</em>).</p>
         </div>
         <div class="guide-item">
           <div class="drawer-kicker">04 · Direct Disney+ Links</div>
@@ -306,7 +432,176 @@
     </div>
   </section>
 
+  <!-- 15-SECOND "BUILD MY WATCH PATH" QUIZ MODAL -->
+  <section
+    class="quiz-modal"
+    id="quizModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="quizModalTitle"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker">15-Second Personalized Playlist</div>
+        <h2 class="drawer-title" id="quizModalTitle">Build My Watch Path</h2>
+      </div>
+      <button type="button" class="close-circle-btn" id="closeQuizBtn" aria-label="Close Watch Path Builder">✕</button>
+    </div>
+
+    <div class="drawer-body quiz-body">
+      <div class="quiz-step">
+        <div class="drawer-kicker">01 · Where are you starting?</div>
+        <div class="quiz-options" data-quiz-group="start">
+          <button type="button" class="quiz-opt is-selected" data-quiz-val="new">
+            <strong>Brand New to Marvel</strong>
+            <span>Start clean with zero spoilers from Phase 1</span>
+          </button>
+          <button type="button" class="quiz-opt" data-quiz-val="post-endgame">
+            <strong>Stopped After Endgame</strong>
+            <span>Skip Phases 1–3 and catch up cleanly for Phase 6</span>
+          </button>
+          <button type="button" class="quiz-opt" data-quiz-val="rewatch">
+            <strong>Veteran Rewatch</strong>
+            <span>Experience the story in chronological or thematic order</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-step">
+        <div class="drawer-kicker">02 · Pick your vibe</div>
+        <div class="quiz-options" data-quiz-group="vibe">
+          <button type="button" class="quiz-opt is-selected" data-quiz-val="doomsday">
+            <strong>Ready for Doomsday</strong>
+            <span>Fastest essential runway into Avengers: Doomsday</span>
+          </button>
+          <button type="button" class="quiz-opt" data-quiz-val="weekend">
+            <strong>Fast-Track Weekend</strong>
+            <span>Core Avengers &amp; Infinity Stones tentpoles only</span>
+          </button>
+          <button type="button" class="quiz-opt" data-quiz-val="spiderman">
+            <strong>Spider-Man Complete</strong>
+            <span>Peter Parker’s entire arc from Civil War to Brand New Day</span>
+          </button>
+          <button type="button" class="quiz-opt" data-quiz-val="cosmic">
+            <strong>Cosmic &amp; Multiverse</strong>
+            <span>Thor, Guardians, Strange, Loki &amp; colliding realities</span>
+          </button>
+          <button type="button" class="quiz-opt" data-quiz-val="full">
+            <strong>Full Complete Saga</strong>
+            <span>Every single chapter without skipping a beat</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-step">
+        <div class="drawer-kicker">03 · Include 8 essential Disney+ Series &amp; Legacy Multiverse Bridges?</div>
+        <div class="quiz-options is-two" data-quiz-group="bridges">
+          <button type="button" class="quiz-opt is-selected" data-quiz-val="no">
+            <strong>Theatrical Movies Only</strong>
+            <span>Crisp, faster movie-night pace</span>
+          </button>
+          <button type="button" class="quiz-opt" data-quiz-val="yes">
+            <strong>Yes — Weave In +8 Bridges</strong>
+            <span>Adds Loki, WandaVision, Tobey/Andrew Spidey &amp; Deadpool</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-preview-bar">
+        <div>
+          <div class="quiz-preview-label" id="quizPreviewTitle">Your Custom Path</div>
+          <div class="quiz-preview-meta" id="quizPreviewMeta">16 titles · ~36h 20m · ~2 weekends</div>
+        </div>
+        <div class="quiz-preview-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="quizCopyLinkBtn">Copy Share Link</button>
+          <button type="button" class="btn btn-primary btn-sm" id="quizLaunchBtn">Launch My Watch Path →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHAREABLE "MCU PASSPORT" COLLECTOR MODAL -->
+  <section
+    class="passport-modal"
+    id="passportModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="passportModalTitle"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker">Shareable Collector Identity</div>
+        <h2 class="drawer-title" id="passportModalTitle">Your MCU Passport</h2>
+      </div>
+      <button type="button" class="close-circle-btn" id="closePassportBtn" aria-label="Close MCU Passport">✕</button>
+    </div>
+
+    <div class="drawer-body passport-body">
+      <div class="passport-top-row">
+        <div class="passport-identity">
+          <label for="passportNameInput" class="drawer-section-label">Agent / Fan Name (Printed on Poster)</label>
+          <input
+            type="text"
+            id="passportNameInput"
+            class="passport-name-input"
+            maxlength="24"
+            placeholder="e.g. Tony, Maya, Marvel Fan..."
+          />
+          <div class="passport-rank-card">
+            <span class="passport-rank-badge" id="passportRankBadge">LEVEL 1</span>
+            <div>
+              <div class="passport-rank-title" id="passportRankTitle">S.H.I.E.L.D. Recruit</div>
+              <div class="passport-rank-sub" id="passportRankSub">Watch 5 films to reach Field Agent</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="passport-stats-grid">
+          <div class="passport-stat">
+            <span class="passport-stat-k">Watched</span>
+            <strong class="passport-stat-v" id="passportStatWatched">0 / 40</strong>
+          </div>
+          <div class="passport-stat">
+            <span class="passport-stat-k">Hours Logged</span>
+            <strong class="passport-stat-v" id="passportStatHours">0h</strong>
+          </div>
+          <div class="passport-stat">
+            <span class="passport-stat-k">Stones</span>
+            <strong class="passport-stat-v" id="passportStatStones">0 / 6</strong>
+          </div>
+          <div class="passport-stat">
+            <span class="passport-stat-k">Top Hero</span>
+            <strong class="passport-stat-v" id="passportStatHero">Iron Man</strong>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="drawer-section-label">Animated Infinity Stones Relic Tray — Mark Debut Films Watched to Power Each Stone</p>
+        <div class="passport-stones-tray" id="passportStonesTray"></div>
+      </div>
+
+      <div class="passport-export-bar">
+        <div class="passport-export-copy">
+          <strong>Download HD Poster for Instagram Story, TikTok, X, or WhatsApp</strong>
+          <span>Rendered locally in full HD — no account or sign-in needed.</span>
+        </div>
+        <div class="passport-export-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="downloadStoryBtn">↓ 9:16 Story PNG</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="downloadWideBtn">↓ 16:9 Wide PNG</button>
+          <button type="button" class="btn btn-brass btn-sm" id="copyPassportUrlBtn">Copy Share Link</button>
+        </div>
+      </div>
+
+      <canvas id="passportCanvas" hidden></canvas>
+    </div>
+  </section>
+
   <script src="./data.js"></script>
+  <script src="./lore-data.js"></script>
+  <script src="./passport.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

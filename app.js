@@ -1,16 +1,34 @@
 /* ==========================================================================
-   MARVEL ORDER — Ultra-Clean Vertical Cinema Reel Controller
+   MARVEL ORDER — Ultra-Clean Vertical Cinema Reel Controller (V2)
    Continuous rAF scroll-focus depth physics, living ambient color aura,
-   left precision scrubber rail, inline YouTube clips & Disney+ deep links.
+   1-Step discrete scroll & mobile swipe, 15s spoiler-free recaps,
+   Newcomer/Fan Lore toggle, 8 Disney+ & Multiverse bridges, Story Web,
+   Build My Watch Path quiz, and HD shareable MCU Passport.
    ========================================================================== */
 
 (function () {
   'use strict';
 
   const STORAGE_KEY = 'marvel_order_watched_v1';
+  const PREFS_KEY = 'marvel_order_prefs_v2';
+
+  // Enrich base 40 films with recaps, Fan Lore, chronological eras, and bridge hints
+  const ENRICHED_FILMS = MCU_MOVIES.map((m) => {
+    const extra = (typeof MCU_ENRICHMENT !== 'undefined' && MCU_ENRICHMENT[m.id]) || {};
+    return { ...m, isBridge: false, ...extra };
+  });
+
+  const BRIDGE_ENTRIES = typeof MCU_BRIDGES !== 'undefined' ? MCU_BRIDGES : [];
+  const ALL_ENTRIES = [...ENRICHED_FILMS, ...BRIDGE_ENTRIES];
+  const entryById = new Map(ALL_ENTRIES.map((m) => [m.id, m]));
+
+  const savedPrefs = loadPrefs();
 
   const state = {
-    mode: 'release', // 'release' | 'chronological' | 'essential'
+    mode: 'release', // 'release' | 'chronological' | 'essential' | 'custom'
+    includeBridges: Boolean(savedPrefs.includeBridges),
+    loreMode: Boolean(savedPrefs.loreMode),
+    fanName: savedPrefs.fanName || '',
     phaseFilter: 'all',
     heroFilter: 'all',
     searchQuery: '',
@@ -19,39 +37,64 @@
     focusedId: null,
     webArc: 'all',
     webSelectedId: null,
-    activeClipByMovie: new Map(), // movieId -> selected clip index (0 or 1)
+    openRecapIds: new Set(),
+    activeClipByMovie: new Map(),
     playingMovieId: null,
     playingVideoId: null,
-    watchedIds: loadWatchedIds()
+    watchedIds: loadWatchedIds(),
+    quiz: { start: 'new', vibe: 'doomsday', bridges: 'no' },
+    customPath: null // { key, title, ids: string[], chrono: boolean }
   };
 
   let visibleMovies = [];
   let sceneEls = [];
   let rafPending = false;
-  let currentStepIdx = -1; // -1 = Hero, 0..N-1 = Movie scene, N = Footer
+  let currentStepIdx = -1;
   let wheelLockUntil = 0;
   let stepSyncLockUntil = 0;
-
-  const movieById = new Map(MCU_MOVIES.map((m) => [m.id, m]));
+  let stoneToastTimer = null;
 
   const els = {
     modeBtns: Array.from(document.querySelectorAll('.mode-btn')),
+    mobileModePills: Array.from(document.querySelectorAll('.mobile-mode-pill[data-mode]')),
+    customModeTab: document.getElementById('customModeTab'),
+    mobileCustomTab: document.getElementById('mobileCustomTab'),
+    mobileQuizPill: document.getElementById('mobileQuizPill'),
     mobileModeSelect: document.getElementById('mobileModeSelect'),
+
+    loreToggleBtn: document.getElementById('loreToggleBtn'),
+    loreToggleLabel: document.getElementById('loreToggleLabel'),
     toggleFilterBtn: document.getElementById('toggleFilterBtn'),
     filterBar: document.getElementById('filterBar'),
     movieSearchInput: document.getElementById('movieSearchInput'),
     heroFilterSelect: document.getElementById('heroFilterSelect'),
     phaseFilterRow: document.getElementById('phaseFilterRow'),
+    bridgesToggleBtn: document.getElementById('bridgesToggleBtn'),
     unwatchedToggleBtn: document.getElementById('unwatchedToggleBtn'),
     filterSummary: document.getElementById('filterSummary'),
 
+    openPassportBtn: document.getElementById('openPassportBtn'),
+    footerPassportBtn: document.getElementById('footerPassportBtn'),
     topbarProgressFill: document.getElementById('topbarProgressFill'),
     topbarProgressText: document.getElementById('topbarProgressText'),
+
+    sharedBanner: document.getElementById('sharedBanner'),
+    sharedBannerText: document.getElementById('sharedBannerText'),
+    closeSharedBannerBtn: document.getElementById('closeSharedBannerBtn'),
+
     heroKicker: document.getElementById('heroKicker'),
     beginJourneyBtn: document.getElementById('beginJourneyBtn'),
+    openQuizBtn: document.getElementById('openQuizBtn'),
     heroGuideBtn: document.getElementById('heroGuideBtn'),
     openGuideBtn: document.getElementById('openGuideBtn'),
     openWebBtn: document.getElementById('openWebBtn'),
+
+    orderContextRibbon: document.getElementById('orderContextRibbon'),
+    orderContextBadge: document.getElementById('orderContextBadge'),
+    orderContextText: document.getElementById('orderContextText'),
+    ribbonBridgesBtn: document.getElementById('ribbonBridgesBtn'),
+    ribbonQuizBtn: document.getElementById('ribbonQuizBtn'),
+    ribbonShareBtn: document.getElementById('ribbonShareBtn'),
 
     scrubberRail: document.getElementById('scrubberRail'),
     scrubberTrack: document.getElementById('scrubberTrack'),
@@ -63,6 +106,12 @@
     hudNextBtn: document.getElementById('hudNextBtn'),
     hudCounter: document.getElementById('hudCounter'),
     hudSnapBtn: document.getElementById('hudSnapBtn'),
+
+    stoneToast: document.getElementById('stoneToast'),
+    stoneToastOrb: document.getElementById('stoneToastOrb'),
+    stoneToastKicker: document.getElementById('stoneToastKicker'),
+    stoneToastTitle: document.getElementById('stoneToastTitle'),
+    stoneToastOpenPassport: document.getElementById('stoneToastOpenPassport'),
 
     resetProgressBtn: document.getElementById('resetProgressBtn'),
     overlayBackdrop: document.getElementById('overlayBackdrop'),
@@ -84,7 +133,30 @@
     webInspTitle: document.getElementById('webInspTitle'),
     webInspLink: document.getElementById('webInspLink'),
     webInspChain: document.getElementById('webInspChain'),
-    webJumpTimelineBtn: document.getElementById('webJumpTimelineBtn')
+    webJumpTimelineBtn: document.getElementById('webJumpTimelineBtn'),
+
+    quizModal: document.getElementById('quizModal'),
+    closeQuizBtn: document.getElementById('closeQuizBtn'),
+    quizPreviewTitle: document.getElementById('quizPreviewTitle'),
+    quizPreviewMeta: document.getElementById('quizPreviewMeta'),
+    quizCopyLinkBtn: document.getElementById('quizCopyLinkBtn'),
+    quizLaunchBtn: document.getElementById('quizLaunchBtn'),
+
+    passportModal: document.getElementById('passportModal'),
+    closePassportBtn: document.getElementById('closePassportBtn'),
+    passportNameInput: document.getElementById('passportNameInput'),
+    passportRankBadge: document.getElementById('passportRankBadge'),
+    passportRankTitle: document.getElementById('passportRankTitle'),
+    passportRankSub: document.getElementById('passportRankSub'),
+    passportStatWatched: document.getElementById('passportStatWatched'),
+    passportStatHours: document.getElementById('passportStatHours'),
+    passportStatStones: document.getElementById('passportStatStones'),
+    passportStatHero: document.getElementById('passportStatHero'),
+    passportStonesTray: document.getElementById('passportStonesTray'),
+    downloadStoryBtn: document.getElementById('downloadStoryBtn'),
+    downloadWideBtn: document.getElementById('downloadWideBtn'),
+    copyPassportUrlBtn: document.getElementById('copyPassportUrlBtn'),
+    passportCanvas: document.getElementById('passportCanvas')
   };
 
   /* ------------------------------------------------------------------------
@@ -104,6 +176,30 @@
   function saveWatchedIds() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.watchedIds]));
+    } catch {
+      // Ignore private browsing quota limits
+    }
+  }
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(
+        PREFS_KEY,
+        JSON.stringify({
+          includeBridges: state.includeBridges,
+          loreMode: state.loreMode,
+          fanName: state.fanName
+        })
+      );
     } catch {
       // Ignore private browsing quota limits
     }
@@ -132,13 +228,162 @@
     return `https://www.youtube.com/results?search_query=${q}`;
   }
 
+  function copyToClipboard(text, btn, defaultLabel) {
+    const showCopied = () => {
+      if (!btn) return;
+      btn.textContent = '✓ Link Copied!';
+      setTimeout(() => {
+        btn.textContent = defaultLabel;
+      }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showCopied).catch(showCopied);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // ignore
+      }
+      document.body.removeChild(ta);
+      showCopied();
+    }
+  }
+
+  function encodeWatchedMask() {
+    // 40-bit hex mask of watched theatrical MCU_MOVIES
+    let hi = 0;
+    let lo = 0;
+    ENRICHED_FILMS.forEach((m, idx) => {
+      if (!state.watchedIds.has(m.id)) return;
+      if (idx < 20) lo |= 1 << idx;
+      else hi |= 1 << (idx - 20);
+    });
+    return hi.toString(36).padStart(4, '0') + '-' + lo.toString(36).padStart(4, '0');
+  }
+
+  function decodeWatchedMaskCount(code) {
+    const parts = String(code || '').split('-');
+    if (parts.length !== 2) return 0;
+    const hi = parseInt(parts[0], 36) || 0;
+    const lo = parseInt(parts[1], 36) || 0;
+    let count = 0;
+    for (let i = 0; i < 20; i++) {
+      if ((lo >> i) & 1) count++;
+      if ((hi >> i) & 1) count++;
+    }
+    return Math.min(ENRICHED_FILMS.length, count);
+  }
+
+  /* ------------------------------------------------------------------------
+     WATCH PATH QUIZ ENGINE
+     ------------------------------------------------------------------------ */
+  function computeQuizPath(cfg) {
+    const withBridges = cfg.bridges === 'yes';
+    const pool = withBridges ? [...ALL_ENTRIES] : [...ENRICHED_FILMS];
+    const chrono = cfg.start === 'rewatch';
+
+    const sortFn = chrono
+      ? (a, b) => a.chronoOrder - b.chronoOrder
+      : (a, b) => a.releaseOrder - b.releaseOrder;
+
+    let selected = [];
+    let title = 'My Custom Marvel Path';
+
+    if (cfg.vibe === 'doomsday') {
+      const doomsdayIds = new Set([
+        'iron-man', 'the-avengers', 'captain-america-2', 'guardians-1', 'avengers-2',
+        'captain-america-3', 'doctor-strange', 'thor-3', 'avengers-infinity-war', 'avengers-endgame',
+        'spider-man-3', 'doctor-strange-2', 'ant-man-3', 'deadpool-wolverine',
+        'captain-america-4', 'thunderbolts', 'fantastic-four', 'spider-man-4',
+        'avengers-doomsday', 'avengers-secret-wars',
+        'bridge-wandavision', 'bridge-falcon-winter-soldier', 'bridge-loki', 'bridge-legacy-deadpool'
+      ]);
+      selected = pool.filter((m) => doomsdayIds.has(m.id));
+      title = cfg.start === 'post-endgame' ? 'Post-Endgame Runway to Doomsday' : 'Ready for Avengers: Doomsday';
+    } else if (cfg.vibe === 'weekend') {
+      const weekendIds = new Set([
+        'iron-man', 'the-avengers', 'captain-america-2', 'guardians-1', 'avengers-2',
+        'captain-america-3', 'thor-3', 'avengers-infinity-war', 'avengers-endgame',
+        'spider-man-3', 'deadpool-wolverine', 'fantastic-four', 'avengers-doomsday',
+        'bridge-loki'
+      ]);
+      selected = pool.filter((m) => weekendIds.has(m.id));
+      title = 'Fast-Track Tentpole Marathon';
+    } else if (cfg.vibe === 'spiderman') {
+      const spideyIds = new Set([
+        'captain-america-3', 'spider-man-1', 'avengers-infinity-war', 'avengers-endgame',
+        'spider-man-2', 'spider-man-3', 'spider-man-4', 'avengers-doomsday',
+        'bridge-legacy-spiderman-tobey', 'bridge-legacy-spiderman-andrew'
+      ]);
+      selected = pool.filter((m) => spideyIds.has(m.id));
+      title = 'Spider-Man Complete Multiverse Arc';
+    } else if (cfg.vibe === 'cosmic') {
+      const cosmicIds = new Set([
+        'thor', 'the-avengers', 'thor-2', 'guardians-1', 'doctor-strange', 'guardians-2',
+        'thor-3', 'avengers-infinity-war', 'captain-marvel', 'avengers-endgame',
+        'doctor-strange-2', 'thor-4', 'ant-man-3', 'guardians-3', 'the-marvels',
+        'deadpool-wolverine', 'fantastic-four', 'avengers-doomsday', 'avengers-secret-wars',
+        'bridge-wandavision', 'bridge-loki', 'bridge-ms-marvel'
+      ]);
+      selected = pool.filter((m) => cosmicIds.has(m.id));
+      title = 'Cosmic & Multiverse Saga';
+    } else {
+      selected = [...pool];
+      title = chrono ? 'Complete Chronological Saga' : 'Complete Marvel Saga';
+    }
+
+    if (cfg.start === 'post-endgame' && cfg.vibe !== 'spiderman') {
+      selected = selected.filter((m) => m.phase >= 4);
+      if (cfg.vibe === 'full') title = 'Post-Endgame Catch-Up (Phases 4–6)';
+    }
+
+    selected.sort(sortFn);
+    const totalMin = selected.reduce((sum, m) => sum + (m.runtimeMin || 120), 0);
+    const totalHours = Math.round(totalMin / 60);
+    const weekends = Math.max(1, Math.ceil(totalHours / 12));
+
+    return {
+      key: `${cfg.start}_${cfg.vibe}`,
+      title,
+      ids: selected.map((m) => m.id),
+      chrono,
+      withBridges,
+      count: selected.length,
+      totalMin,
+      weekends
+    };
+  }
+
+  function updateQuizPreview() {
+    const plan = computeQuizPath(state.quiz);
+    els.quizPreviewTitle.textContent = plan.title;
+    const h = Math.floor(plan.totalMin / 60);
+    const m = plan.totalMin % 60;
+    els.quizPreviewMeta.textContent = `${plan.count} titles · ${h}h ${String(m).padStart(2, '0')}m · ~${plan.weekends} weekend${plan.weekends > 1 ? 's' : ''}${plan.chrono ? ' · Chronological' : ''}`;
+  }
+
   /* ------------------------------------------------------------------------
      ORDERING & FILTERING
      ------------------------------------------------------------------------ */
+  function getActivePool() {
+    return state.includeBridges ? [...ALL_ENTRIES] : [...ENRICHED_FILMS];
+  }
+
   function getOrderedBaseList() {
-    let list = [...MCU_MOVIES];
+    if (state.mode === 'custom' && state.customPath && state.customPath.ids.length) {
+      const list = state.customPath.ids.map((id) => entryById.get(id)).filter(Boolean);
+      return list.map((m, idx) => ({ ...m, activeSeq: idx + 1 }));
+    }
+
+    let list = getActivePool();
     if (state.mode === 'essential') {
-      list = list.filter((m) => m.essential).sort((a, b) => a.releaseOrder - b.releaseOrder);
+      list = list.filter((m) => m.essential || (state.includeBridges && m.isBridge)).sort((a, b) => a.releaseOrder - b.releaseOrder);
     } else if (state.mode === 'chronological') {
       list.sort((a, b) => a.chronoOrder - b.chronoOrder);
     } else {
@@ -159,6 +404,7 @@
         const hay = [
           movie.title,
           movie.saga,
+          movie.bridgeType || '',
           `phase ${movie.phase}`,
           movie.releaseYear,
           movie.timelineYear,
@@ -178,7 +424,7 @@
      ------------------------------------------------------------------------ */
   function initStaticControls() {
     const counts = new Map();
-    MCU_MOVIES.forEach((m) => m.heroes.forEach((h) => counts.set(h, (counts.get(h) || 0) + 1)));
+    ALL_ENTRIES.forEach((m) => m.heroes.forEach((h) => counts.set(h, (counts.get(h) || 0) + 1)));
     const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
     els.heroFilterSelect.innerHTML =
@@ -197,32 +443,121 @@
       </button>
     `
     ).join('');
+
+    els.passportNameInput.value = state.fanName;
+    syncLoreToggleUI();
+    syncBridgesToggleUI();
+    updateQuizPreview();
+  }
+
+  function syncLoreToggleUI() {
+    els.loreToggleBtn.classList.toggle('is-lore', state.loreMode);
+    els.loreToggleBtn.setAttribute('aria-pressed', String(state.loreMode));
+    els.loreToggleLabel.textContent = state.loreMode ? 'Fan Lore' : 'Newcomer';
+  }
+
+  function syncBridgesToggleUI() {
+    els.bridgesToggleBtn.classList.toggle('is-active', state.includeBridges);
+    els.bridgesToggleBtn.setAttribute('aria-pressed', String(state.includeBridges));
+    els.ribbonBridgesBtn.classList.toggle('is-active', state.includeBridges);
+    els.ribbonBridgesBtn.setAttribute('aria-pressed', String(state.includeBridges));
+    els.ribbonBridgesBtn.textContent = state.includeBridges
+      ? '✓ +8 Bridges Active'
+      : '+8 Disney+ & Multiverse Bridges';
+  }
+
+  function updateOrderContextUI() {
+    const exp = ORDER_EXPLAINERS[state.mode] || ORDER_EXPLAINERS.release;
+    els.orderContextRibbon.classList.toggle('is-chronological', state.mode === 'chronological');
+    els.orderContextRibbon.classList.toggle('is-custom', state.mode === 'custom');
+
+    if (state.mode === 'custom' && state.customPath) {
+      const h = Math.floor(state.customPath.totalMin / 60);
+      const m = state.customPath.totalMin % 60;
+      els.orderContextBadge.textContent = `MY PATH · ${state.customPath.title.toUpperCase()}`;
+      els.orderContextText.textContent = `${state.customPath.count} curated titles (${h}h ${String(m).padStart(2, '0')}m total · ~${state.customPath.weekends} weekend${state.customPath.weekends > 1 ? 's' : ''}) — built from your Watch Path quiz.`;
+    } else {
+      els.orderContextBadge.textContent = exp.badge + (state.includeBridges ? ' · +8 BRIDGES ON' : '');
+      els.orderContextText.textContent = exp.text;
+    }
   }
 
   /* ------------------------------------------------------------------------
-     UPDATE TOPBAR PROGRESS & HERO CTA
+     UPDATE TOPBAR PROGRESS, HERO CTA & PASSPORT STATS
      ------------------------------------------------------------------------ */
+  function computePassportData() {
+    const pool = state.includeBridges ? ALL_ENTRIES : ENRICHED_FILMS;
+    const watchedEntries = pool.filter((m) => state.watchedIds.has(m.id));
+    const watchedCount = watchedEntries.length;
+    const totalCount = pool.length;
+    const totalMin = watchedEntries.reduce((sum, m) => sum + (m.runtimeMin || 120), 0);
+    const hoursWatched = Math.round(totalMin / 60);
+
+    let rank = FAN_RANKS[0];
+    FAN_RANKS.forEach((r) => {
+      if (watchedCount >= r.min) rank = r;
+    });
+
+    const heroCounts = new Map();
+    watchedEntries.forEach((m) => {
+      m.heroes.forEach((h) => heroCounts.set(h, (heroCounts.get(h) || 0) + 1));
+    });
+    let topHero = 'Iron Man';
+    let bestC = 0;
+    heroCounts.forEach((c, h) => {
+      if (c > bestC) {
+        bestC = c;
+        topHero = h;
+      }
+    });
+
+    const stones = INFINITY_STONES.map((s) => ({
+      ...s,
+      unlocked: state.watchedIds.has(s.firstFilmId)
+    }));
+    const stonesUnlocked = stones.filter((s) => s.unlocked).length;
+
+    const base = getOrderedBaseList();
+    const next = base.find((m) => !state.watchedIds.has(m.id)) || null;
+
+    return {
+      fanName: state.fanName.trim() || 'MCU Explorer',
+      watchedCount,
+      totalCount,
+      hoursWatched,
+      rank,
+      topHero,
+      stones,
+      stonesUnlocked,
+      nextTitle: next ? `#${padSeq(next.activeSeq)} ${next.title}` : 'All Titles Complete!'
+    };
+  }
+
   function updateProgressUI() {
-    const watchedAll = MCU_MOVIES.filter((m) => state.watchedIds.has(m.id)).length;
-    const pct = Math.round((watchedAll / MCU_MOVIES.length) * 100);
+    const data = computePassportData();
+    const pct = data.totalCount ? Math.round((data.watchedCount / data.totalCount) * 100) : 0;
     els.topbarProgressFill.style.width = `${pct}%`;
-    els.topbarProgressText.textContent = `${watchedAll} / ${MCU_MOVIES.length}`;
+    els.topbarProgressText.textContent = `${data.watchedCount} / ${data.totalCount}`;
 
     const base = getOrderedBaseList();
     const next = base.find((m) => !state.watchedIds.has(m.id)) || base[0];
     const modeName =
       state.mode === 'chronological'
-        ? 'Chronological Timeline · 1942 to Multiverse'
+        ? `Chronological Timeline · 1942 to Multiverse (${base.length} titles)`
         : state.mode === 'essential'
-          ? `${base.length} Core Essential Films`
-          : '40 Feature Films · Phases 1–6 · Release Order';
+          ? `${base.length} Core Essential Titles`
+          : state.mode === 'custom' && state.customPath
+            ? `My Path: ${state.customPath.title} (${base.length} titles)`
+            : `${base.length} ${state.includeBridges ? 'Films & Bridges' : 'Feature Films'} · Phases 1–6 · Release Order`;
     els.heroKicker.textContent = `${modeName} · Official Disney+ App Links`;
 
-    if (watchedAll > 0 && next) {
+    if (data.watchedCount > 0 && next) {
       els.beginJourneyBtn.textContent = `Continue at #${padSeq(next.activeSeq)} · ${next.title} ↓`;
     } else if (next) {
       els.beginJourneyBtn.textContent = `Begin at #01 · ${next.title} ↓`;
     }
+
+    updateOrderContextUI();
   }
 
   /* ------------------------------------------------------------------------
@@ -310,46 +645,38 @@
     `;
   }
 
+  function renderRecapPanelHtml(movie) {
+    const recapBullets = Array.isArray(movie.recap) ? movie.recap : [];
+    if (!state.openRecapIds.has(movie.id) || !recapBullets.length) return '';
+    return `
+      <div class="scene-recap-panel">
+        <div class="scene-recap-title">Previously in the MCU (15-Sec Spoiler-Free Recap)</div>
+        <ul>${recapBullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
+      </div>
+    `;
+  }
+
   function refreshSceneMedia(movieId) {
-    const movie = visibleMovies.find((m) => m.id === movieId);
-    const mediaEl = document.querySelector(`#scene-${movieId} .scene-media`);
-    if (!movie || !mediaEl) return;
-    mediaEl.innerHTML = renderSceneMediaHtml(movie);
+    const movie = entryById.get(movieId);
+    const sceneEl = document.getElementById(`scene-${movieId}`);
+    if (!movie || !sceneEl) return;
+    const mediaBox = sceneEl.querySelector('.scene-media');
+    if (mediaBox) mediaBox.innerHTML = renderSceneMediaHtml(movie) + renderRecapPanelHtml(movie);
   }
 
   /* ------------------------------------------------------------------------
-     RENDER FULL-STAGE VERTICAL CINEMA REEL + LEFT PRECISION SCRUBBER
+     RENDER LEFT PRECISION SCRUBBER RAIL
      ------------------------------------------------------------------------ */
-  function renderReel() {
-    visibleMovies = getFilteredMovies();
-    els.filterSummary.textContent = `${visibleMovies.length} of ${getOrderedBaseList().length} films`;
-    updateProgressUI();
-
-    if (!visibleMovies.length) {
-      els.reelContainer.innerHTML = `
-        <div class="empty-reel">
-          <h2>No Films Match These Filters</h2>
-          <p>Clear your search, hero, or phase filter to return to the Marvel timeline.</p>
-          <button type="button" class="btn btn-primary" id="emptyResetBtn">Reset Filters</button>
-        </div>
-      `;
-      els.scrubberTrack.innerHTML = '<div class="scrubber-line"><div class="scrubber-line-fill" id="scrubberLineFill"></div></div>';
-      els.scrubberRail.classList.remove('is-visible');
-      els.reelHud.classList.remove('is-visible');
-      sceneEls = [];
-      const btn = document.getElementById('emptyResetBtn');
-      if (btn) btn.addEventListener('click', resetFilters);
-      return;
-    }
-
-    // Build Left Precision Scrubber Dots
+  function renderScrubber() {
     const dotsHtml = visibleMovies
-      .map((m) => {
-        const isWatched = state.watchedIds.has(m.id);
+      .map((m, idx) => {
+        const watched = state.watchedIds.has(m.id) ? 'is-watched' : '';
+        const ess = m.essential ? 'is-essential' : '';
+        const active = idx === 0 ? 'is-active' : '';
         return `
           <button
             type="button"
-            class="scrubber-dot ${m.essential ? 'is-essential' : ''} ${isWatched ? 'is-watched' : ''}"
+            class="scrubber-dot ${ess} ${watched} ${active}"
             data-scrub-id="${m.id}"
             aria-label="Jump to #${padSeq(m.activeSeq)} ${escapeHtml(m.title)}"
           >
@@ -365,51 +692,88 @@
       </div>
       ${dotsHtml}
     `;
+  }
 
-    // Build Vertical Cinema Scenes
-    let lastPhaseMarker = null;
-    let insertedSaga2 = false;
+  /* ------------------------------------------------------------------------
+     RENDER FULL-STAGE VERTICAL CINEMA REEL
+     ------------------------------------------------------------------------ */
+  function renderReel() {
+    visibleMovies = getFilteredMovies();
+    els.filterSummary.textContent = `${visibleMovies.length} title${visibleMovies.length === 1 ? '' : 's'}`;
+    updateProgressUI();
+    renderScrubber();
+
+    if (!visibleMovies.length) {
+      els.reelContainer.innerHTML = `
+        <div class="empty-reel">
+          <h2>No Marvel Titles Match</h2>
+          <p>Try clearing your search or switching back to all phases.</p>
+          <button type="button" class="btn btn-primary" id="clearFiltersBtn">Reset Filters</button>
+        </div>
+      `;
+      sceneEls = [];
+      document.getElementById('clearFiltersBtn')?.addEventListener('click', resetFilters);
+      return;
+    }
+
     const parts = [];
+    let lastDividerKey = null;
+    let shownMultiverseInterlude = false;
 
-    visibleMovies.forEach((movie) => {
-      if (!insertedSaga2 && movie.saga === 'Multiverse Saga' && visibleMovies[0].saga === 'Infinity Saga') {
-        insertedSaga2 = true;
+    const phaseSubtitles = {
+      1: 'Origins & The First Assembly',
+      2: 'Expanding the Cosmos',
+      3: 'The Infinity War Climax',
+      4: 'New Heroes & Reality Cracks',
+      5: 'Kang, The Void & Colliding Worlds',
+      6: 'Doomsday & Secret Wars'
+    };
+
+    const isChronoMode = state.mode === 'chronological' || (state.mode === 'custom' && state.customPath?.chrono);
+
+    visibleMovies.forEach((movie, idx) => {
+      // Visual Multiverse Saga Interlude right before Phase 4
+      if (
+        !shownMultiverseInterlude &&
+        movie.saga === 'Multiverse Saga' &&
+        idx > 0 &&
+        state.phaseFilter === 'all' &&
+        !state.searchQuery.trim()
+      ) {
+        shownMultiverseInterlude = true;
         parts.push(`
           <div class="saga-interlude" aria-label="Saga II: The Multiverse Saga">
             <div class="saga-interlude-bg" aria-hidden="true"></div>
             <div class="saga-interlude-scrim" aria-hidden="true"></div>
             <div class="saga-interlude-inner">
-              <div class="reel-chapter-kicker">Saga II · Phases 4, 5 &amp; 6</div>
+              <span class="reel-chapter-kicker">Saga II · Phases 4–6</span>
               <h2>The Multiverse Saga</h2>
-              <p>After <em>Avengers: Endgame</em>, reality splinters into infinite worlds—introducing Shang-Chi, Thunderbolts*, Deadpool &amp; Wolverine, and Marvel's First Family on the collision course to <em>Avengers: Doomsday</em>.</p>
+              <p>Following the fallout of Endgame, alternate Spider-Men, colliding universes, Thunderbolts*, and the Fantastic Four converge toward Avengers: Doomsday.</p>
             </div>
           </div>
         `);
       }
 
-      const chapterKey =
-        state.mode === 'chronological'
-          ? movie.chronoOrder <= 6
-            ? 'Chapter I · 1942–2011 · Before The Avengers'
-            : movie.chronoOrder <= 14
-              ? 'Chapter II · 2012–2015 · Assembly & Space'
-              : movie.chronoOrder <= 23
-                ? 'Chapter III · 2016–2023 · Civil War to Endgame'
-                : movie.chronoOrder <= 34
-                  ? 'Chapter IV · 2024–2026 · Multiverse Cracks'
-                  : 'Chapter V · 2027+ · Road to Doomsday'
-          : `Phase ${movie.phase}`;
+      // Chapter / In-Universe Era Divider
+      const dividerKey = isChronoMode
+        ? movie.chronoEra || movie.saga
+        : `phase-${movie.phase}`;
 
-      if (chapterKey !== lastPhaseMarker) {
-        lastPhaseMarker = chapterKey;
-        const kicker = state.mode === 'chronological' ? movie.saga : `${MCU_PHASES[movie.phase].saga} · ${MCU_PHASES[movie.phase].years}`;
-        const title = state.mode === 'chronological' ? chapterKey : MCU_PHASES[movie.phase].name;
+      if (dividerKey !== lastDividerKey) {
+        lastDividerKey = dividerKey;
+        const kicker = isChronoMode
+          ? `TIMELINE ERA · ${movie.saga.toUpperCase()}`
+          : `${movie.saga} · Phase ${movie.phase}`;
+        const heading = isChronoMode
+          ? movie.chronoEra || movie.saga
+          : `Phase ${movie.phase} — ${phaseSubtitles[movie.phase] || ''}`;
+
         parts.push(`
           <div class="reel-chapter-divider">
             <span class="reel-chapter-line" aria-hidden="true"></span>
             <div class="reel-chapter-badge">
               <div class="reel-chapter-kicker">${escapeHtml(kicker)}</div>
-              <h2 class="reel-chapter-title">${escapeHtml(title)}</h2>
+              <h2 class="reel-chapter-title">${escapeHtml(heading)}</h2>
             </div>
             <span class="reel-chapter-line" aria-hidden="true"></span>
           </div>
@@ -417,25 +781,58 @@
       }
 
       const isWatched = state.watchedIds.has(movie.id);
-      const accentGrad = `linear-gradient(90deg, ${movie.palette[0]}, ${movie.palette[1]}, #D9A441)`;
-      const disneyLabel =
-        movie.status === 'streaming'
-          ? 'Watch on Disney+ App'
-          : movie.status === 'theaters'
-            ? 'In Theaters Dec 18 · Disney+'
-            : 'Upcoming 2027 · Disney+';
+      const isUpcoming = movie.releaseYear >= 2026;
+      const isRecapOpen = state.openRecapIds.has(movie.id);
+      const disneyLabel = isUpcoming
+        ? 'Disney+ Marvel Hub'
+        : movie.isBridge
+          ? 'Watch on Disney+'
+          : 'Watch on Disney+ App';
+
+      const accentGrad = `linear-gradient(90deg, transparent 0%, ${movie.palette[0]} 25%, ${movie.palette[1]} 75%, transparent 100%)`;
+
+      const chronoWarnHtml =
+        isChronoMode && movie.chronoSpoilerWarn
+          ? `<div class="chrono-spoiler-pill">🛡 ${escapeHtml(movie.chronoSpoilerWarn)}</div>`
+          : '';
+
+      const bridgeHintHtml =
+        !movie.isBridge && !state.includeBridges && movie.bridgeHint && movie.phase >= 4
+          ? `<div class="bridge-hint-chip">◈ ${escapeHtml(movie.bridgeHint)}</div>`
+          : '';
+
+      const loreHtml =
+        state.loreMode && movie.lore
+          ? `<div class="scene-lore-strip"><strong>✦ Fan Lore</strong>${escapeHtml(movie.lore.easterEgg)}</div>`
+          : '';
+
+      const recapBullets = Array.isArray(movie.recap) ? movie.recap : [];
+      const recapPanelHtml =
+        isRecapOpen && recapBullets.length
+          ? `
+            <div class="scene-recap-panel">
+              <div class="scene-recap-title">Previously in the MCU (15-Sec Spoiler-Free Recap)</div>
+              <ul>${recapBullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
+            </div>
+          `
+          : '';
 
       parts.push(`
-        <article class="reel-scene" id="scene-${movie.id}" data-scene-id="${movie.id}">
+        <article
+          class="reel-scene ${idx === 0 ? 'is-focused' : ''}"
+          id="scene-${movie.id}"
+          data-movie-id="${movie.id}"
+          data-scene-index="${idx}"
+          style="--focus: ${idx === 0 ? '1' : '0.2'};"
+        >
           <div class="reel-scene-card">
-            <div class="reel-scene-accent" style="background:${accentGrad}" aria-hidden="true"></div>
-            <span class="scene-watermark" aria-hidden="true">${padSeq(movie.activeSeq)}</span>
+            <div class="reel-scene-accent" style="background: ${accentGrad};" aria-hidden="true"></div>
+            <div class="scene-watermark" aria-hidden="true">${padSeq(movie.activeSeq)}</div>
 
             <div class="scene-copy">
               <div class="scene-meta-top">
                 <span class="scene-seq-pill">#${padSeq(movie.activeSeq)} / ${padSeq(visibleMovies.length)}</span>
-                <span>·</span>
-                <span>Phase ${movie.phase}</span>
+                ${movie.isBridge ? `<span class="bridge-type-badge">${escapeHtml(movie.bridgeType)}</span>` : `<span>Phase ${movie.phase}</span>`}
                 <span>·</span>
                 <span>${movie.releaseYear}</span>
                 <span>·</span>
@@ -444,8 +841,10 @@
               </div>
 
               <h3 class="scene-title">${escapeHtml(movie.title)}</h3>
-              <p class="scene-hook">${escapeHtml(movie.starterHook)}</p>
-              <p class="scene-why">${escapeHtml(movie.whyItMatters)}</p>
+              <p class="scene-hook">${escapeHtml(movie.starterHook || movie.hook || '')}</p>
+              ${chronoWarnHtml}
+              ${loreHtml || `<p class="scene-why">${escapeHtml(movie.whyItMatters)}</p>`}
+              ${bridgeHintHtml}
 
               <div class="scene-tags">
                 <span class="scene-tag">${formatRuntime(movie.runtimeMin)}</span>
@@ -464,6 +863,14 @@
                   ${disneyLabel}
                 </a>
 
+                ${
+                  recapBullets.length
+                    ? `<button type="button" class="recap-toggle-btn ${isRecapOpen ? 'is-open' : ''}" data-toggle-recap="${movie.id}" aria-expanded="${isRecapOpen}">
+                        ${isRecapOpen ? 'Hide Recap' : '↺ 15s Recap'}
+                      </button>`
+                    : ''
+                }
+
                 <button
                   type="button"
                   class="watch-pill-btn ${isWatched ? 'is-watched' : ''}"
@@ -474,13 +881,14 @@
                 </button>
 
                 <button type="button" class="scene-more-btn" data-open-dossier="${movie.id}">
-                  Connections &amp; Post-Credits →
+                  ${state.loreMode ? 'Full Lore & Credits →' : 'Connections & Credits →'}
                 </button>
               </div>
             </div>
 
             <div class="scene-media">
               ${renderSceneMediaHtml(movie)}
+              ${recapPanelHtml}
             </div>
 
             ${renderStoryChainHtml(movie)}
@@ -492,20 +900,19 @@
     els.reelContainer.innerHTML = parts.join('');
     sceneEls = Array.from(els.reelContainer.querySelectorAll('.reel-scene'));
 
-    // Run physics immediately so visible scene locks cleanly into focus
     requestAnimationFrame(updateReelPhysics);
   }
 
   function renderStoryChainHtml(movie) {
     const seqMap = new Map(getOrderedBaseList().map((m) => [m.id, m.activeSeq]));
 
-    const prereqAll = movie.watchBefore.map((id) => movieById.get(id)).filter(Boolean);
+    const prereqAll = movie.watchBefore.map((id) => entryById.get(id)).filter(Boolean);
     const prereqShown = prereqAll.slice(0, 2);
     const prereqExtra = prereqAll.length - prereqShown.length;
     const prereqPills =
       prereqShown
         .map((m) => {
-          const seq = seqMap.get(m.id) || m.releaseOrder;
+          const seq = seqMap.get(m.id) || Math.round(m.releaseOrder);
           return `<button type="button" class="chain-pill is-prereq" data-chain-jump="${m.id}" title="Jump to prerequisite: ${escapeHtml(m.title)}"><span class="chain-pill-seq">#${padSeq(seq)}</span><span class="chain-pill-name">${escapeHtml(m.title)}</span></button>`;
         })
         .join('') +
@@ -513,13 +920,13 @@
         ? `<button type="button" class="chain-pill is-prereq is-more" data-open-web-for="${movie.id}" title="View all ${prereqAll.length} prerequisites in the Story Web">+${prereqExtra} in Web</button>`
         : '');
 
-    const sequelAll = movie.leadsInto.map((id) => movieById.get(id)).filter(Boolean);
+    const sequelAll = movie.leadsInto.map((id) => entryById.get(id)).filter(Boolean);
     const sequelShown = sequelAll.slice(0, 2);
     const sequelExtra = sequelAll.length - sequelShown.length;
     const sequelPills =
       sequelShown
         .map((m) => {
-          const seq = seqMap.get(m.id) || m.releaseOrder;
+          const seq = seqMap.get(m.id) || Math.round(m.releaseOrder);
           return `<button type="button" class="chain-pill is-sequel" data-chain-jump="${m.id}" title="Jump to what this unlocks: ${escapeHtml(m.title)}"><span class="chain-pill-name">${escapeHtml(m.title)}</span><span class="chain-pill-seq">#${padSeq(seq)}</span></button>`;
         })
         .join('') +
@@ -564,7 +971,6 @@
     const viewportCenter = vh * 0.5;
     const spread = Math.max(vh * 0.62, 420);
 
-    // Show left scrubber rail & bottom-right HUD once user scrolls past Hero
     const reelRect = els.reelSection.getBoundingClientRect();
     const inReel = reelRect.top < vh * 0.72;
     els.scrubberRail.classList.toggle('is-visible', inReel);
@@ -584,12 +990,10 @@
         closestIdx = idx;
       }
 
-      // Only animate items near the viewport for buttery 60fps performance
       if (rect.bottom < -vh || rect.top > vh * 2) return;
 
       const norm = Math.max(-1, Math.min(1, dist / spread));
       const absNorm = Math.abs(norm);
-      // Generous center sweet-spot so the active movie is 100% razor sharp
       const adjusted = absNorm <= 0.14 ? 0 : (absNorm - 0.14) / 0.86;
       const linear = 1 - Math.min(1, adjusted);
       const eased = 0.5 - 0.5 * Math.cos(linear * Math.PI);
@@ -602,7 +1006,6 @@
     const focusedMovie = visibleMovies[closestIdx];
     if (!focusedMovie) return;
 
-    // If user scrolled away from a playing YouTube clip, stop it cleanly
     if (state.playingMovieId && state.playingMovieId !== focusedMovie.id) {
       const prevPlaying = state.playingMovieId;
       state.playingMovieId = null;
@@ -626,11 +1029,9 @@
         el.classList.toggle('is-focused', i === closestIdx);
       });
 
-      // Morph living ambient cinema aura to match the focused movie's signature palette
       document.documentElement.style.setProperty('--aura-a', focusedMovie.palette[0]);
       document.documentElement.style.setProperty('--aura-b', focusedMovie.palette[1]);
 
-      // Update left precision scrubber dots & constellation glow (gold=prereq, sapphire=sequel)
       const prereqSet = new Set(focusedMovie.watchBefore);
       const sequelSet = new Set(focusedMovie.leadsInto);
       const dots = els.scrubberTrack.querySelectorAll('.scrubber-dot');
@@ -646,7 +1047,6 @@
         fillEl.style.height = `${pct}%`;
       }
 
-      // Update Floating Reel HUD
       els.hudCounter.textContent = `${padSeq(closestIdx + 1)} / ${padSeq(visibleMovies.length)}`;
       els.hudPrevBtn.disabled = closestIdx <= 0;
       els.hudNextBtn.disabled = closestIdx >= visibleMovies.length - 1;
@@ -680,7 +1080,6 @@
     const targetEl = document.getElementById(`scene-${movie.id}`);
     if (!targetEl) return;
 
-    // Update HUD immediately so rapid key/wheel taps advance smoothly
     els.hudCounter.textContent = `${padSeq(clamped + 1)} / ${padSeq(visibleMovies.length)}`;
     els.hudPrevBtn.disabled = clamped <= 0;
     els.hudNextBtn.disabled = clamped >= visibleMovies.length - 1;
@@ -690,7 +1089,6 @@
 
   function stepByDelta(direction) {
     if (!visibleMovies.length) return;
-    // If user is still on the Hero, first downward step goes straight to #01
     if (currentStepIdx === -1 && direction > 0) {
       stepToIndex(0);
       return;
@@ -705,9 +1103,14 @@
   function scrollToMovie(movieId) {
     let idx = visibleMovies.findIndex((m) => m.id === movieId);
     if (idx === -1) {
-      // Movie hidden by current filters/mode — reveal it cleanly
+      const target = entryById.get(movieId);
+      if (target && target.isBridge && !state.includeBridges) {
+        state.includeBridges = true;
+        syncBridgesToggleUI();
+        savePrefs();
+      }
       resetFilters(false);
-      if (state.mode === 'essential' && !movieById.get(movieId)?.essential) {
+      if (state.mode === 'essential' || state.mode === 'custom') {
         setMode('release', false);
       }
       renderReel();
@@ -717,30 +1120,95 @@
   }
 
   /* ------------------------------------------------------------------------
-     SLIDE-OVER DETAILS & STORY CONNECTIONS DRAWER + GUIDE MODAL
+     OVERLAYS: DOSSIER DRAWER, GUIDE MODAL, STORY WEB, QUIZ MODAL, PASSPORT
      ------------------------------------------------------------------------ */
+  function setPageScrollLock(locked) {
+    document.documentElement.style.overflow = locked ? 'hidden' : '';
+    document.body.style.overflow = locked ? 'hidden' : '';
+  }
+
+  function anyOverlayOpen() {
+    return (
+      els.dossierDrawer.classList.contains('is-open') ||
+      els.guideModal.classList.contains('is-open') ||
+      els.webModal.classList.contains('is-open') ||
+      els.quizModal.classList.contains('is-open') ||
+      els.passportModal.classList.contains('is-open')
+    );
+  }
+
+  function closeAllOverlays() {
+    [els.dossierDrawer, els.guideModal, els.webModal, els.quizModal, els.passportModal].forEach((el) => {
+      el.classList.remove('is-open');
+      el.setAttribute('aria-hidden', 'true');
+    });
+    els.overlayBackdrop.classList.remove('is-open');
+    setPageScrollLock(false);
+  }
+
+  function openOverlayEl(el) {
+    closeAllOverlays();
+    setPageScrollLock(true);
+    els.overlayBackdrop.classList.add('is-open');
+    el.classList.add('is-open');
+    el.setAttribute('aria-hidden', 'false');
+  }
+
   function openDossier(movieId) {
-    const movie = visibleMovies.find((m) => m.id === movieId) || movieById.get(movieId);
+    const movie = visibleMovies.find((m) => m.id === movieId) || entryById.get(movieId);
     if (!movie) return;
 
-    closeGuideModal(false);
-    const seqNum = movie.activeSeq || movie.releaseOrder;
+    const seqNum = movie.activeSeq || Math.round(movie.releaseOrder);
     const isWatched = state.watchedIds.has(movie.id);
 
-    els.drawerKicker.textContent = `Sequence #${padSeq(seqNum)} · Phase ${movie.phase} · ${movie.saga}`;
+    els.drawerKicker.textContent = movie.isBridge
+      ? `${movie.bridgeType} · ${movie.saga}`
+      : `Sequence #${padSeq(seqNum)} · Phase ${movie.phase} · ${movie.saga}`;
     els.drawerTitle.textContent = movie.title;
 
     const beforeLinks = movie.watchBefore
-      .map((id) => movieById.get(id))
+      .map((id) => entryById.get(id))
       .filter(Boolean)
       .map((m) => `<button type="button" class="conn-jump-btn" data-drawer-jump="${m.id}">← ${escapeHtml(m.title)} (${m.releaseYear})</button>`)
       .join('');
 
     const afterLinks = movie.leadsInto
-      .map((id) => movieById.get(id))
+      .map((id) => entryById.get(id))
       .filter(Boolean)
       .map((m) => `<button type="button" class="conn-jump-btn" data-drawer-jump="${m.id}">${escapeHtml(m.title)} (${m.releaseYear}) →</button>`)
       .join('');
+
+    const recapHtml =
+      Array.isArray(movie.recap) && movie.recap.length
+        ? `
+          <div class="scene-recap-panel">
+            <div class="scene-recap-title">Previously in the MCU (15-Sec Spoiler-Free Recap)</div>
+            <ul>${movie.recap.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
+          </div>
+        `
+        : '';
+
+    const loreBlockHtml = movie.lore
+      ? state.loreMode
+        ? `
+          <div>
+            <p class="drawer-section-label">✦ Fan Lore Vault (Easter Eggs, Cameos &amp; Comic Origins)</p>
+            <div class="lore-dossier-card">
+              <div><strong>Easter Egg:</strong> ${escapeHtml(movie.lore.easterEgg)}</div>
+              <div><strong>Secret Cameo:</strong> ${escapeHtml(movie.lore.cameo)}</div>
+              <div><strong>Comic Origin:</strong> ${escapeHtml(movie.lore.comicOrigin)}</div>
+            </div>
+          </div>
+        `
+        : `
+          <div class="lore-dossier-card">
+            <div><strong>🛡 Newcomer Spoiler-Shield Active</strong> — Hidden Easter eggs, secret cameos, and comic origins are tucked away.</div>
+            <button type="button" class="btn btn-brass btn-sm" id="drawerEnableLoreBtn" style="align-self:flex-start;">
+              ✦ Reveal Fan Lore Vault
+            </button>
+          </div>
+        `
+      : '';
 
     els.drawerBody.innerHTML = `
       <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
@@ -750,11 +1218,18 @@
         <button type="button" class="watch-pill-btn ${isWatched ? 'is-watched' : ''}" id="drawerWatchBtn">
           ${isWatched ? '✓ Watched' : 'Mark Watched'}
         </button>
+        <button type="button" class="nav-pill-btn" id="drawerShareMovieBtn" title="Copy direct link to this movie">
+          Share Film
+        </button>
       </div>
+
+      ${recapHtml}
 
       <div class="post-credit-alert">
         <strong>Post-Credit Alert:</strong> ${escapeHtml(movie.postCredits)}
       </div>
+
+      ${loreBlockHtml}
 
       <div>
         <p class="drawer-section-label">Story Connections (Click to Glide Along Timeline)</p>
@@ -780,91 +1255,121 @@
       <div class="meta-grid">
         <div><div class="meta-key">Director</div><strong>${escapeHtml(movie.director)}</strong></div>
         <div><div class="meta-key">Key Artifact</div><strong>${escapeHtml(movie.artifact)}</strong></div>
-        <div><div class="meta-key">Release Order</div><strong>#${movie.releaseOrder} of ${MCU_MOVIES.length}</strong></div>
-        <div><div class="meta-key">Chronological Order</div><strong>#${movie.chronoOrder} of ${MCU_MOVIES.length}</strong></div>
+        <div><div class="meta-key">Release Order</div><strong>#${Math.round(movie.releaseOrder)}</strong></div>
+        <div><div class="meta-key">In-Universe Era</div><strong>${escapeHtml(movie.timelineYear)}</strong></div>
       </div>
     `;
 
-    document.getElementById('drawerWatchBtn').addEventListener('click', () => {
+    document.getElementById('drawerWatchBtn')?.addEventListener('click', () => {
       toggleWatched(movie.id);
       openDossier(movie.id);
     });
+    document.getElementById('drawerShareMovieBtn')?.addEventListener('click', (e) => {
+      const url = `${window.location.origin}${window.location.pathname}?movie=${encodeURIComponent(movie.id)}${state.includeBridges ? '&bridges=1' : ''}`;
+      copyToClipboard(url, e.currentTarget, 'Share Film');
+    });
+    document.getElementById('drawerEnableLoreBtn')?.addEventListener('click', () => {
+      state.loreMode = true;
+      savePrefs();
+      syncLoreToggleUI();
+      renderReel();
+      openDossier(movie.id);
+    });
 
-    setPageScrollLock(true);
-    els.overlayBackdrop.classList.add('is-open');
-    els.dossierDrawer.classList.add('is-open');
-    els.dossierDrawer.setAttribute('aria-hidden', 'false');
-  }
-
-  function setPageScrollLock(locked) {
-    document.documentElement.style.overflow = locked ? 'hidden' : '';
-    document.body.style.overflow = locked ? 'hidden' : '';
-  }
-
-  function anyOverlayOpen() {
-    return (
-      els.dossierDrawer.classList.contains('is-open') ||
-      els.guideModal.classList.contains('is-open') ||
-      els.webModal.classList.contains('is-open')
-    );
-  }
-
-  function closeDossier(restoreScroll = true) {
-    els.dossierDrawer.classList.remove('is-open');
-    els.dossierDrawer.setAttribute('aria-hidden', 'true');
-    if (restoreScroll && !anyOverlayOpen()) {
-      els.overlayBackdrop.classList.remove('is-open');
-      setPageScrollLock(false);
-    }
+    openOverlayEl(els.dossierDrawer);
   }
 
   function openGuideModal() {
-    closeDossier(false);
-    closeWebModal(false);
-    setPageScrollLock(true);
-    els.overlayBackdrop.classList.add('is-open');
-    els.guideModal.classList.add('is-open');
-    els.guideModal.setAttribute('aria-hidden', 'false');
+    openOverlayEl(els.guideModal);
   }
 
-  function closeGuideModal(restoreScroll = true) {
-    els.guideModal.classList.remove('is-open');
-    els.guideModal.setAttribute('aria-hidden', 'true');
-    if (restoreScroll && !anyOverlayOpen()) {
-      els.overlayBackdrop.classList.remove('is-open');
-      setPageScrollLock(false);
-    }
+  function openQuizModal() {
+    updateQuizPreview();
+    openOverlayEl(els.quizModal);
+  }
+
+  function openPassportModal() {
+    renderPassportUI();
+    openOverlayEl(els.passportModal);
+  }
+
+  function renderPassportUI() {
+    const data = computePassportData();
+    els.passportRankBadge.textContent = data.rank.badge;
+    els.passportRankBadge.style.color = data.rank.color;
+    els.passportRankTitle.textContent = data.rank.title;
+    const remaining = Math.max(0, data.rank.nextAt - data.watchedCount);
+    els.passportRankSub.textContent =
+      remaining > 0
+        ? `Mark ${remaining} more ${remaining === 1 ? 'title' : 'titles'} watched to rank up`
+        : 'Maximum Multiverse Watcher clearance achieved!';
+
+    els.passportStatWatched.textContent = `${data.watchedCount} / ${data.totalCount}`;
+    els.passportStatHours.textContent = `${data.hoursWatched}h`;
+    els.passportStatStones.textContent = `${data.stonesUnlocked} / 6`;
+    els.passportStatHero.textContent = data.topHero;
+
+    els.passportStonesTray.innerHTML = data.stones
+      .map((s) => {
+        const glowStyle = s.unlocked
+          ? `background:${s.color};box-shadow:0 0 18px ${s.color}, 0 0 6px #fff;`
+          : '';
+        return `
+          <button
+            type="button"
+            class="passport-stone-slot ${s.unlocked ? 'is-unlocked' : ''}"
+            data-stone-jump="${s.firstFilmId}"
+            title="${s.unlocked ? 'Unlocked! Click to visit ' : 'Mark watched to unlock: '}${escapeHtml(s.firstFilmTitle)}"
+          >
+            <span class="passport-stone-gem" style="${glowStyle}"></span>
+            <span class="passport-stone-name">${escapeHtml(s.name.replace(' Stone', ''))}</span>
+            <span class="passport-stone-film">${s.unlocked ? '✓ Powered' : escapeHtml(s.vessel)}</span>
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  function triggerStoneCelebration(stone) {
+    clearTimeout(stoneToastTimer);
+    els.stoneToastOrb.style.background = stone.color;
+    els.stoneToastOrb.style.boxShadow = `0 0 22px ${stone.color}`;
+    els.stoneToastKicker.textContent = 'INFINITY STONE UNLOCKED';
+    els.stoneToastTitle.textContent = `${stone.name} · ${stone.vessel}`;
+    els.stoneToast.classList.add('is-visible');
+    els.stoneToast.setAttribute('aria-hidden', 'false');
+    stoneToastTimer = setTimeout(() => {
+      els.stoneToast.classList.remove('is-visible');
+      els.stoneToast.setAttribute('aria-hidden', 'true');
+    }, 4200);
+  }
+
+  function downloadPassportPng(format) {
+    if (!window.PassportRenderer || !els.passportCanvas) return;
+    const data = computePassportData();
+    window.PassportRenderer.renderPassportPoster(els.passportCanvas, data, format);
+    const link = document.createElement('a');
+    link.download = `marvel-order-passport-${format}.png`;
+    link.href = els.passportCanvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 
   /* ------------------------------------------------------------------------
      INTERACTIVE STORY WEB CONSTELLATION MODAL
      ------------------------------------------------------------------------ */
   function openWebModal(targetMovieId) {
-    closeDossier(false);
-    closeGuideModal(false);
-    const chosenId = typeof targetMovieId === 'string' && movieById.has(targetMovieId) ? targetMovieId : null;
+    const chosenId = typeof targetMovieId === 'string' && entryById.has(targetMovieId) ? targetMovieId : null;
     state.webSelectedId = chosenId || state.focusedId || (visibleMovies[0] && visibleMovies[0].id) || 'iron-man';
     if (chosenId) state.webArc = 'all';
-    setPageScrollLock(true);
-    els.overlayBackdrop.classList.add('is-open');
-    els.webModal.classList.add('is-open');
-    els.webModal.setAttribute('aria-hidden', 'false');
+    openOverlayEl(els.webModal);
     renderStoryWeb(true);
-  }
-
-  function closeWebModal(restoreScroll = true) {
-    els.webModal.classList.remove('is-open');
-    els.webModal.setAttribute('aria-hidden', 'true');
-    if (restoreScroll && !anyOverlayOpen()) {
-      els.overlayBackdrop.classList.remove('is-open');
-      setPageScrollLock(false);
-    }
   }
 
   function renderStoryWeb(centerSelected = false) {
     const movies = getOrderedBaseList();
 
-    // Render Storyline Thread Filter Pills
     els.webArcPills.innerHTML = STORY_ARCS.map((arc) => {
       const active = state.webArc === arc.id ? 'is-active' : '';
       return `
@@ -894,6 +1399,7 @@
     });
 
     const selected = posMap.get(state.webSelectedId)?.movie || movies[0];
+    if (!selected) return;
     state.webSelectedId = selected.id;
 
     let hlSet = null;
@@ -904,11 +1410,9 @@
     }
 
     const parts = [];
-
-    // Phase zone labels along top (pointer-events none so they never occlude nodes)
     const spans = [];
     movies.forEach((m, i) => {
-      const key = state.mode === 'chronological' ? m.saga : `Phase ${m.phase}`;
+      const key = state.mode === 'chronological' ? (m.chronoEra || m.saga) : `Phase ${m.phase}`;
       const last = spans[spans.length - 1];
       if (!last || last.key !== key) spans.push({ key, start: i, end: i, saga: m.saga });
       else last.end = i;
@@ -925,7 +1429,6 @@
       `);
     });
 
-    // Subtle sequential spine
     let spineD = '';
     movies.forEach((m, i) => {
       const p = posMap.get(m.id);
@@ -938,7 +1441,6 @@
     });
     parts.push(`<path d="${spineD}" fill="none" stroke="rgba(245,241,232,0.12)" stroke-width="1.6" pointer-events="none" />`);
 
-    // Story connection Bezier curves
     const arcObj = STORY_ARCS.find((a) => a.id === state.webArc);
     movies.forEach((m) => {
       const from = posMap.get(m.id);
@@ -979,7 +1481,6 @@
       });
     });
 
-    // Plot Movie Nodes with generous hit-box covering both circle & title
     const prereqSet = new Set(selected.watchBefore);
     const sequelSet = new Set(selected.leadsInto);
 
@@ -997,16 +1498,18 @@
           ? '#B88424'
           : isSeq
             ? '#0072D2'
-            : m.saga === 'Infinity Saga'
-              ? '#3A2024'
-              : '#18313D';
+            : m.isBridge
+              ? '#1C3E52'
+              : m.saga === 'Infinity Saga'
+                ? '#3A2024'
+                : '#18313D';
       const stroke = isSel ? '#F5F1E8' : isPre ? '#ECC26C' : isSeq ? '#7DD3FC' : 'rgba(245,241,232,0.32)';
 
       const above = y < centerY;
       const ty = above ? y - r - 24 : y + r + 20;
       const yy = above ? y - r - 10 : y + r + 34;
       const hitY = above ? ty - 14 : y - r - 6;
-      const hitH = above ? (y + r + 6) - hitY : (yy + 8) - hitY;
+      const hitH = above ? y + r + 6 - hitY : yy + 8 - hitY;
       const shortT = m.title.length > 21 ? m.title.slice(0, 19) + '…' : m.title;
 
       parts.push(`
@@ -1023,9 +1526,8 @@
 
     els.webSvg.innerHTML = parts.join('');
 
-    // Update bottom Story Inspector
-    const preNames = selected.watchBefore.map((id) => movieById.get(id)?.title).filter(Boolean);
-    const seqNames = selected.leadsInto.map((id) => movieById.get(id)?.title).filter(Boolean);
+    const preNames = selected.watchBefore.map((id) => entryById.get(id)?.title).filter(Boolean);
+    const seqNames = selected.leadsInto.map((id) => entryById.get(id)?.title).filter(Boolean);
     els.webInspTitle.textContent = `#${padSeq(selected.activeSeq)} · ${selected.title} (${selected.releaseYear})`;
     els.webInspLink.textContent = selected.storyLink || selected.whyItMatters;
     els.webInspChain.textContent =
@@ -1051,16 +1553,26 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', String(on));
     });
-    els.mobileModeSelect.value = mode;
+    els.mobileModePills.forEach((b) => {
+      b.classList.toggle('is-active', b.getAttribute('data-mode') === mode);
+    });
+    if (els.mobileModeSelect) els.mobileModeSelect.value = mode;
     if (shouldRender) renderReel();
   }
 
+  function toggleBridges(forceVal) {
+    state.includeBridges = typeof forceVal === 'boolean' ? forceVal : !state.includeBridges;
+    savePrefs();
+    syncBridgesToggleUI();
+    renderReel();
+  }
+
   function toggleWatched(movieId) {
-    if (state.watchedIds.has(movieId)) state.watchedIds.delete(movieId);
+    const wasWatched = state.watchedIds.has(movieId);
+    if (wasWatched) state.watchedIds.delete(movieId);
     else state.watchedIds.add(movieId);
     saveWatchedIds();
 
-    // Update UI cleanly without losing scroll position
     updateProgressUI();
     const btn = document.querySelector(`[data-toggle-watch="${movieId}"]`);
     if (btn) {
@@ -1071,6 +1583,14 @@
     }
     const dot = els.scrubberTrack.querySelector(`[data-scrub-id="${movieId}"]`);
     if (dot) dot.classList.toggle('is-watched', state.watchedIds.has(movieId));
+
+    // Celebrate unlocking an Infinity Stone!
+    if (!wasWatched) {
+      const unlockedStone = INFINITY_STONES.find((s) => s.firstFilmId === movieId);
+      if (unlockedStone) triggerStoneCelebration(unlockedStone);
+    }
+
+    if (els.passportModal.classList.contains('is-open')) renderPassportUI();
     if (state.unwatchedOnly) renderReel();
   }
 
@@ -1089,22 +1609,113 @@
     if (shouldRender) renderReel();
   }
 
+  function buildShareOrderUrl() {
+    const url = new URL(window.location.href.split('?')[0]);
+    if (state.mode === 'custom' && state.customPath) {
+      url.searchParams.set('path', state.customPath.key);
+    } else {
+      url.searchParams.set('mode', state.mode);
+    }
+    if (state.includeBridges) url.searchParams.set('bridges', '1');
+    return url.toString();
+  }
+
+  function applyInitialUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    const bridgesParam = params.get('bridges');
+    if (bridgesParam === '1') {
+      state.includeBridges = true;
+      syncBridgesToggleUI();
+    }
+
+    const pathParam = params.get('path');
+    if (pathParam && pathParam.includes('_')) {
+      const [start, vibe] = pathParam.split('_');
+      state.quiz = {
+        start: ['new', 'post-endgame', 'rewatch'].includes(start) ? start : 'new',
+        vibe: ['doomsday', 'weekend', 'spiderman', 'cosmic', 'full'].includes(vibe) ? vibe : 'doomsday',
+        bridges: bridgesParam === '1' ? 'yes' : 'no'
+      };
+      const plan = computeQuizPath(state.quiz);
+      state.customPath = plan;
+      els.customModeTab.hidden = false;
+      els.mobileCustomTab.hidden = false;
+      setMode('custom', false);
+      showSharedBanner(`Loaded shared watch path: “${plan.title}” (${plan.count} titles)`);
+    } else {
+      const modeParam = params.get('mode');
+      if (modeParam && ['release', 'chronological', 'essential'].includes(modeParam)) {
+        setMode(modeParam, false);
+      }
+    }
+
+    const passportParam = params.get('p');
+    if (passportParam && passportParam.includes(':')) {
+      const [rawName, mask] = passportParam.split(':');
+      const count = decodeWatchedMaskCount(mask);
+      const name = decodeURIComponent(rawName || 'A Marvel Fan').slice(0, 24);
+      let rank = FAN_RANKS[0];
+      FAN_RANKS.forEach((r) => {
+        if (count >= r.min) rank = r;
+      });
+      showSharedBanner(`${name} shared their MCU Passport: ${count} / 40 films watched · Rank: ${rank.title}! Mark your own progress to build yours.`);
+    }
+
+    renderReel();
+
+    const movieParam = params.get('movie');
+    if (movieParam && entryById.has(movieParam)) {
+      setTimeout(() => scrollToMovie(movieParam), 220);
+    }
+  }
+
+  function showSharedBanner(message) {
+    els.sharedBannerText.textContent = message;
+    els.sharedBanner.hidden = false;
+  }
+
   /* ------------------------------------------------------------------------
-     EVENT DELEGATION & KEYBOARD NAVIGATION
+     EVENT DELEGATION, WHEEL STEPPING, KEYBOARD & MOBILE SWIPE
      ------------------------------------------------------------------------ */
   function bindEvents() {
     window.addEventListener('scroll', schedulePhysics, { passive: true });
     window.addEventListener('resize', schedulePhysics, { passive: true });
 
+    const onModeClick = (mode) => {
+      setMode(mode);
+      // Scroll smoothly so the Order Context Ribbon + #01 rise clearly into view
+      if (els.orderContextRibbon) {
+        els.orderContextRibbon.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => {
+          if (visibleMovies[0]) stepToIndex(0);
+        }, 120);
+      } else if (visibleMovies[0]) {
+        scrollToMovie(visibleMovies[0].id);
+      }
+    };
+
     els.modeBtns.forEach((b) => {
-      b.addEventListener('click', () => {
-        setMode(b.getAttribute('data-mode'));
-        if (visibleMovies[0]) scrollToMovie(visibleMovies[0].id);
-      });
+      b.addEventListener('click', () => onModeClick(b.getAttribute('data-mode')));
+    });
+
+    els.mobileModePills.forEach((b) => {
+      b.addEventListener('click', () => onModeClick(b.getAttribute('data-mode')));
     });
 
     els.mobileModeSelect.addEventListener('change', (e) => {
       setMode(e.target.value);
+    });
+
+    els.loreToggleBtn.addEventListener('click', () => {
+      state.loreMode = !state.loreMode;
+      savePrefs();
+      syncLoreToggleUI();
+      const prevFocused = state.focusedId;
+      renderReel();
+      if (prevFocused && visibleMovies.some((m) => m.id === prevFocused)) {
+        const idx = visibleMovies.findIndex((m) => m.id === prevFocused);
+        if (idx !== -1) currentStepIdx = idx;
+      }
     });
 
     els.toggleFilterBtn.addEventListener('click', () => {
@@ -1134,6 +1745,9 @@
       if (visibleMovies[0]) scrollToMovie(visibleMovies[0].id);
     });
 
+    els.bridgesToggleBtn.addEventListener('click', () => toggleBridges());
+    els.ribbonBridgesBtn.addEventListener('click', () => toggleBridges());
+
     els.unwatchedToggleBtn.addEventListener('click', () => {
       state.unwatchedOnly = !state.unwatchedOnly;
       els.unwatchedToggleBtn.classList.toggle('is-active', state.unwatchedOnly);
@@ -1148,19 +1762,81 @@
 
     els.openGuideBtn.addEventListener('click', openGuideModal);
     els.heroGuideBtn.addEventListener('click', openGuideModal);
-    els.openWebBtn.addEventListener('click', openWebModal);
-    els.closeGuideBtn.addEventListener('click', () => closeGuideModal(true));
-    els.closeDrawerBtn.addEventListener('click', () => closeDossier(true));
-    els.closeWebBtn.addEventListener('click', () => closeWebModal(true));
-    els.overlayBackdrop.addEventListener('click', () => {
-      closeDossier(true);
-      closeGuideModal(true);
-      closeWebModal(true);
+    els.openWebBtn.addEventListener('click', () => openWebModal());
+    els.openQuizBtn.addEventListener('click', openQuizModal);
+    els.ribbonQuizBtn.addEventListener('click', openQuizModal);
+    els.mobileQuizPill.addEventListener('click', openQuizModal);
+    els.openPassportBtn.addEventListener('click', openPassportModal);
+    els.footerPassportBtn.addEventListener('click', openPassportModal);
+    els.stoneToastOpenPassport.addEventListener('click', openPassportModal);
+
+    els.ribbonShareBtn.addEventListener('click', () => {
+      copyToClipboard(buildShareOrderUrl(), els.ribbonShareBtn, 'Share Order');
+    });
+
+    els.closeSharedBannerBtn.addEventListener('click', () => {
+      els.sharedBanner.hidden = true;
+    });
+
+    els.closeGuideBtn.addEventListener('click', closeAllOverlays);
+    els.closeDrawerBtn.addEventListener('click', closeAllOverlays);
+    els.closeWebBtn.addEventListener('click', closeAllOverlays);
+    els.closeQuizBtn.addEventListener('click', closeAllOverlays);
+    els.closePassportBtn.addEventListener('click', closeAllOverlays);
+    els.overlayBackdrop.addEventListener('click', closeAllOverlays);
+
+    // Watch Path Quiz options & actions
+    els.quizModal.addEventListener('click', (e) => {
+      const opt = e.target.closest('.quiz-opt');
+      if (!opt) return;
+      const groupEl = opt.closest('[data-quiz-group]');
+      if (!groupEl) return;
+      const group = groupEl.getAttribute('data-quiz-group');
+      state.quiz[group] = opt.getAttribute('data-quiz-val');
+      groupEl.querySelectorAll('.quiz-opt').forEach((b) => b.classList.remove('is-selected'));
+      opt.classList.add('is-selected');
+      updateQuizPreview();
+    });
+
+    els.quizLaunchBtn.addEventListener('click', () => {
+      const plan = computeQuizPath(state.quiz);
+      state.customPath = plan;
+      state.includeBridges = plan.withBridges;
+      savePrefs();
+      syncBridgesToggleUI();
+      els.customModeTab.hidden = false;
+      els.mobileCustomTab.hidden = false;
+      setMode('custom', true);
+      closeAllOverlays();
+      if (visibleMovies[0]) scrollToMovie(visibleMovies[0].id);
+    });
+
+    els.quizCopyLinkBtn.addEventListener('click', () => {
+      const plan = computeQuizPath(state.quiz);
+      const url = new URL(window.location.href.split('?')[0]);
+      url.searchParams.set('path', plan.key);
+      if (plan.withBridges) url.searchParams.set('bridges', '1');
+      copyToClipboard(url.toString(), els.quizCopyLinkBtn, 'Copy Share Link');
+    });
+
+    // Passport inputs & HD PNG export
+    els.passportNameInput.addEventListener('input', (e) => {
+      state.fanName = e.target.value;
+      savePrefs();
+    });
+
+    els.downloadStoryBtn.addEventListener('click', () => downloadPassportPng('story'));
+    els.downloadWideBtn.addEventListener('click', () => downloadPassportPng('wide'));
+    els.copyPassportUrlBtn.addEventListener('click', () => {
+      const url = new URL(window.location.href.split('?')[0]);
+      const name = (state.fanName.trim() || 'MCU Fan').slice(0, 24);
+      url.searchParams.set('p', `${name}:${encodeWatchedMask()}`);
+      copyToClipboard(url.toString(), els.copyPassportUrlBtn, 'Copy Share Link');
     });
 
     els.webJumpTimelineBtn.addEventListener('click', () => {
       const targetId = state.webSelectedId;
-      closeWebModal(true);
+      closeAllOverlays();
       if (targetId) scrollToMovie(targetId);
     });
 
@@ -1174,7 +1850,9 @@
       webStartX = e.pageX - els.webScroller.offsetLeft;
       webStartLeft = els.webScroller.scrollLeft;
     });
-    window.addEventListener('mouseup', () => { webDown = false; });
+    window.addEventListener('mouseup', () => {
+      webDown = false;
+    });
     els.webScroller.addEventListener('mousemove', (e) => {
       if (!webDown) return;
       e.preventDefault();
@@ -1218,10 +1896,9 @@
         if (!state.snapEnabled || !visibleMovies.length) return;
         if (e.ctrlKey || e.metaKey) return;
         if (anyOverlayOpen()) return;
-        if (e.target.closest('.dossier-drawer, .guide-modal, .web-modal, .filter-bar, select, textarea')) return;
+        if (e.target.closest('.dossier-drawer, .guide-modal, .web-modal, .quiz-modal, .passport-modal, .filter-bar, select, textarea')) return;
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
 
-        // Always prevent raw pixel scrolling while in 1-Step mode so inertia never overshoots
         e.preventDefault();
 
         const now = Date.now();
@@ -1234,6 +1911,40 @@
       { passive: false }
     );
 
+    // Silky mobile swipe-up / swipe-down 1-Step gesture polish
+    let touchStartY = 0;
+    let touchStartX = 0;
+    let touchStartTime = 0;
+    window.addEventListener(
+      'touchstart',
+      (e) => {
+        if (!e.touches.length || anyOverlayOpen()) return;
+        touchStartY = e.touches[0].clientY;
+        touchStartX = e.touches[0].clientX;
+        touchStartTime = Date.now();
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'touchend',
+      (e) => {
+        if (!state.snapEnabled || !visibleMovies.length || anyOverlayOpen()) return;
+        if (!e.changedTouches.length) return;
+        if (e.target.closest('.mobile-mode-strip, .filter-bar, .web-modal, .quiz-modal, .passport-modal')) return;
+        const dy = touchStartY - e.changedTouches[0].clientY;
+        const dx = Math.abs(touchStartX - e.changedTouches[0].clientX);
+        const dt = Date.now() - touchStartTime;
+        if (dt < 450 && Math.abs(dy) >= 54 && Math.abs(dy) > dx * 1.4) {
+          const now = Date.now();
+          if (now >= wheelLockUntil) {
+            wheelLockUntil = now + 540;
+            stepByDelta(dy > 0 ? 1 : -1);
+          }
+        }
+      },
+      { passive: true }
+    );
+
     els.resetProgressBtn.addEventListener('click', () => {
       if (!state.watchedIds.size) return;
       state.watchedIds.clear();
@@ -1241,7 +1952,7 @@
       renderReel();
     });
 
-    // Global delegated clicks for Reel scenes, Scrubber, Chain Pills, Story Web, Drawer & Guide Modal
+    // Global delegated clicks
     document.addEventListener('click', (e) => {
       const scrub = e.target.closest('[data-scrub-id]');
       if (scrub) {
@@ -1261,6 +1972,17 @@
         return;
       }
 
+      const toggleRecap = e.target.closest('[data-toggle-recap]');
+      if (toggleRecap) {
+        const movieId = toggleRecap.getAttribute('data-toggle-recap');
+        if (state.openRecapIds.has(movieId)) state.openRecapIds.delete(movieId);
+        else state.openRecapIds.add(movieId);
+        const prevY = window.scrollY;
+        renderReel();
+        window.scrollTo(0, prevY);
+        return;
+      }
+
       const webArcBtn = e.target.closest('[data-web-arc]');
       if (webArcBtn) {
         state.webArc = webArcBtn.getAttribute('data-web-arc');
@@ -1271,7 +1993,7 @@
       const webNode = e.target.closest('[data-web-node]');
       if (webNode) {
         const clickedId = webNode.getAttribute('data-web-node');
-        const clickedMovie = movieById.get(clickedId);
+        const clickedMovie = entryById.get(clickedId);
         state.webSelectedId = clickedId;
         if (state.webArc !== 'all' && clickedMovie && !clickedMovie.arcs.includes(state.webArc)) {
           state.webArc = 'all';
@@ -1298,7 +2020,7 @@
         const clipIdx = Number(selectClip.getAttribute('data-clip-idx'));
         state.activeClipByMovie.set(movieId, clipIdx);
         if (state.playingMovieId === movieId) {
-          const movie = movieById.get(movieId);
+          const movie = entryById.get(movieId);
           state.playingVideoId = movie?.clips?.[clipIdx]?.videoId || null;
         }
         refreshSceneMedia(movieId);
@@ -1329,7 +2051,7 @@
       const drawerJump = e.target.closest('[data-drawer-jump]');
       if (drawerJump) {
         const targetId = drawerJump.getAttribute('data-drawer-jump');
-        closeDossier(true);
+        closeAllOverlays();
         scrollToMovie(targetId);
         return;
       }
@@ -1339,7 +2061,7 @@
         const hero = drawerHero.getAttribute('data-drawer-hero');
         state.heroFilter = hero;
         els.heroFilterSelect.value = hero;
-        closeDossier(true);
+        closeAllOverlays();
         renderReel();
         if (visibleMovies[0]) scrollToMovie(visibleMovies[0].id);
         return;
@@ -1348,20 +2070,18 @@
       const stoneJump = e.target.closest('[data-stone-jump]');
       if (stoneJump) {
         const targetId = stoneJump.getAttribute('data-stone-jump');
-        closeGuideModal(true);
+        closeAllOverlays();
         scrollToMovie(targetId);
       }
     });
 
-    // Keyboard stepping: Down/PageDown/Space/J -> Next movie; Up/PageUp/Shift+Space/K -> Previous movie
+    // Keyboard stepping
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
       if (e.key === 'Escape') {
-        closeDossier(true);
-        closeGuideModal(true);
-        closeWebModal(true);
+        closeAllOverlays();
         if (els.filterBar.classList.contains('is-open')) els.toggleFilterBtn.click();
         return;
       }
@@ -1398,5 +2118,5 @@
   // Bootstrap
   initStaticControls();
   bindEvents();
-  renderReel();
+  applyInitialUrlParams();
 })();
