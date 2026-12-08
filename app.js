@@ -21,6 +21,7 @@
   const BRIDGE_ENTRIES = typeof MCU_BRIDGES !== 'undefined' ? MCU_BRIDGES : [];
   const CROSSOVERS_LIST = typeof GUEST_HERO_CROSSOVERS !== 'undefined' ? GUEST_HERO_CROSSOVERS : [];
   const BTS_MAP = typeof MCU_BTS !== 'undefined' ? MCU_BTS : {};
+  const BTS_EXTRA_MAP = typeof MCU_BTS_EXTRA !== 'undefined' ? MCU_BTS_EXTRA : {};
   const ALL_ENTRIES = [...ENRICHED_FILMS, ...BRIDGE_ENTRIES];
   const entryById = new Map(ALL_ENTRIES.map((m) => [m.id, m]));
 
@@ -44,6 +45,7 @@
     webCrossoverHero: 'all',
     openRecapIds: new Set(),
     cardTabByMovie: new Map(), // movieId -> 'story' | 'bts'
+    btsCatByMovie: new Map(), // movieId -> 'all' | 'incident' | 'stunt' | 'cast' | 'money'
     activeClipByMovie: new Map(),
     playingMovieId: null,
     playingVideoId: null,
@@ -853,8 +855,70 @@
   /* ------------------------------------------------------------------------
      BEHIND THE SCENES ARCHIVE PANE & INLINE SMOOTH CARD TAB SWITCHER
      ------------------------------------------------------------------------ */
+  const BTS_CAT_META = {
+    incident: { label: '⚡ On-Set Incident', short: '⚡ Incidents', cls: 'is-incident' },
+    stunt: { label: '🎬 Stunt, VFX & Craft', short: '🎬 Stunts/VFX', cls: 'is-stunt' },
+    cast: { label: '🎭 Cast & Improv', short: '🎭 Cast', cls: 'is-cast' },
+    money: { label: '💰 Money & Records', short: '💰 Records', cls: 'is-money' }
+  };
+
   function isMovieUpcoming(movie) {
     return movie.id === 'avengers-doomsday' || movie.id === 'avengers-secret-wars';
+  }
+
+  function getMovieBtsFacts(movieId) {
+    const bts = BTS_MAP[movieId];
+    if (!bts) return { facts: [], hasSpoilerGate: false };
+
+    const extra = Array.isArray(BTS_EXTRA_MAP[movieId]) ? BTS_EXTRA_MAP[movieId] : [];
+    const facts = [
+      {
+        cat: 'incident',
+        title: 'Wild On-Set Incident',
+        text: !state.loreMode && bts.spoilerSafeIncident ? bts.spoilerSafeIncident : bts.incident,
+        hasSpoiler: Boolean(bts.spoilerSafeIncident)
+      },
+      {
+        cat: 'stunt',
+        title: 'Mind-Blowing Production Secret',
+        text: !state.loreMode && bts.spoilerSafeMindBlower ? bts.spoilerSafeMindBlower : bts.mindBlower,
+        hasSpoiler: Boolean(bts.spoilerSafeMindBlower)
+      },
+      {
+        cat: 'money',
+        title: 'Record & Cultural Legacy',
+        text: bts.legacy,
+        hasSpoiler: false
+      },
+      ...extra.map((item) => ({
+        cat: item.cat || 'stunt',
+        title: item.title,
+        text: !state.loreMode && item.safe ? item.safe : item.text,
+        hasSpoiler: Boolean(item.safe)
+      }))
+    ];
+
+    const hasSpoilerGate = facts.some((f) => f.hasSpoiler);
+    return { facts, hasSpoilerGate };
+  }
+
+  function renderBtsFactCardsHtml(facts) {
+    const total = facts.length;
+    return facts
+      .map((fact, idx) => {
+        const meta = BTS_CAT_META[fact.cat] || BTS_CAT_META.stunt;
+        return `
+          <div class="bts-fact-card ${meta.cls}">
+            <div class="bts-fact-head">
+              <span class="bts-fact-label">${meta.label}</span>
+              <span class="bts-fact-num">${padSeq(idx + 1)} / ${padSeq(total)}</span>
+            </div>
+            <div class="bts-fact-title">${escapeHtml(fact.title)}</div>
+            <p class="bts-fact-text">${escapeHtml(fact.text)}</p>
+          </div>
+        `;
+      })
+      .join('');
   }
 
   function renderSceneBtsHtml(movie) {
@@ -863,9 +927,15 @@
 
     const upcoming = isMovieUpcoming(movie);
     const isSeries = Boolean(movie.isBridge && bts.boxOffice === 'Disney+ Original');
-    const hasSpoilerGate = Boolean(bts.spoilerSafeIncident || bts.spoilerSafeMindBlower);
-    const incidentText = !state.loreMode && bts.spoilerSafeIncident ? bts.spoilerSafeIncident : bts.incident;
-    const mindBlowerText = !state.loreMode && bts.spoilerSafeMindBlower ? bts.spoilerSafeMindBlower : bts.mindBlower;
+    const { facts: allFacts, hasSpoilerGate } = getMovieBtsFacts(movie.id);
+    const activeCat = state.btsCatByMovie.get(movie.id) || 'all';
+
+    const catCounts = { incident: 0, stunt: 0, cast: 0, money: 0 };
+    allFacts.forEach((f) => {
+      if (catCounts[f.cat] !== undefined) catCounts[f.cat] += 1;
+    });
+
+    const filteredFacts = activeCat === 'all' ? allFacts : allFacts.filter((f) => f.cat === activeCat);
 
     const boxOfficeCaption = isSeries
       ? 'Streaming platform'
@@ -903,20 +973,44 @@
 
     const spoilerShieldHtml =
       hasSpoilerGate && !state.loreMode
-        ? `<button type="button" class="bts-spoiler-chip" data-bts-enable-lore="true" title="Switch to Fan Lore to unlock the full uncensored behind-the-scenes twist">🛡 Spoiler-safe BTS · Unlock full twist ✦</button>`
+        ? `<button type="button" class="bts-spoiler-chip" data-bts-enable-lore="true" title="Switch to Fan Lore to unlock uncensored behind-the-scenes twists">🛡 Spoiler-safe · Unlock twists ✦</button>`
         : '';
 
     const disneyLabel = upcoming
-      ? 'Disney+ Marvel Hub'
-      : movie.isBridge
-        ? 'Watch on Disney+'
-        : 'Watch on Disney+';
+      ? 'Disney+ Hub'
+      : 'Disney+';
+
+    const catPillsHtml = [
+      { key: 'all', label: `All (${allFacts.length})` },
+      { key: 'incident', label: `⚡ Incidents (${catCounts.incident})` },
+      { key: 'stunt', label: `🎬 Stunts/VFX (${catCounts.stunt})` },
+      { key: 'cast', label: `🎭 Cast (${catCounts.cast})` },
+      { key: 'money', label: `💰 Records (${catCounts.money})` }
+    ]
+      .filter((c) => c.key === 'all' || catCounts[c.key] > 0)
+      .map(
+        (c) => `
+          <button
+            type="button"
+            class="bts-cat-pill ${activeCat === c.key ? 'is-active' : ''}"
+            data-bts-cat="${c.key}"
+            data-bts-movie="${movie.id}"
+            aria-pressed="${activeCat === c.key}"
+          >${c.label}</button>
+        `
+      )
+      .join('');
+
+    const scrollCueHtml =
+      filteredFacts.length > 2
+        ? `<button type="button" class="bts-scroll-cue-btn" data-bts-scroll-next="${movie.id}" title="Scroll through all ${filteredFacts.length} behind-the-scenes facts">↓ Scroll · ${filteredFacts.length} Facts</button>`
+        : '';
 
     return `
       <div class="scene-bts-grid">
         <div class="bts-left">
           <div class="bts-header-block">
-            <span class="bts-kicker">BEHIND THE SCENES · PRODUCTION VAULT</span>
+            <span class="bts-kicker">BEHIND THE SCENES · ${allFacts.length} ARCHIVAL FACTS</span>
             <h3 class="scene-title bts-title">${escapeHtml(movie.title)}</h3>
           </div>
 
@@ -958,26 +1052,61 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"></path></svg>
               ${disneyLabel}
             </a>
+            <button type="button" class="bts-vault-btn" data-open-bts-dossier="${movie.id}" title="Read all ${allFacts.length} facts in the full-height Vault Drawer">
+              Full Vault ↗
+            </button>
             ${spoilerShieldHtml}
           </div>
         </div>
 
         <div class="bts-right">
-          <div class="bts-fact-card is-incident">
-            <div class="bts-fact-label">⚡ Wild On-Set Incident</div>
-            <p class="bts-fact-text">${escapeHtml(incidentText)}</p>
+          <div class="bts-feed-bar" role="group" aria-label="Filter behind the scenes facts">
+            ${catPillsHtml}
           </div>
-          <div class="bts-fact-card is-secret">
-            <div class="bts-fact-label">✦ Mind-Blowing Production Secret</div>
-            <p class="bts-fact-text">${escapeHtml(mindBlowerText)}</p>
-          </div>
-          <div class="bts-fact-card is-legacy">
-            <div class="bts-fact-label">◈ Record &amp; Cultural Legacy</div>
-            <p class="bts-fact-text">${escapeHtml(bts.legacy)}</p>
+          <div class="bts-scroll-shell">
+            <div class="bts-facts-scroll" data-bts-scroll="${movie.id}" tabindex="0" aria-label="${escapeHtml(movie.title)} behind the scenes facts list">
+              ${renderBtsFactCardsHtml(filteredFacts)}
+            </div>
+            ${scrollCueHtml}
           </div>
         </div>
       </div>
     `;
+  }
+
+  function setBtsCategory(movieId, cat) {
+    state.btsCatByMovie.set(movieId, cat);
+    const sceneEl = document.getElementById(`scene-${movieId}`);
+    if (!sceneEl) return;
+
+    const { facts: allFacts } = getMovieBtsFacts(movieId);
+    const filteredFacts = cat === 'all' ? allFacts : allFacts.filter((f) => f.cat === cat);
+
+    sceneEl.querySelectorAll('.bts-cat-pill[data-bts-cat]').forEach((btn) => {
+      const on = btn.getAttribute('data-bts-cat') === cat;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+
+    const scrollBox = sceneEl.querySelector('.bts-facts-scroll');
+    if (scrollBox) {
+      scrollBox.innerHTML = renderBtsFactCardsHtml(filteredFacts);
+      scrollBox.scrollTop = 0;
+      scrollBox.classList.remove('is-bts-filter-flash');
+      void scrollBox.offsetWidth;
+      scrollBox.classList.add('is-bts-filter-flash');
+    }
+
+    const cueBtn = sceneEl.querySelector('.bts-scroll-cue-btn');
+    if (cueBtn) {
+      if (filteredFacts.length <= 2) {
+        cueBtn.hidden = true;
+      } else {
+        cueBtn.hidden = false;
+        cueBtn.classList.remove('is-at-bottom');
+        cueBtn.textContent = `↓ Scroll · ${filteredFacts.length} Facts`;
+      }
+    }
   }
 
   function setCardTab(movieId, tabName) {
@@ -1127,6 +1256,7 @@
       const isUpcoming = isMovieUpcoming(movie);
       const isRecapOpen = state.openRecapIds.has(movie.id);
       const hasBts = Boolean(BTS_MAP[movie.id]);
+      const btsFactCount = hasBts ? 3 + (Array.isArray(BTS_EXTRA_MAP[movie.id]) ? BTS_EXTRA_MAP[movie.id].length : 0) : 0;
       const activeCardTab = hasBts && state.cardTabByMovie.get(movie.id) === 'bts' ? 'bts' : 'story';
       const disneyLabel = isUpcoming
         ? 'Disney+ Marvel Hub'
@@ -1191,9 +1321,9 @@
               data-card-tab="bts"
               data-card-movie="${movie.id}"
               aria-selected="${activeCardTab === 'bts'}"
-              title="Budget, worldwide box office, wild on-set incidents & mind-blowing facts"
+              title="Budget, worldwide box office & ${btsFactCount} mind-blowing behind-the-scenes facts"
             >
-              <span class="bts-tab-spark" aria-hidden="true">✦</span> Behind the Scenes
+              <span class="bts-tab-spark" aria-hidden="true">✦</span> Behind the Scenes <span class="bts-tab-count">${btsFactCount}</span>
             </button>
           </div>
         `
@@ -1577,7 +1707,7 @@
     el.setAttribute('aria-hidden', 'false');
   }
 
-  function openDossier(movieId) {
+  function openDossier(movieId, focusBts = false) {
     const movie = visibleMovies.find((m) => m.id === movieId) || entryById.get(movieId);
     if (!movie) return;
 
@@ -1671,6 +1801,42 @@
       `
       : '';
 
+    const btsInfo = BTS_MAP[movie.id];
+    const { facts: dossierBtsFacts, hasSpoilerGate: dossierBtsSpoiler } = getMovieBtsFacts(movie.id);
+    const dossierBtsHtml =
+      btsInfo && dossierBtsFacts.length
+        ? `
+          <div id="dossierBtsSection">
+            <p class="drawer-section-label">✦ Complete Behind the Scenes Vault (${dossierBtsFacts.length} Verified Facts)</p>
+            <div class="bts-stats-grid" style="margin-bottom:0.65rem;">
+              <div class="bts-stat-tile">
+                <span class="bts-stat-label">Budget</span>
+                <strong class="bts-stat-value">${escapeHtml(btsInfo.budget)}</strong>
+              </div>
+              <div class="bts-stat-tile">
+                <span class="bts-stat-label">Box Office</span>
+                <strong class="bts-stat-value">${escapeHtml(btsInfo.boxOffice)}</strong>
+              </div>
+              <div class="bts-stat-tile is-tone-${escapeHtml(btsInfo.roiTone)}">
+                <span class="bts-stat-label">Return</span>
+                <strong class="bts-stat-value">${escapeHtml(btsInfo.returnVal)}</strong>
+              </div>
+            </div>
+            ${
+              dossierBtsSpoiler && !state.loreMode
+                ? `<div class="lore-dossier-card" style="padding:0.55rem 0.8rem;margin-bottom:0.6rem;">
+                    <div><strong>🛡 Newcomer Spoiler-Safe Mode</strong> — Plot-heavy BTS twists are safely phrased below.</div>
+                    <button type="button" class="btn btn-brass btn-sm" id="drawerRevealBtsBtn" style="align-self:flex-start;">✦ Switch to Fan Lore for Uncensored Twists</button>
+                  </div>`
+                : ''
+            }
+            <div class="dossier-bts-list">
+              ${renderBtsFactCardsHtml(dossierBtsFacts)}
+            </div>
+          </div>
+        `
+        : '';
+
     els.drawerBody.innerHTML = `
       <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
         <a href="${movie.disneyUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-disney btn-sm" style="flex:1;">
@@ -1693,6 +1859,8 @@
       </div>
 
       ${loreBlockHtml}
+
+      ${dossierBtsHtml}
 
       <div>
         <p class="drawer-section-label">Story Connections (Click to Glide Along Timeline)</p>
@@ -1725,7 +1893,7 @@
 
     document.getElementById('drawerWatchBtn')?.addEventListener('click', () => {
       toggleWatched(movie.id);
-      openDossier(movie.id);
+      openDossier(movie.id, focusBts);
     });
     document.getElementById('drawerShareMovieBtn')?.addEventListener('click', (e) => {
       const url = `${window.location.origin}${window.location.pathname}?movie=${encodeURIComponent(movie.id)}${state.includeBridges ? '&bridges=1' : ''}`;
@@ -1736,12 +1904,21 @@
       savePrefs();
       syncLoreToggleUI();
       renderReel();
-      openDossier(movie.id);
+      openDossier(movie.id, focusBts);
     };
     document.getElementById('drawerEnableLoreBtn')?.addEventListener('click', enableLoreFromDrawer);
     document.getElementById('drawerRevealGuestsBtn')?.addEventListener('click', enableLoreFromDrawer);
+    document.getElementById('drawerRevealBtsBtn')?.addEventListener('click', enableLoreFromDrawer);
 
     openOverlayEl(els.dossierDrawer);
+    if (focusBts) {
+      requestAnimationFrame(() => {
+        const btsSec = document.getElementById('dossierBtsSection');
+        if (btsSec) btsSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    } else if (els.drawerBody) {
+      els.drawerBody.scrollTop = 0;
+    }
   }
 
   function openGuideModal() {
@@ -2665,6 +2842,8 @@
         if (e.ctrlKey || e.metaKey) return;
         if (anyOverlayOpen()) return;
         if (e.target.closest('.dossier-drawer, .guide-modal, .web-modal, .quiz-modal, .passport-modal, .filter-bar, select, textarea')) return;
+        const btsScroll = e.target.closest('.bts-facts-scroll');
+        if (btsScroll && btsScroll.scrollHeight > btsScroll.clientHeight + 2) return;
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
 
         e.preventDefault();
@@ -2677,6 +2856,22 @@
         stepByDelta(e.deltaY > 0 ? 1 : -1);
       },
       { passive: false }
+    );
+
+    // Update BTS scroll cue button state when scrolling inside a movie's facts feed
+    document.addEventListener(
+      'scroll',
+      (e) => {
+        const scrollEl = e.target;
+        if (!(scrollEl instanceof HTMLElement) || !scrollEl.classList.contains('bts-facts-scroll')) return;
+        const cueBtn = scrollEl.parentElement?.querySelector('.bts-scroll-cue-btn');
+        if (!cueBtn) return;
+        const atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 16;
+        cueBtn.classList.toggle('is-at-bottom', atBottom);
+        const total = scrollEl.querySelectorAll('.bts-fact-card').length;
+        cueBtn.textContent = atBottom ? '↑ Back to #01' : `↓ Scroll · ${total} Facts`;
+      },
+      true
     );
 
     // Silky mobile swipe-up / swipe-down 1-Step gesture polish
@@ -2698,7 +2893,7 @@
       (e) => {
         if (!state.snapEnabled || !visibleMovies.length || anyOverlayOpen()) return;
         if (!e.changedTouches.length) return;
-        if (e.target.closest('.mobile-mode-strip, .filter-bar, .web-modal, .quiz-modal, .passport-modal')) return;
+        if (e.target.closest('.mobile-mode-strip, .filter-bar, .web-modal, .quiz-modal, .passport-modal, .bts-facts-scroll')) return;
         const dy = touchStartY - e.changedTouches[0].clientY;
         const dx = Math.abs(touchStartX - e.changedTouches[0].clientX);
         const dt = Date.now() - touchStartTime;
@@ -2745,6 +2940,34 @@
         const movieId = cardTabBtn.getAttribute('data-card-movie');
         const tabName = cardTabBtn.getAttribute('data-card-tab');
         if (movieId && tabName) setCardTab(movieId, tabName);
+        return;
+      }
+
+      const btsCatBtn = e.target.closest('[data-bts-cat]');
+      if (btsCatBtn) {
+        const movieId = btsCatBtn.getAttribute('data-bts-movie');
+        const cat = btsCatBtn.getAttribute('data-bts-cat');
+        if (movieId && cat) setBtsCategory(movieId, cat);
+        return;
+      }
+
+      const btsScrollNext = e.target.closest('[data-bts-scroll-next]');
+      if (btsScrollNext) {
+        const movieId = btsScrollNext.getAttribute('data-bts-scroll-next');
+        const scrollEl = document.querySelector(`.bts-facts-scroll[data-bts-scroll="${movieId}"]`);
+        if (scrollEl) {
+          const atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 16;
+          scrollEl.scrollTo({
+            top: atBottom ? 0 : scrollEl.scrollTop + 210,
+            behavior: 'smooth'
+          });
+        }
+        return;
+      }
+
+      const openBtsDossier = e.target.closest('[data-open-bts-dossier]');
+      if (openBtsDossier) {
+        openDossier(openBtsDossier.getAttribute('data-open-bts-dossier'), true);
         return;
       }
 
