@@ -1051,15 +1051,15 @@
         if (tip && m) {
           let badge = '';
           if (isActive) {
-            badge = '<span class="tip-color-dot is-now"></span><span class="tip-color-meta">Red · Now viewing</span>';
+            badge = '<span class="tip-color-dot is-now"></span><span class="tip-color-meta">Now viewing</span>';
           } else if (isPrereq) {
-            badge = '<span class="tip-color-dot is-prereq"></span><span class="tip-color-meta">Gold · Builds into this film</span>';
+            badge = '<span class="tip-color-dot is-prereq"></span><span class="tip-color-meta">Builds into this film</span>';
           } else if (isSequel) {
-            badge = '<span class="tip-color-dot is-next"></span><span class="tip-color-meta">Blue · Unlocks next</span>';
+            badge = '<span class="tip-color-dot is-next"></span><span class="tip-color-meta">Unlocks next</span>';
           } else if (state.watchedIds.has(dotId)) {
-            badge = '<span class="tip-color-dot is-watched"></span><span class="tip-color-meta">Green · Watched</span>';
+            badge = '<span class="tip-color-dot is-watched"></span><span class="tip-color-meta">Watched</span>';
           } else if (m.essential) {
-            badge = '<span class="tip-color-meta" style="color:var(--brass);opacity:0.85;">Faint Gold · Essential</span>';
+            badge = '<span class="tip-color-meta" style="color:var(--brass);opacity:0.85;">Essential</span>';
           }
           tip.innerHTML = badge
             ? `${badge}<span class="tip-sep">·</span><span>#${padSeq(m.activeSeq)} ${escapeHtml(m.title)}</span>`
