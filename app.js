@@ -66,17 +66,22 @@
     customModeTab: document.getElementById('customModeTab'),
     mobileCustomTab: document.getElementById('mobileCustomTab'),
     mobileQuizPill: document.getElementById('mobileQuizPill'),
-    mobileModeSelect: document.getElementById('mobileModeSelect'),
-
     loreTabs: Array.from(document.querySelectorAll('.lore-tab[data-lore-mode]')),
     toggleFilterBtn: document.getElementById('toggleFilterBtn'),
     filterBar: document.getElementById('filterBar'),
     movieSearchInput: document.getElementById('movieSearchInput'),
-    heroFilterSelect: document.getElementById('heroFilterSelect'),
+    heroDropdown: document.getElementById('heroDropdown'),
+    heroDropdownBtn: document.getElementById('heroDropdownBtn'),
+    heroDropdownLabel: document.getElementById('heroDropdownLabel'),
+    heroDropdownMenu: document.getElementById('heroDropdownMenu'),
+    heroDropdownSearch: document.getElementById('heroDropdownSearch'),
+    heroDropdownList: document.getElementById('heroDropdownList'),
     phaseFilterRow: document.getElementById('phaseFilterRow'),
     bridgesToggleBtn: document.getElementById('bridgesToggleBtn'),
     unwatchedToggleBtn: document.getElementById('unwatchedToggleBtn'),
     filterSummary: document.getElementById('filterSummary'),
+    filterResetBtn: document.getElementById('filterResetBtn'),
+    closeFilterBtn: document.getElementById('closeFilterBtn'),
 
     openPassportBtn: document.getElementById('openPassportBtn'),
     footerPassportBtn: document.getElementById('footerPassportBtn'),
@@ -441,14 +446,76 @@
   /* ------------------------------------------------------------------------
      STATIC POPULATORS (HERO FILTER & INFINITY STONES MODAL)
      ------------------------------------------------------------------------ */
-  function initStaticControls() {
-    const counts = new Map();
-    ALL_ENTRIES.forEach((m) => m.heroes.forEach((h) => counts.set(h, (counts.get(h) || 0) + 1)));
-    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  let heroOptionsData = [];
 
-    els.heroFilterSelect.innerHTML =
-      `<option value="all">All Superheroes (${sorted.length})</option>` +
-      sorted.map(([h, c]) => `<option value="${escapeHtml(h)}">${escapeHtml(h)} (${c})</option>`).join('');
+  function syncHeroDropdownUI() {
+    if (!els.heroDropdown || !els.heroDropdownLabel) return;
+    const active = state.heroFilter !== 'all';
+    els.heroDropdown.classList.toggle('has-value', active);
+    if (active) {
+      const entry = heroOptionsData.find(([h]) => h === state.heroFilter);
+      els.heroDropdownLabel.textContent = entry ? `${entry[0]} (${entry[1]})` : state.heroFilter;
+    } else {
+      els.heroDropdownLabel.textContent = `All Superheroes (${heroOptionsData.length})`;
+    }
+    renderHeroDropdownList(els.heroDropdownSearch ? els.heroDropdownSearch.value : '');
+  }
+
+  function renderHeroDropdownList(query = '') {
+    if (!els.heroDropdownList) return;
+    const q = query.trim().toLowerCase();
+    const filtered = q ? heroOptionsData.filter(([h]) => h.toLowerCase().includes(q)) : heroOptionsData;
+
+    const rows = [];
+    if (!q) {
+      const isAll = state.heroFilter === 'all';
+      rows.push(`
+        <button type="button" role="option" class="custom-select-option ${isAll ? 'is-selected' : ''}" data-hero-option="all" aria-selected="${isAll}">
+          <span class="custom-option-name"><span class="custom-option-check">${isAll ? '✓' : ''}</span>All Superheroes</span>
+          <span class="custom-option-count">${heroOptionsData.length}</span>
+        </button>
+      `);
+    }
+
+    filtered.forEach(([h, c]) => {
+      const isSel = state.heroFilter === h;
+      rows.push(`
+        <button type="button" role="option" class="custom-select-option ${isSel ? 'is-selected' : ''}" data-hero-option="${escapeHtml(h)}" aria-selected="${isSel}">
+          <span class="custom-option-name"><span class="custom-option-check">${isSel ? '✓' : ''}</span>${escapeHtml(h)}</span>
+          <span class="custom-option-count">${c}</span>
+        </button>
+      `);
+    });
+
+    els.heroDropdownList.innerHTML = rows.length
+      ? rows.join('')
+      : '<div class="custom-select-empty">No superhero matches your search</div>';
+  }
+
+  function rebuildHeroOptions() {
+    const counts = new Map();
+    getOrderedBaseList().forEach((m) => m.heroes.forEach((h) => counts.set(h, (counts.get(h) || 0) + 1)));
+    heroOptionsData = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }
+
+  function setHeroDropdownOpen(open) {
+    if (!els.heroDropdown || !els.heroDropdownMenu || !els.heroDropdownBtn) return;
+    els.heroDropdown.classList.toggle('is-open', open);
+    els.heroDropdownBtn.setAttribute('aria-expanded', String(open));
+    els.heroDropdownMenu.hidden = !open;
+    if (open) {
+      rebuildHeroOptions();
+      if (els.heroDropdownSearch) {
+        els.heroDropdownSearch.value = '';
+      }
+      syncHeroDropdownUI();
+      requestAnimationFrame(() => els.heroDropdownSearch?.focus());
+    }
+  }
+
+  function initStaticControls() {
+    rebuildHeroOptions();
+    syncHeroDropdownUI();
 
     els.stonesModalGrid.innerHTML = INFINITY_STONES.map(
       (s) => `
@@ -778,6 +845,14 @@
   function renderReel() {
     visibleMovies = getFilteredMovies();
     els.filterSummary.textContent = `${visibleMovies.length} title${visibleMovies.length === 1 ? '' : 's'}`;
+    if (els.filterResetBtn) {
+      const hasActiveFilter =
+        state.phaseFilter !== 'all' ||
+        state.heroFilter !== 'all' ||
+        Boolean(state.searchQuery.trim()) ||
+        state.unwatchedOnly;
+      els.filterResetBtn.hidden = !hasActiveFilter;
+    }
     updateProgressUI();
     renderScrubber();
 
@@ -1916,7 +1991,6 @@
     state.playingVideoId = null;
 
     syncMainTabsUI(false);
-    if (els.mobileModeSelect) els.mobileModeSelect.value = mode;
     if (shouldRender) renderReel();
   }
 
@@ -1960,7 +2034,8 @@
     state.searchQuery = '';
     state.unwatchedOnly = false;
     els.movieSearchInput.value = '';
-    els.heroFilterSelect.value = 'all';
+    syncHeroDropdownUI();
+    setHeroDropdownOpen(false);
     els.unwatchedToggleBtn.classList.remove('is-active');
     els.unwatchedToggleBtn.setAttribute('aria-pressed', 'false');
     els.phaseFilterRow.querySelectorAll('.phase-chip').forEach((c) => {
@@ -2081,10 +2156,6 @@
       els.mobileWebPill.addEventListener('click', () => openWebModal());
     }
 
-    els.mobileModeSelect.addEventListener('change', (e) => {
-      onModeClick(e.target.value);
-    });
-
     let loreFadeTimer = null;
     const setLoreMode = (isFan) => {
       const next = Boolean(isFan);
@@ -2147,22 +2218,55 @@
       });
     }
 
-    els.toggleFilterBtn.addEventListener('click', () => {
-      const open = els.filterBar.classList.toggle('is-open');
+    const setFilterBarOpen = (open) => {
+      els.filterBar.classList.toggle('is-open', open);
       els.toggleFilterBtn.classList.toggle('is-active', open);
       els.toggleFilterBtn.setAttribute('aria-expanded', String(open));
       els.filterBar.setAttribute('aria-hidden', String(!open));
+      if (!open) setHeroDropdownOpen(false);
+    };
+
+    els.toggleFilterBtn.addEventListener('click', () => {
+      setFilterBarOpen(!els.filterBar.classList.contains('is-open'));
     });
+
+    if (els.closeFilterBtn) {
+      els.closeFilterBtn.addEventListener('click', () => setFilterBarOpen(false));
+    }
+
+    if (els.filterResetBtn) {
+      els.filterResetBtn.addEventListener('click', () => resetFilters(true));
+    }
 
     els.movieSearchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       renderReel();
     });
 
-    els.heroFilterSelect.addEventListener('change', (e) => {
-      state.heroFilter = e.target.value;
-      renderReel();
-    });
+    if (els.heroDropdownBtn) {
+      els.heroDropdownBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setHeroDropdownOpen(!els.heroDropdown.classList.contains('is-open'));
+      });
+    }
+
+    if (els.heroDropdownSearch) {
+      els.heroDropdownSearch.addEventListener('input', (e) => {
+        renderHeroDropdownList(e.target.value);
+      });
+    }
+
+    if (els.heroDropdownList) {
+      els.heroDropdownList.addEventListener('click', (e) => {
+        const opt = e.target.closest('[data-hero-option]');
+        if (!opt) return;
+        state.heroFilter = opt.getAttribute('data-hero-option');
+        syncHeroDropdownUI();
+        setHeroDropdownOpen(false);
+        renderReel();
+        if (visibleMovies[0]) scrollToMovie(visibleMovies[0].id);
+      });
+    }
 
     els.phaseFilterRow.addEventListener('click', (e) => {
       const chip = e.target.closest('[data-phase]');
@@ -2535,7 +2639,7 @@
       if (drawerHero) {
         const hero = drawerHero.getAttribute('data-drawer-hero');
         state.heroFilter = hero;
-        els.heroFilterSelect.value = hero;
+        syncHeroDropdownUI();
         closeAllOverlays();
         renderReel();
         if (visibleMovies[0]) scrollToMovie(visibleMovies[0].id);
@@ -2547,19 +2651,28 @@
         const targetId = stoneJump.getAttribute('data-stone-jump');
         closeAllOverlays();
         scrollToMovie(targetId);
+        return;
+      }
+
+      if (els.heroDropdown && els.heroDropdown.classList.contains('is-open') && !e.target.closest('#heroDropdown')) {
+        setHeroDropdownOpen(false);
       }
     });
 
     // Keyboard stepping
     document.addEventListener('keydown', (e) => {
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
       if (e.key === 'Escape') {
+        if (els.heroDropdown && els.heroDropdown.classList.contains('is-open')) {
+          setHeroDropdownOpen(false);
+          return;
+        }
         closeAllOverlays();
         if (els.filterBar.classList.contains('is-open')) els.toggleFilterBtn.click();
         return;
       }
+
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
       if (anyOverlayOpen()) return;
 

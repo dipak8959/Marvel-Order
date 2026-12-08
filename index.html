@@ -176,27 +176,54 @@
   <!-- COLLAPSIBLE CLEAN FILTER BAR -->
   <div class="filter-bar" id="filterBar" aria-hidden="true">
     <div class="filter-bar-inner">
-      <label for="movieSearchInput" class="sr-only">Search Marvel movies</label>
-      <input
-        type="search"
-        id="movieSearchInput"
-        class="search-input"
-        placeholder="Search movie, hero, year..."
-        autocomplete="off"
-      />
+      <div class="filter-search-wrap">
+        <svg class="filter-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <label for="movieSearchInput" class="sr-only">Search Marvel movies</label>
+        <input
+          type="search"
+          id="movieSearchInput"
+          class="search-input"
+          placeholder="Search movie, hero, year..."
+          autocomplete="off"
+        />
+      </div>
 
-      <label for="mobileModeSelect" class="sr-only">Watch order</label>
-      <select id="mobileModeSelect" class="select-control">
-        <option value="release">Release Order (Starter)</option>
-        <option value="chronological">Chronological Timeline (1942+)</option>
-        <option value="essential">Fast-Track (26 Essentials)</option>
-        <option value="custom">My Custom Watch Path</option>
-      </select>
+      <!-- CUSTOM FROSTED-GLASS SUPERHERO DROPDOWN MENU -->
+      <div class="custom-select" id="heroDropdown">
+        <button
+          type="button"
+          class="custom-select-trigger"
+          id="heroDropdownBtn"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-controls="heroDropdownMenu"
+        >
+          <span class="custom-select-label" id="heroDropdownLabel">All Superheroes</span>
+          <svg class="custom-select-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
 
-      <label for="heroFilterSelect" class="sr-only">Filter by superhero</label>
-      <select id="heroFilterSelect" class="select-control">
-        <option value="all">All Superheroes</option>
-      </select>
+        <div class="custom-select-menu" id="heroDropdownMenu" role="listbox" aria-label="Filter by superhero" hidden>
+          <div class="custom-select-search-wrap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="heroDropdownSearch"
+              class="custom-select-search"
+              placeholder="Find superhero..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="custom-select-list" id="heroDropdownList"></div>
+        </div>
+      </div>
 
       <div class="phase-filter-row" id="phaseFilterRow" role="group" aria-label="Filter by Phase">
         <button type="button" class="phase-chip is-active" data-phase="all">All</button>
@@ -208,12 +235,19 @@
         <button type="button" class="phase-chip" data-phase="6">P6</button>
       </div>
 
-      <button type="button" class="phase-chip" id="bridgesToggleBtn" aria-pressed="false" title="Weave 8 essential Disney+ series & legacy multiverse bridges into the timeline">
-        +8 Bridges
-      </button>
-      <button type="button" class="phase-chip" id="unwatchedToggleBtn" aria-pressed="false">Unwatched Only</button>
-      <button type="button" class="phase-chip" id="openGuideBtn">60s Guide</button>
-      <span class="filter-summary" id="filterSummary">40 films</span>
+      <div class="filter-toggle-group">
+        <button type="button" class="phase-chip" id="bridgesToggleBtn" aria-pressed="false" title="Weave 8 essential Disney+ series & legacy multiverse bridges into the timeline">
+          +8 Bridges
+        </button>
+        <button type="button" class="phase-chip" id="unwatchedToggleBtn" aria-pressed="false">Unwatched</button>
+        <button type="button" class="phase-chip" id="openGuideBtn">60s Guide</button>
+      </div>
+
+      <div class="filter-right-meta">
+        <span class="filter-summary" id="filterSummary">40 titles</span>
+        <button type="button" class="filter-reset-btn" id="filterResetBtn" hidden>Clear</button>
+        <button type="button" class="filter-close-btn" id="closeFilterBtn" aria-label="Close filter bar" title="Close filter bar">✕</button>
+      </div>
     </div>
   </div>
 
