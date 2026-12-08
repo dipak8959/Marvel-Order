@@ -4746,8 +4746,8 @@ a,
   /* Smooth 60fps blur-free spotlight focus depth on touch mobiles & tablets */
   .reel-scene {
     min-height: auto;
-    padding-top: 0.75rem;
-    padding-bottom: 1.05rem;
+    padding-top: 1.35rem;
+    padding-bottom: 1.9rem;
     scroll-snap-align: none;
   }
 
@@ -4836,7 +4836,7 @@ a,
   }
 
   .reel-chapter-divider {
-    margin: 1.15rem 0 0.65rem;
+    margin: 1.65rem 0 0.9rem;
   }
 
   .reel-chapter-title {

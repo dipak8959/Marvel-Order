@@ -1694,7 +1694,8 @@
 
     if (isCompactViewport()) {
       const topbarH = document.querySelector('.topbar')?.offsetHeight || 104;
-      const top = targetEl.getBoundingClientRect().top + window.scrollY - topbarH - 12;
+      const targetCard = targetEl.querySelector('.reel-scene-card') || targetEl;
+      const top = targetCard.getBoundingClientRect().top + window.scrollY - topbarH - 10;
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     } else {
       targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
