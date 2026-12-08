@@ -417,10 +417,18 @@
   >
     <div class="drawer-header">
       <div>
-        <div class="drawer-kicker">How Every Marvel Movie Connects</div>
+        <div class="drawer-kicker">How Every Marvel Movie &amp; Hero Connects</div>
         <h2 class="drawer-title" id="webModalTitle">Universe Story Web</h2>
       </div>
       <div class="web-header-controls">
+        <div class="web-view-tabs" role="tablist" aria-label="Story Web view">
+          <button type="button" role="tab" class="web-view-tab is-active" data-web-tab="map" aria-selected="true">
+            Story Map
+          </button>
+          <button type="button" role="tab" class="web-view-tab" data-web-tab="crossovers" aria-selected="false">
+            ⚡ Hero Crossovers
+          </button>
+        </div>
         <button
           type="button"
           class="nav-pill-btn lore-toggle-btn"
@@ -429,46 +437,64 @@
           title="Switch Story Web explanations between Spoiler-Free Newcomer mode and deep Fan Lore"
         >
           <span class="lore-dot" aria-hidden="true"></span>
-          <span id="webLoreToggleLabel">Newcomer · Spoiler-Free</span>
+          <span id="webLoreToggleLabel">🛡 Newcomer · Spoiler-Free</span>
         </button>
         <button type="button" class="close-circle-btn" id="closeWebBtn" aria-label="Close Story Web">✕</button>
       </div>
     </div>
 
-    <div class="web-toolbar">
-      <div class="web-arc-pills" id="webArcPills" role="group" aria-label="Filter storyline threads"></div>
-      <div class="web-legend">
-        <span class="web-legend-item"><span class="web-arc-dot" style="background:#D9A441"></span>Builds On</span>
-        <span class="web-legend-item"><span class="web-arc-dot" style="background:#D62828"></span>Selected</span>
-        <span class="web-legend-item"><span class="web-arc-dot" style="background:#38BDF8"></span>Unlocks Next</span>
-      </div>
-    </div>
-
-    <div class="web-stage-wrap">
-      <div class="web-canvas-scroller" id="webScroller">
-        <svg class="web-svg" id="webSvg" role="img" aria-label="Interactive Marvel movie connections graph"></svg>
-      </div>
-
-      <!-- LIVE ON-VISUALIZATION CONNECTION EXPLANATION CALLOUT -->
-      <div class="web-canvas-explain" id="webCanvasExplain" role="status" aria-live="polite">
-        <div class="web-explain-head">
-          <span class="web-explain-pill" id="webExplainPill">CONNECTION</span>
-          <strong class="web-explain-pair" id="webExplainPair">Click any glowing line or movie to see how they connect</strong>
-          <span class="web-explain-mode" id="webExplainMode">🛡 Spoiler-Free</span>
+    <!-- VIEW 1: STORY CONNECTIONS CONSTELLATION MAP -->
+    <div class="web-pane" id="webMapPane">
+      <div class="web-toolbar">
+        <div class="web-arc-pills" id="webArcPills" role="group" aria-label="Filter storyline threads"></div>
+        <div class="web-legend">
+          <span class="web-legend-item"><span class="web-arc-dot" style="background:#D9A441"></span>Builds On</span>
+          <span class="web-legend-item"><span class="web-arc-dot" style="background:#D62828"></span>Selected</span>
+          <span class="web-legend-item"><span class="web-arc-dot" style="background:#38BDF8"></span>Unlocks Next</span>
         </div>
-        <p class="web-explain-text" id="webExplainText">Hover or click any curved connection line to read why these two stories link together.</p>
+      </div>
+
+      <div class="web-stage-wrap">
+        <div class="web-canvas-scroller" id="webScroller">
+          <svg class="web-svg" id="webSvg" role="img" aria-label="Interactive Marvel movie connections graph"></svg>
+        </div>
+
+        <!-- LIVE ON-VISUALIZATION CONNECTION EXPLANATION CALLOUT -->
+        <div class="web-canvas-explain" id="webCanvasExplain" role="status" aria-live="polite">
+          <div class="web-explain-head">
+            <span class="web-explain-pill" id="webExplainPill">CONNECTION</span>
+            <strong class="web-explain-pair" id="webExplainPair">Click any glowing line or movie to see how they connect</strong>
+            <span class="web-explain-mode" id="webExplainMode">🛡 Spoiler-Free</span>
+          </div>
+          <p class="web-explain-text" id="webExplainText">Hover or click any curved connection line to read why these two stories link together.</p>
+        </div>
+      </div>
+
+      <div class="web-inspector" id="webInspector">
+        <div class="web-inspector-info">
+          <div class="web-inspector-title" id="webInspTitle">Click any movie node to trace its story chain</div>
+          <div class="web-inspector-link" id="webInspLink">Hover or click any connection below to spotlight its arc on the map.</div>
+          <div class="web-conn-chips" id="webConnChips" aria-label="Connected movies"></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="webJumpTimelineBtn">
+          Glide to Film in Timeline →
+        </button>
       </div>
     </div>
 
-    <div class="web-inspector" id="webInspector">
-      <div class="web-inspector-info">
-        <div class="web-inspector-title" id="webInspTitle">Click any movie node to trace its story chain</div>
-        <div class="web-inspector-link" id="webInspLink">Hover or click any connection below to spotlight its arc on the map.</div>
-        <div class="web-conn-chips" id="webConnChips" aria-label="Connected movies"></div>
+    <!-- VIEW 2: HERO CROSSOVERS EXPLORER (WHO APPEARED IN WHOSE MOVIE & WHY) -->
+    <div class="web-pane web-crossovers-pane" id="webCrossoversPane" hidden>
+      <div class="web-toolbar">
+        <div class="web-arc-pills" id="webCrossoverHeroPills" role="group" aria-label="Filter crossovers by superhero"></div>
+        <div class="crossover-count-meta" id="webCrossoverMeta">24 crossovers</div>
       </div>
-      <button type="button" class="btn btn-primary btn-sm" id="webJumpTimelineBtn">
-        Glide to Film in Timeline →
-      </button>
+      <div class="crossover-scroll-body">
+        <div class="crossover-shield-bar" id="webCrossoverShieldBar" hidden>
+          <span id="webCrossoverShieldText"></span>
+          <button type="button" class="context-pill-btn is-accent" id="webCrossoverRevealBtn">✦ Switch to Fan Lore to Reveal</button>
+        </div>
+        <div class="crossover-grid" id="webCrossoverGrid"></div>
+      </div>
     </div>
   </section>
 

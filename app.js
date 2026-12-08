@@ -19,6 +19,7 @@
   });
 
   const BRIDGE_ENTRIES = typeof MCU_BRIDGES !== 'undefined' ? MCU_BRIDGES : [];
+  const CROSSOVERS_LIST = typeof GUEST_HERO_CROSSOVERS !== 'undefined' ? GUEST_HERO_CROSSOVERS : [];
   const ALL_ENTRIES = [...ENRICHED_FILMS, ...BRIDGE_ENTRIES];
   const entryById = new Map(ALL_ENTRIES.map((m) => [m.id, m]));
 
@@ -35,8 +36,11 @@
     unwatchedOnly: false,
     snapEnabled: true,
     focusedId: null,
+    webTab: 'map', // 'map' | 'crossovers'
     webArc: 'all',
     webSelectedId: null,
+    webActiveEdgeKey: null,
+    webCrossoverHero: 'all',
     openRecapIds: new Set(),
     activeClipByMovie: new Map(),
     playingMovieId: null,
@@ -127,6 +131,15 @@
 
     webModal: document.getElementById('webModal'),
     closeWebBtn: document.getElementById('closeWebBtn'),
+    webViewTabs: Array.from(document.querySelectorAll('.web-view-tab[data-web-tab]')),
+    webMapPane: document.getElementById('webMapPane'),
+    webCrossoversPane: document.getElementById('webCrossoversPane'),
+    webCrossoverHeroPills: document.getElementById('webCrossoverHeroPills'),
+    webCrossoverMeta: document.getElementById('webCrossoverMeta'),
+    webCrossoverShieldBar: document.getElementById('webCrossoverShieldBar'),
+    webCrossoverShieldText: document.getElementById('webCrossoverShieldText'),
+    webCrossoverRevealBtn: document.getElementById('webCrossoverRevealBtn'),
+    webCrossoverGrid: document.getElementById('webCrossoverGrid'),
     webLoreToggleBtn: document.getElementById('webLoreToggleBtn'),
     webLoreToggleLabel: document.getElementById('webLoreToggleLabel'),
     webArcPills: document.getElementById('webArcPills'),
@@ -832,6 +845,14 @@
           `
           : '';
 
+      const movieCrossovers = CROSSOVERS_LIST.filter(
+        (c) => c.movieId === movie.id && (state.loreMode || !c.spoiler)
+      );
+      const guestNames = movieCrossovers.slice(0, 2).map((c) => c.hero.split(' (')[0]);
+      const guestTagHtml = guestNames.length
+        ? `<button type="button" class="scene-tag is-guest" data-open-dossier="${movie.id}" title="Click to see why guest superheroes appear in ${escapeHtml(movie.title)}">⚡ Guest: ${escapeHtml(guestNames.join(' · '))}${movieCrossovers.length > 2 ? ` +${movieCrossovers.length - 2}` : ''}</button>`
+        : '';
+
       parts.push(`
         <article
           class="reel-scene ${idx === 0 ? 'is-focused' : ''}"
@@ -864,6 +885,7 @@
               <div class="scene-tags">
                 <span class="scene-tag">${formatRuntime(movie.runtimeMin)}</span>
                 <span class="scene-tag is-artifact">★ ${escapeHtml(movie.artifact)}</span>
+                ${guestTagHtml}
               </div>
 
               <div class="scene-actions">
@@ -1250,6 +1272,44 @@
         `
       : '';
 
+    const allMovieGuests = CROSSOVERS_LIST.filter((c) => c.movieId === movie.id);
+    const shownGuests = allMovieGuests.filter((c) => state.loreMode || !c.spoiler);
+    const hiddenGuestsCount = allMovieGuests.length - shownGuests.length;
+    const guestCrossoversHtml = allMovieGuests.length
+      ? `
+        <div>
+          <p class="drawer-section-label">⚡ Guest Superheroes &amp; Crossovers (Who Appeared &amp; Why)</p>
+          <div class="dossier-crossover-list">
+            ${shownGuests
+              .map((g) => {
+                const roleCls = g.role === 'Surprise Cameo' || g.role === 'Post-Credits' ? 'is-cameo' : g.role === 'Crossover Guest' ? 'is-guest' : '';
+                return `
+                  <div class="dossier-crossover-item">
+                    <div class="crossover-card-top">
+                      <div>
+                        <div class="crossover-hero-name">${escapeHtml(g.hero)}</div>
+                        <div class="crossover-hero-home">From ${escapeHtml(g.home)}</div>
+                      </div>
+                      <span class="crossover-role-badge ${roleCls}">${escapeHtml(g.role)}</span>
+                    </div>
+                    <p>${escapeHtml(state.loreMode ? g.loreWhy : g.safeWhy)}</p>
+                  </div>
+                `;
+              })
+              .join('')}
+            ${
+              hiddenGuestsCount > 0
+                ? `<div class="lore-dossier-card" style="padding:0.65rem 0.85rem;">
+                    <div><strong>🛡 ${hiddenGuestsCount} Surprise Superhero ${hiddenGuestsCount === 1 ? 'Cameo' : 'Cameos'} Hidden</strong> — Protected in Newcomer mode so we don’t spoil secret appearances.</div>
+                    <button type="button" class="btn btn-brass btn-sm" id="drawerRevealGuestsBtn" style="align-self:flex-start;">✦ Switch to Fan Lore to Reveal</button>
+                  </div>`
+                : ''
+            }
+          </div>
+        </div>
+      `
+      : '';
+
     els.drawerBody.innerHTML = `
       <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
         <a href="${movie.disneyUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-disney btn-sm" style="flex:1;">
@@ -1264,6 +1324,8 @@
       </div>
 
       ${recapHtml}
+
+      ${guestCrossoversHtml}
 
       <div class="post-credit-alert">
         <strong>Post-Credit Alert:</strong> ${escapeHtml(movie.postCredits)}
@@ -1308,13 +1370,15 @@
       const url = `${window.location.origin}${window.location.pathname}?movie=${encodeURIComponent(movie.id)}${state.includeBridges ? '&bridges=1' : ''}`;
       copyToClipboard(url, e.currentTarget, 'Share Film');
     });
-    document.getElementById('drawerEnableLoreBtn')?.addEventListener('click', () => {
+    const enableLoreFromDrawer = () => {
       state.loreMode = true;
       savePrefs();
       syncLoreToggleUI();
       renderReel();
       openDossier(movie.id);
-    });
+    };
+    document.getElementById('drawerEnableLoreBtn')?.addEventListener('click', enableLoreFromDrawer);
+    document.getElementById('drawerRevealGuestsBtn')?.addEventListener('click', enableLoreFromDrawer);
 
     openOverlayEl(els.dossierDrawer);
   }
@@ -1454,14 +1518,104 @@
     els.webExplainText.textContent = getEdgeExplanation(fromM, toM);
   }
 
+  const CROSSOVER_HERO_FILTERS = [
+    { id: 'all', label: 'All Crossovers', match: () => true },
+    { id: 'iron-man', label: 'Iron Man', match: (c) => /iron man|tony|happy/i.test(c.hero) },
+    { id: 'nick-fury', label: 'Nick Fury', match: (c) => /nick fury/i.test(c.hero) },
+    { id: 'black-widow', label: 'Black Widow', match: (c) => /black widow|yelena/i.test(c.hero) },
+    { id: 'hulk', label: 'Hulk', match: (c) => /hulk|banner/i.test(c.hero) },
+    { id: 'cap', label: 'Cap & Bucky', match: (c) => /captain america|bucky|falcon/i.test(c.hero) },
+    { id: 'strange', label: 'Doctor Strange', match: (c) => /strange|wong/i.test(c.hero) },
+    { id: 'spider-man', label: 'Spider-Man', match: (c) => /spider-man|spider-men|daredevil/i.test(c.hero) },
+    { id: 'xmen', label: 'X-Men & Multiverse', match: (c) => /wolverine|professor x|beast|blade|gambit|fantastic|scarlet/i.test(c.hero + ' ' + c.home) }
+  ];
+
+  function setWebTab(tab) {
+    state.webTab = tab === 'crossovers' ? 'crossovers' : 'map';
+    els.webViewTabs.forEach((b) => {
+      const on = b.getAttribute('data-web-tab') === state.webTab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    if (els.webMapPane) els.webMapPane.hidden = state.webTab !== 'map';
+    if (els.webCrossoversPane) els.webCrossoversPane.hidden = state.webTab !== 'crossovers';
+    if (state.webTab === 'crossovers') {
+      renderWebCrossovers();
+    } else {
+      renderStoryWeb(false);
+    }
+  }
+
+  function renderWebCrossovers() {
+    if (!els.webCrossoverGrid) return;
+
+    els.webCrossoverHeroPills.innerHTML = CROSSOVER_HERO_FILTERS.map((f) => {
+      const active = state.webCrossoverHero === f.id ? 'is-active' : '';
+      return `<button type="button" class="web-arc-btn ${active}" data-crossover-hero="${f.id}">${escapeHtml(f.label)}</button>`;
+    }).join('');
+
+    const filterObj = CROSSOVER_HERO_FILTERS.find((f) => f.id === state.webCrossoverHero) || CROSSOVER_HERO_FILTERS[0];
+    const matchedAll = CROSSOVERS_LIST.filter((c) => filterObj.match(c));
+    const visible = matchedAll.filter((c) => state.loreMode || !c.spoiler);
+    const hiddenCount = matchedAll.length - visible.length;
+
+    els.webCrossoverMeta.textContent = `${visible.length} crossover${visible.length === 1 ? '' : 's'}${state.loreMode ? ' · All Secrets Shown' : ' · Spoiler-Free'}`;
+
+    if (hiddenCount > 0 && !state.loreMode) {
+      els.webCrossoverShieldBar.hidden = false;
+      els.webCrossoverShieldText.textContent = `🛡 ${hiddenCount} surprise superhero cameo${hiddenCount === 1 ? '' : 's'} & post-credit guest${hiddenCount === 1 ? '' : 's'} hidden in Newcomer mode.`;
+    } else {
+      els.webCrossoverShieldBar.hidden = true;
+    }
+
+    const seqMap = new Map(getOrderedBaseList().map((m) => [m.id, m.activeSeq]));
+
+    els.webCrossoverGrid.innerHTML = visible
+      .map((c) => {
+        const movie = entryById.get(c.movieId);
+        if (!movie) return '';
+        const seq = seqMap.get(movie.id) || Math.round(movie.releaseOrder);
+        const roleCls =
+          c.role === 'Surprise Cameo' || c.role === 'Post-Credits'
+            ? 'is-cameo'
+            : c.role === 'Crossover Guest'
+              ? 'is-guest'
+              : '';
+        const whyText = state.loreMode ? c.loreWhy : c.safeWhy;
+
+        return `
+          <article class="crossover-card">
+            <div class="crossover-card-top">
+              <div>
+                <div class="crossover-hero-name">${escapeHtml(c.hero)}</div>
+                <div class="crossover-hero-home">From ${escapeHtml(c.home)}</div>
+              </div>
+              <span class="crossover-role-badge ${roleCls}">${escapeHtml(c.role)}</span>
+            </div>
+            <div class="crossover-in-film">Appears in #${padSeq(seq)} ${escapeHtml(movie.title)} (${movie.releaseYear})</div>
+            <p class="crossover-why">${escapeHtml(whyText)}</p>
+            <div class="crossover-card-foot">
+              <span class="crossover-hero-home">Phase ${movie.phase} · ${escapeHtml(movie.saga)}</span>
+              <button type="button" class="crossover-jump-btn" data-crossover-jump="${movie.id}">Glide to Film →</button>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
   function openWebModal(targetMovieId) {
     const chosenId = typeof targetMovieId === 'string' && entryById.has(targetMovieId) ? targetMovieId : null;
     state.webSelectedId = chosenId || state.focusedId || (visibleMovies[0] && visibleMovies[0].id) || 'iron-man';
     state.webActiveEdgeKey = null;
-    if (chosenId) state.webArc = 'all';
+    if (chosenId) {
+      state.webArc = 'all';
+      state.webTab = 'map';
+    }
     syncLoreToggleUI();
     openOverlayEl(els.webModal);
-    renderStoryWeb(true);
+    setWebTab(state.webTab);
+    if (state.webTab === 'map') renderStoryWeb(true);
   }
 
   function renderStoryWeb(centerSelected = false) {
@@ -1870,12 +2024,18 @@
         if (idx !== -1) currentStepIdx = idx;
       }
       if (els.webModal.classList.contains('is-open')) {
-        renderStoryWeb(false);
+        if (state.webTab === 'crossovers') renderWebCrossovers();
+        else renderStoryWeb(false);
       }
     };
 
     els.loreToggleBtn.addEventListener('click', toggleLoreMode);
     if (els.webLoreToggleBtn) els.webLoreToggleBtn.addEventListener('click', toggleLoreMode);
+    if (els.webCrossoverRevealBtn) {
+      els.webCrossoverRevealBtn.addEventListener('click', () => {
+        if (!state.loreMode) toggleLoreMode();
+      });
+    }
 
     // Hovering any glowing SVG connection line or connection chip spotlights it & updates the on-canvas explanation
     els.webSvg.addEventListener('mouseover', (e) => {
@@ -2046,7 +2206,7 @@
     els.webModal.addEventListener(
       'wheel',
       (e) => {
-        if (!e.target.closest('#webScroller')) {
+        if (!e.target.closest('#webScroller, .crossover-scroll-body')) {
           e.preventDefault();
         }
       },
@@ -2155,6 +2315,27 @@
         const prevY = window.scrollY;
         renderReel();
         window.scrollTo(0, prevY);
+        return;
+      }
+
+      const webTabBtn = e.target.closest('[data-web-tab]');
+      if (webTabBtn) {
+        setWebTab(webTabBtn.getAttribute('data-web-tab'));
+        return;
+      }
+
+      const crossoverHeroBtn = e.target.closest('[data-crossover-hero]');
+      if (crossoverHeroBtn) {
+        state.webCrossoverHero = crossoverHeroBtn.getAttribute('data-crossover-hero');
+        renderWebCrossovers();
+        return;
+      }
+
+      const crossoverJump = e.target.closest('[data-crossover-jump]');
+      if (crossoverJump) {
+        const targetId = crossoverJump.getAttribute('data-crossover-jump');
+        closeAllOverlays();
+        scrollToMovie(targetId);
         return;
       }
 

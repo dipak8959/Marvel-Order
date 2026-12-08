@@ -1022,3 +1022,362 @@ const STORY_EDGE_NOTES = {
     lore: 'Doomsday’s cataclysmic incursions shatter surviving realities into Battleworld for Secret Wars.'
   }
 };
+
+
+/* --------------------------------------------------------------------------
+   HERO CROSSOVERS & GUEST APPEARANCES (WHO APPEARED IN WHOSE MOVIE & WHY)
+   Respects Newcomer (Spoiler-Free) vs. Fan Lore (reveals secret cameos).
+   -------------------------------------------------------------------------- */
+const GUEST_HERO_CROSSOVERS = [
+  {
+    movieId: 'iron-man',
+    hero: 'Nick Fury',
+    home: 'S.H.I.E.L.D. / Avengers',
+    role: 'Post-Credits',
+    spoiler: false,
+    safeWhy: 'Steps out of the shadows after the credits to tell Tony Stark he isn’t the only hero in the world.',
+    loreWhy: 'Samuel L. Jackson’s iconic post-credits debut recruits Tony into the "Avengers Initiative," linking every Marvel movie into one shared universe.'
+  },
+  {
+    movieId: 'incredible-hulk',
+    hero: 'Iron Man (Tony Stark)',
+    home: 'Iron Man',
+    role: 'Post-Credits',
+    spoiler: true,
+    safeWhy: 'Stops by in the final scene to discuss an unusual team being quietly assembled.',
+    loreWhy: 'Tony Stark walks into a bar to tell General Ross they are "putting a team together" — the MCU’s very first hero-to-hero movie crossover.'
+  },
+  {
+    movieId: 'iron-man-2',
+    hero: 'Black Widow (Natasha Romanoff)',
+    home: 'S.H.I.E.L.D. / Avengers',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Works undercover at Stark Industries to evaluate whether Tony Stark is fit to join a larger hero team.',
+    loreWhy: 'Nick Fury plants Natasha as "Natalie Rushman" to monitor Tony’s palladium poisoning and assess him for the Avengers Initiative.'
+  },
+  {
+    movieId: 'iron-man-2',
+    hero: 'Nick Fury',
+    home: 'S.H.I.E.L.D. / Avengers',
+    role: 'Crossover Guest',
+    spoiler: false,
+    safeWhy: 'Intervenes personally to stabilize Tony and hand him key files from his father Howard Stark’s past.',
+    loreWhy: 'Gives Tony Howard Stark’s 1974 Stark Expo box — leading Tony to synthesize a brand-new element modeled on the Tesseract.'
+  },
+  {
+    movieId: 'thor',
+    hero: 'Hawkeye (Clint Barton)',
+    home: 'Avengers',
+    role: 'Surprise Cameo',
+    spoiler: false,
+    safeWhy: 'Stationed as S.H.I.E.L.D.’s sharp-eyed sniper guarding the mysterious hammer crater in New Mexico.',
+    loreWhy: 'Jeremy Renner’s uncredited MCU debut! Perched above Mjolnir with a bow, Clint watches Thor infiltrate the S.H.I.E.L.D. perimeter.'
+  },
+  {
+    movieId: 'iron-man-3',
+    hero: 'Hulk (Bruce Banner)',
+    home: 'The Incredible Hulk / Avengers',
+    role: 'Post-Credits',
+    spoiler: true,
+    safeWhy: 'Shows up after the credits listening to Tony Stark recount his entire story.',
+    loreWhy: 'The entire movie’s voiceover turns out to be Tony venting to Bruce Banner like a therapist — only for Bruce to admit he fell asleep in the elevator.'
+  },
+  {
+    movieId: 'thor-2',
+    hero: 'Captain America (Steve Rogers)',
+    home: 'Captain America',
+    role: 'Surprise Cameo',
+    spoiler: true,
+    safeWhy: 'Makes a brief, hilarious surprise appearance during a walk through Asgard.',
+    loreWhy: 'Chris Evans filmed a cameo as Loki mischievously shapeshifting into Captain America to tease Thor about his Earth friends.'
+  },
+  {
+    movieId: 'captain-america-2',
+    hero: 'Black Widow (Natasha Romanoff)',
+    home: 'Iron Man 2 / Avengers',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Teams up with Steve Rogers as a fellow S.H.I.E.L.D. operative when their agency comes under threat.',
+    loreWhy: 'After Nick Fury is ambushed, Natasha goes on the run with Steve to expose Hydra’s infiltration of S.H.I.E.L.D. and leaks all intelligence files.'
+  },
+  {
+    movieId: 'captain-america-2',
+    hero: 'Nick Fury',
+    home: 'S.H.I.E.L.D. / Avengers',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Leads S.H.I.E.L.D. alongside Steve until a dangerous conspiracy forces him underground.',
+    loreWhy: 'Fakes his own death after the Winter Soldier ambush so he can help Steve, Natasha, and Sam dismantle Project Insight.'
+  },
+  {
+    movieId: 'ant-man',
+    hero: 'Falcon (Sam Wilson)',
+    home: 'Captain America',
+    role: 'Crossover Guest',
+    spoiler: false,
+    safeWhy: 'Crosses paths with Scott Lang when Scott attempts a daring heist at the Avengers’ new headquarters.',
+    loreWhy: 'Scott shrinks into Sam’s suit to steal a signal decoy — impressing Sam so much that Sam recruits Ant-Man for Captain America in Civil War.'
+  },
+  {
+    movieId: 'ant-man',
+    hero: 'Captain America & Bucky Barnes',
+    home: 'Captain America',
+    role: 'Post-Credits',
+    spoiler: true,
+    safeWhy: 'Appear in a tense post-credits preview teasing Captain America’s next dilemma.',
+    loreWhy: 'A literal clip from Captain America: Civil War where Steve and Sam corner Bucky and Sam says "I know a guy" — meaning Ant-Man!'
+  },
+  {
+    movieId: 'captain-america-3',
+    hero: 'Iron Man (Tony Stark)',
+    home: 'Iron Man',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Stands on the opposite side of Steve Rogers when world governments push for strict oversight of superheroes.',
+    loreWhy: 'Guilt-ridden after Ultron, Tony backs the Sokovia Accords — until Zemo exposes Bucky’s Hydra-forced murder of Tony’s parents, triggering an unforgettable duel.'
+  },
+  {
+    movieId: 'captain-america-3',
+    hero: 'Spider-Man (Peter Parker)',
+    home: 'Spider-Man',
+    role: 'Crossover Guest',
+    spoiler: false,
+    safeWhy: 'Recruited straight from Queens by Tony Stark to help tip the scales during a clash of heroes.',
+    loreWhy: 'Tom Holland’s electrifying MCU debut! Tony gifts Peter an upgraded Stark suit and flies him to Germany to web up Captain America’s shield.'
+  },
+  {
+    movieId: 'captain-america-3',
+    hero: 'Black Panther (T’Challa)',
+    home: 'Black Panther',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Enters the conflict pursuing justice after a devastating tragedy strikes Wakanda’s royal family.',
+    loreWhy: 'Chadwick Boseman debuts as T’Challa hunting Bucky for King T’Chaka’s bombing — before learning Zemo is the true culprit and offering Bucky refuge in Wakanda.'
+  },
+  {
+    movieId: 'captain-america-3',
+    hero: 'Ant-Man, Black Widow, Hawkeye, Scarlet Witch & Vision',
+    home: 'Avengers / Ant-Man',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Every major Earth-based Avenger takes a side in the historic airport showdown.',
+    loreWhy: 'Essentially "Avengers 2.5": Sam brings in Scott Lang (debuting Giant-Man!), while Wanda and Vision’s budding romance is tested on opposing sides.'
+  },
+  {
+    movieId: 'doctor-strange',
+    hero: 'Thor',
+    home: 'Thor',
+    role: 'Post-Credits',
+    spoiler: true,
+    safeWhy: 'Visits the Sanctum Sanctorum after the credits asking Earth’s newest sorcerer for help finding family.',
+    loreWhy: 'Thor sips a magically refilling mug of beer while Strange agrees to help him locate Odin in Norway — directly opening Thor: Ragnarok.'
+  },
+  {
+    movieId: 'spider-man-1',
+    hero: 'Iron Man (Tony Stark)',
+    home: 'Iron Man',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Acts as Peter Parker’s impatient mentor after recruiting him in Civil War, trying to keep the teen safe.',
+    loreWhy: 'Monitors Peter via Happy Hogan, rescues him from the split Staten Island Ferry, confiscates his suit to teach humility, and later offers him an Avengers spot.'
+  },
+  {
+    movieId: 'spider-man-1',
+    hero: 'Captain America (Steve Rogers)',
+    home: 'Captain America',
+    role: 'Surprise Cameo',
+    spoiler: false,
+    safeWhy: 'Appears on school TV screens giving hilariously earnest gym-class and detention safety videos.',
+    loreWhy: 'Even though Steve is a fugitive after Civil War, Midtown High still plays his old pre-recorded PSAs — including the iconic post-credits "patience" joke.'
+  },
+  {
+    movieId: 'thor-3',
+    hero: 'Hulk (Bruce Banner)',
+    home: 'The Incredible Hulk / Avengers',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Turns out to be the reigning gladiator champion on an alien junk planet where Thor crash-lands.',
+    loreWhy: 'Solves the mystery of where Hulk’s Quinjet flew after Age of Ultron — Bruce has been stuck as Hulk for two years fighting in the Grandmaster’s Sakaar arena.'
+  },
+  {
+    movieId: 'thor-3',
+    hero: 'Doctor Strange',
+    home: 'Doctor Strange',
+    role: 'Crossover Guest',
+    spoiler: false,
+    safeWhy: 'Intercepts Loki in New York and opens a mystic portal to help Thor track down Odin.',
+    loreWhy: 'Drops Loki into a 30-minute endless fall before teleporting Thor and Loki straight to Norway to meet Odin before Hela breaks free.'
+  },
+  {
+    movieId: 'black-panther',
+    hero: 'Bucky Barnes (Winter Soldier)',
+    home: 'Captain America',
+    role: 'Post-Credits',
+    spoiler: true,
+    safeWhy: 'Appears in a peaceful post-credits scene recovering safely in Wakanda.',
+    loreWhy: 'Shuri cures Bucky’s Hydra brainwashing in Wakanda, where local kids lovingly nickname him "White Wolf" right before Infinity War.'
+  },
+  {
+    movieId: 'captain-marvel',
+    hero: 'Nick Fury',
+    home: 'S.H.I.E.L.D. / Avengers',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'A younger 1995 Nick Fury teams up with Carol Danvers during his very first encounter with cosmic powers.',
+    loreWhy: 'Explains how Fury lost his eye (to Goose the Flerken!), why he keeps the space pager, and how Carol’s callsign "Avenger" inspired the Avengers Initiative.'
+  },
+  {
+    movieId: 'captain-marvel',
+    hero: 'Captain America, Black Widow, Hulk & War Machine',
+    home: 'Avengers',
+    role: 'Post-Credits',
+    spoiler: true,
+    safeWhy: 'Appear in a dramatic mid-credits scene answering a decades-old distress beacon.',
+    loreWhy: 'At Avengers HQ right after Thanos’s Snap, Carol Danvers suddenly materializes behind Steve and Natasha asking "Where’s Fury?" — launching Endgame.'
+  },
+  {
+    movieId: 'spider-man-2',
+    hero: 'Nick Fury',
+    home: 'S.H.I.E.L.D. / Avengers',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Hijacks Peter Parker’s European school trip to recruit Spider-Man against massive elemental creatures.',
+    loreWhy: 'Post-credits twist: it was actually Skrull ally Talos shapeshifting as Fury while the real Nick Fury commands a Skrull space station (S.A.B.E.R.).'
+  },
+  {
+    movieId: 'shang-chi',
+    hero: 'Wong',
+    home: 'Doctor Strange',
+    role: 'Crossover Guest',
+    spoiler: false,
+    safeWhy: 'Crosses paths with Shang-Chi and later investigates the ancient origin of the Ten Rings.',
+    loreWhy: 'Spars with Abomination in Macau’s underground fight club, then portals Shang-Chi and Katy to Kamar-Taj to analyze the Rings’ cosmic beacon.'
+  },
+  {
+    movieId: 'shang-chi',
+    hero: 'Hulk (Bruce Banner) & Captain Marvel',
+    home: 'Avengers / Captain Marvel',
+    role: 'Post-Credits',
+    spoiler: true,
+    safeWhy: 'Join Wong via hologram after the credits to welcome Shang-Chi into the wider hero community.',
+    loreWhy: 'Bruce (back in human form with a healed arm!) and Carol confirm the Ten Rings aren’t Wakandan, Kree, or Chitauri — and are broadcasting a signal into deep space.'
+  },
+  {
+    movieId: 'spider-man-3',
+    hero: 'Doctor Strange',
+    home: 'Doctor Strange',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Tries to help Peter Parker restore his secret identity with a spell — accidentally cracking open reality.',
+    loreWhy: 'Strange’s interrupted Rune of Kof-Kol pulls villains and visitors from alternate universes into Earth-616, forcing a heartbreaking final spell.'
+  },
+  {
+    movieId: 'spider-man-3',
+    hero: 'Daredevil (Matt Murdock)',
+    home: 'Daredevil',
+    role: 'Surprise Cameo',
+    spoiler: true,
+    safeWhy: 'Steps in as Peter Parker’s sharp-reflexed legal defense attorney in New York.',
+    loreWhy: 'Charlie Cox makes his roaring MCU film debut catching a brick thrown through Aunt May’s window with the deadpan line "I’m a really good lawyer."'
+  },
+  {
+    movieId: 'spider-man-3',
+    hero: 'Tobey Maguire & Andrew Garfield’s Spider-Men',
+    home: 'Legacy Multiverse Spider-Man',
+    role: 'Surprise Cameo',
+    spoiler: true,
+    safeWhy: 'Step through mystic portals to stand beside Tom Holland’s Peter Parker when he needs hope most.',
+    loreWhy: 'Three generations of cinema Spider-Men unite to cure Green Goblin, Doc Ock, Electro, Sandman, and Lizard — giving Andrew’s Peter redemption by saving MJ.'
+  },
+  {
+    movieId: 'doctor-strange-2',
+    hero: 'Scarlet Witch (Wanda Maximoff)',
+    home: 'Avengers / WandaVision',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Doctor Strange seeks out Wanda for her unmatched expertise in chaos magic and the Multiverse.',
+    loreWhy: 'Corrupted by the Darkhold after WandaVision, Wanda hunts multiverse-jumper America Chavez to reunite with her children on another Earth.'
+  },
+  {
+    movieId: 'doctor-strange-2',
+    hero: 'Professor X, Mr. Fantastic & Captain Carter',
+    home: 'X-Men / Fantastic Four / What If…?',
+    role: 'Surprise Cameo',
+    spoiler: true,
+    safeWhy: 'Members of an alternate universe’s secret hero council who judge Strange’s multiversal trespass.',
+    loreWhy: 'Earth-838’s Illuminati brings Patrick Stewart’s Professor X, John Krasinski’s Reed Richards, Hayley Atwell’s Captain Carter, Black Bolt, and Maria Rambeau together.'
+  },
+  {
+    movieId: 'thor-4',
+    hero: 'Guardians of the Galaxy',
+    home: 'Guardians of the Galaxy',
+    role: 'Crossover Guest',
+    spoiler: false,
+    safeWhy: 'Open the movie fighting alongside Thor across alien worlds before parting ways on their own mission.',
+    loreWhy: 'Picks up right from Endgame’s finale ("Asgardians of the Galaxy"), with Star-Lord giving Thor heartfelt advice before Thor answers Lady Sif’s distress call.'
+  },
+  {
+    movieId: 'the-marvels',
+    hero: 'Ms. Marvel (Kamala Khan) & Monica Rambeau',
+    home: 'Ms. Marvel / WandaVision',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'A cosmic wormhole entangles their light-based powers with Captain Marvel, swapping them whenever they fight.',
+    loreWhy: 'Unites Carol Danvers with her biggest superfan Kamala Khan and Maria Rambeau’s grown-up daughter Monica from 1995’s Captain Marvel.'
+  },
+  {
+    movieId: 'the-marvels',
+    hero: 'Beast (X-Men) & Kate Bishop (Hawkeye)',
+    home: 'X-Men / Hawkeye',
+    role: 'Post-Credits',
+    spoiler: true,
+    safeWhy: 'Two jaw-dropping closing teasers link the cosmic Marvels to both Earth’s young heroes and another universe.',
+    loreWhy: 'Kamala recruits Kate Bishop to start the Young Avengers, while Monica wakes up in an alternate reality being examined by Kelsey Grammer’s Beast!'
+  },
+  {
+    movieId: 'deadpool-wolverine',
+    hero: 'Wolverine (Hugh Jackman)',
+    home: 'X-Men',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Deadpool scours the Multiverse to find a reluctant Logan who can help save his dying home timeline.',
+    loreWhy: 'Deadpool recruits the "worst Wolverine" across the Multiverse to replace his universe’s fallen Anchor Being — putting Hugh Jackman in the classic yellow suit at last.'
+  },
+  {
+    movieId: 'deadpool-wolverine',
+    hero: 'Happy Hogan',
+    home: 'Iron Man / Spider-Man',
+    role: 'Crossover Guest',
+    spoiler: false,
+    safeWhy: 'Interviews Wade Wilson during Wade’s hilarious attempt to join the main Earth-616 Avengers.',
+    loreWhy: 'Jon Favreau returns in 2018 Earth-616 politely rejecting Deadpool’s Avengers job application inside Avengers Compound.'
+  },
+  {
+    movieId: 'deadpool-wolverine',
+    hero: 'Blade, Elektra, Gambit & Johnny Storm',
+    home: 'Legacy Fox / Marvel Cinema',
+    role: 'Surprise Cameo',
+    spoiler: true,
+    safeWhy: 'Forgotten resistance fighters stranded in a multiversal wasteland who team up with Deadpool and Wolverine.',
+    loreWhy: 'Wesley Snipes (Blade), Jennifer Garner (Elektra), Channing Tatum (Gambit), X-23, and Chris Evans (back as 2005’s Human Torch!) storm Cassandra Nova’s base.'
+  },
+  {
+    movieId: 'captain-america-4',
+    hero: 'Bucky Barnes (Winter Soldier)',
+    home: 'Captain America / Thunderbolts*',
+    role: 'Surprise Cameo',
+    spoiler: true,
+    safeWhy: 'Drops in to support his best friend Sam Wilson during Sam’s toughest test as Captain America.',
+    loreWhy: 'Now running for Congress ahead of Thunderbolts*, Bucky reminds Sam why Steve Rogers trusted him with the shield without needing Super Soldier Serum.'
+  },
+  {
+    movieId: 'thunderbolts',
+    hero: 'Bucky Barnes, Yelena Belova & Ghost',
+    home: 'Captain America / Black Widow / Ant-Man',
+    role: 'Co-Star',
+    spoiler: false,
+    safeWhy: 'Misfits and former adversaries from four different Marvel franchises are forced to survive a shadow-ops trap together.',
+    loreWhy: 'Crosses Black Widow (Yelena, Red Guardian, Taskmaster), Falcon & Winter Soldier (Bucky, U.S. Agent), and Ant-Man 2 (Ghost) into one unlikely Avengers-adjacent squad.'
+  }
+];
