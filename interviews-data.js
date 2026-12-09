@@ -557,3 +557,366 @@ const MCU_CAST_INTERVIEWS = [
     spoiler: false
   }
 ];
+
+/* ==========================================================================
+   MARVEL ORDER — Strictly Verified Disney & Marvel Studio Makers Interviews
+   SCOPE: Highly praised real-life interviews with Disney & Marvel Studios
+   executives, MCU directors, screenwriters, showrunners, casting directors,
+   composers, costume designers, and VFX supervisors unpacking how Marvel
+   movies & series are conceived, story-crafted, cast, scored, and built.
+   ZERO trailers, fan edits, movie clips, or third-party commentary channels.
+   ========================================================================== */
+
+const MCU_MAKER_INTERVIEWS = [
+  // ---- MARVEL & DISNEY EXECUTIVES ----
+  {
+    id: 'maker-feige-favreau-im15',
+    person: 'Kevin Feige & Jon Favreau',
+    roleTitle: 'President of Marvel Studios & Iron Man Director',
+    roleGroup: 'Marvel & Disney Execs',
+    outlet: 'Marvel Entertainment',
+    year: 2023,
+    videoId: '-bx4O7Ub1GY',
+    title: 'Iron Man: 15 Years Later with Kevin Feige and Jon Favreau',
+    topic: 'Marvel Studios’ chief architect and the director who launched the MCU reflect candidly on betting the studio’s future on 2008’s Iron Man, fighting to cast Robert Downey Jr., and improvising the post-credits scene that invented the shared cinematic universe.',
+    movieIds: ['iron-man', 'the-avengers'],
+    spoiler: false
+  },
+  {
+    id: 'maker-feige-nyfa',
+    person: 'Kevin Feige',
+    roleTitle: 'President of Marvel Studios',
+    roleGroup: 'Marvel & Disney Execs',
+    outlet: 'New York Film Academy',
+    year: 2019,
+    videoId: 'd_P8V6KPnoc',
+    title: 'Kevin Feige Masterclass: How Marvel Studios Builds & Curates the MCU',
+    topic: 'Celebrated hour-long film school Q&A unpacking Marvel Studios’ story-crafting pipeline, how movie ideas are pitched and curated, building multi-phase character arcs, and balancing comic heritage with theatrical surprises.',
+    movieIds: ['iron-man', 'the-avengers', 'avengers-endgame'],
+    spoiler: false
+  },
+  {
+    id: 'maker-feige-phase6',
+    person: 'Kevin Feige',
+    roleTitle: 'President of Marvel Studios',
+    roleGroup: 'Marvel & Disney Execs',
+    outlet: 'Official Press Interview',
+    year: 2024,
+    videoId: 'I4S0lrIoQ9g',
+    title: 'Kevin Feige on Deadpool & Wolverine, Mutants & Curating Phase 6',
+    topic: 'Feige pulls back the curtain on welcoming R-rated storytelling and X-Men mutants into Marvel Studios, crafting Earth-828 for The Fantastic Four, and steering the Multiverse Saga toward Avengers: Doomsday.',
+    movieIds: ['deadpool-wolverine', 'fantastic-four', 'avengers-doomsday'],
+    spoiler: false
+  },
+  {
+    id: 'maker-iger-marvel-acq',
+    person: 'Bob Iger',
+    roleTitle: 'CEO, The Walt Disney Company',
+    roleGroup: 'Marvel & Disney Execs',
+    outlet: 'Executive Conversation',
+    year: 2021,
+    videoId: 'anCGsxJL5WM',
+    title: 'Disney CEO Bob Iger on Acquiring Marvel & Betting on Branded Storytelling',
+    topic: 'Inside Disney’s landmark 2009 acquisition of Marvel: how Iger spotted Kevin Feige’s creative leadership early, protected Marvel Studios’ independence, and built modern cinema’s biggest storytelling engine.',
+    movieIds: ['iron-man', 'the-avengers'],
+    spoiler: false
+  },
+  {
+    id: 'maker-iger-cnbc-strategy',
+    person: 'Bob Iger',
+    roleTitle: 'CEO, The Walt Disney Company',
+    roleGroup: 'Marvel & Disney Execs',
+    outlet: 'CNBC',
+    year: 2023,
+    videoId: '0njWM4pzmlw',
+    title: 'Bob Iger on Disney+, Marvel Creative Strategy & Refocusing on Craft',
+    topic: 'Candid executive insight from Disney’s CEO explaining why rapid streaming expansion stretched Marvel’s focus—and how Disney recalibrated its slate to champion fewer, higher-craft theatrical and series events.',
+    movieIds: ['bridge-wandavision', 'avengers-doomsday'],
+    spoiler: false
+  },
+  {
+    id: 'maker-winderbaum-marvel-tv',
+    person: 'Brad Winderbaum',
+    roleTitle: 'Head of Marvel Television & Streaming',
+    roleGroup: 'Marvel & Disney Execs',
+    outlet: 'Phase Hero',
+    year: 2024,
+    videoId: 'zEV3tygmOvU',
+    title: 'Brad Winderbaum on Rebuilding Marvel Television: Daredevil, Ironheart & Agatha',
+    topic: 'Marvel’s TV chief breaks down shifting Disney+ originals to traditional showrunners, multi-season arcs, practical soundstages, and tighter creative handoffs between television and feature films.',
+    movieIds: ['bridge-daredevil-born-again', 'bridge-ironheart', 'bridge-agatha'],
+    spoiler: false
+  },
+  {
+    id: 'maker-winderbaum-daredevil',
+    person: 'Brad Winderbaum',
+    roleTitle: 'Head of Marvel Television & Streaming',
+    roleGroup: 'Marvel & Disney Execs',
+    outlet: 'Phase Hero',
+    year: 2025,
+    videoId: 'NSHnO02t1SQ',
+    title: 'Brad Winderbaum on Daredevil: Born Again & Marvel’s New TV Playbook',
+    topic: 'Reveals why Marvel Studios paused and creatively retooled Daredevil: Born Again mid-shoot to honor the original Netflix canon, empower showrunner-led writers’ rooms, and weave street-level stories into the MCU.',
+    movieIds: ['bridge-daredevil-born-again', 'bridge-echo'],
+    spoiler: false
+  },
+
+  // ---- ICONIC MCU DIRECTORS ----
+  {
+    id: 'maker-favreau-directors-chair',
+    person: 'Jon Favreau',
+    roleTitle: 'Director (Iron Man, Iron Man 2)',
+    roleGroup: 'Directors',
+    outlet: 'The Director’s Chair',
+    year: 2016,
+    videoId: '0X_qNapODjE',
+    title: 'The Director’s Chair: Jon Favreau on Creating the Marvel Movie Template with Iron Man',
+    topic: 'Sitting down director-to-director with Robert Rodriguez, Favreau unpacks how he blended indie character comedy, grounded practical craft, and action into the blueprint that defined every Marvel Studios film that followed.',
+    movieIds: ['iron-man', 'iron-man-2'],
+    spoiler: false
+  },
+  {
+    id: 'maker-russos-gq',
+    person: 'Joe & Anthony Russo',
+    roleTitle: 'Directors (Winter Soldier → Doomsday)',
+    roleGroup: 'Directors',
+    outlet: 'GQ',
+    year: 2022,
+    videoId: 'Tc4WIUCbPqk',
+    title: 'The Russo Brothers Break Down Iconic Scenes from Infinity War & Endgame',
+    topic: 'Shot-by-shot directing breakdown covering Winter Soldier’s elevator brawl, Civil War’s airport clash, Thanos’s snap, and choreographing the emotional rhythm of Avengers: Endgame’s portals climax.',
+    movieIds: ['captain-america-2', 'captain-america-3', 'avengers-infinity-war', 'avengers-endgame'],
+    spoiler: true,
+    spoilerLabel: 'Infinity War & Endgame Spoilers'
+  },
+  {
+    id: 'maker-russos-wired',
+    person: 'Joe & Anthony Russo',
+    roleTitle: 'Directors (Avengers: Endgame & Doomsday)',
+    roleGroup: 'Directors',
+    outlet: 'WIRED',
+    year: 2019,
+    videoId: '-7wgC0-xOZE',
+    title: 'The Russo Brothers Answer Avengers: Endgame Filmmaking & Story Questions',
+    topic: 'Direct filmmaking Q&A unpacking how they engineered Endgame’s quantum time-travel logic, directed dozens of A-list heroes on one call sheet, and guarded the script’s biggest twists under lockdown secrecy.',
+    movieIds: ['avengers-endgame', 'avengers-doomsday'],
+    spoiler: true,
+    spoilerLabel: 'Endgame Story Spoilers'
+  },
+  {
+    id: 'maker-russos-collider',
+    person: 'Joe & Anthony Russo',
+    roleTitle: 'Directors (Avengers: Infinity War & Endgame)',
+    roleGroup: 'Directors',
+    outlet: 'Collider Interviews',
+    year: 2019,
+    videoId: '14aWjVaJ6UY',
+    title: 'The Russo Brothers on Crafting Avengers: Endgame’s Final Act & Farewells',
+    topic: 'Unpacks the intense story-room debates behind Tony Stark’s final snap, Steve Rogers’s closing dance, and paying off 22 interconnected films in a single emotional finale.',
+    movieIds: ['avengers-infinity-war', 'avengers-endgame'],
+    spoiler: true,
+    spoilerLabel: 'Endgame Ending Spoilers'
+  },
+  {
+    id: 'maker-coogler-bfi',
+    person: 'Ryan Coogler',
+    roleTitle: 'Director & Co-Writer (Black Panther 1 & 2)',
+    roleGroup: 'Directors',
+    outlet: 'BFI Southbank',
+    year: 2018,
+    videoId: 'yAwS2xBe9Ko',
+    title: 'In Conversation with Black Panther Director Ryan Coogler',
+    topic: 'A celebrated filmmaking talk where Coogler shares how his research trip across Africa shaped Wakanda’s architecture, dialects, and political heart—and why Killmonger was written as T’Challa’s tragic mirror.',
+    movieIds: ['black-panther', 'black-panther-2'],
+    spoiler: false
+  },
+  {
+    id: 'maker-waititi-vf',
+    person: 'Taika Waititi',
+    roleTitle: 'Director (Thor: Ragnarok & Love and Thunder)',
+    roleGroup: 'Directors',
+    outlet: 'Vanity Fair · Notes on a Scene',
+    year: 2017,
+    videoId: '7WahFlp7LKI',
+    title: 'Taika Waititi Breaks Down a Scene from Thor: Ragnarok',
+    topic: 'Frame-by-frame directing breakdown of pitching Marvel with a Led Zeppelin sizzle reel, unleashing Chris Hemsworth’s comedic timing, and reinventing Thor through Jack Kirby’s bold 1960s visual palette.',
+    movieIds: ['thor-3', 'thor-4'],
+    spoiler: false
+  },
+  {
+    id: 'maker-gunn-gq',
+    person: 'James Gunn',
+    roleTitle: 'Writer & Director (Guardians Trilogy)',
+    roleGroup: 'Directors',
+    outlet: 'GQ',
+    year: 2025,
+    videoId: '9TM9UTbOjTY',
+    title: 'James Gunn Breaks Down His Most Iconic Films — Guardians of the Galaxy',
+    topic: 'Explains transforming obscure cosmic misfits into Marvel’s most beloved found family, writing Awesome Mix needle-drops straight into the script, and crafting Rocket’s deeply personal arc in Vol. 3.',
+    movieIds: ['guardians-1', 'guardians-2', 'guardians-3'],
+    spoiler: false
+  },
+  {
+    id: 'maker-gunn-braintrust',
+    person: 'James Gunn',
+    roleTitle: 'Writer & Director (Guardians of the Galaxy)',
+    roleGroup: 'Directors',
+    outlet: 'Director Interview',
+    year: 2014,
+    videoId: 'EkpV2vvCrDc',
+    title: 'James Gunn on Collaborating with Kevin Feige & Marvel’s Creative Process',
+    topic: 'Rare, candid glimpse inside Marvel Studios’ creative braintrust—debating story beats openly with zero ego so a wild space opera led by a raccoon and a walking tree could flourish inside the MCU.',
+    movieIds: ['guardians-1', 'bridge-gotg-holiday'],
+    spoiler: false
+  },
+  {
+    id: 'maker-shakman-f4',
+    person: 'Matt Shakman',
+    roleTitle: 'Director (WandaVision & Fantastic Four)',
+    roleGroup: 'Directors',
+    outlet: 'The Hollywood Reporter',
+    year: 2025,
+    videoId: 'AGyhqm65czs',
+    title: 'Director Matt Shakman on Crafting The Fantastic Four: First Steps’ 1960s World',
+    topic: 'Details jumping from WandaVision’s practical sitcom soundstages to building Earth-828’s retro-futuristic Space Age universe steeped in Stan Lee & Jack Kirby’s original design philosophy.',
+    movieIds: ['fantastic-four', 'bridge-wandavision'],
+    spoiler: false
+  },
+
+  // ---- SCREENWRITERS & SHOWRUNNERS ----
+  {
+    id: 'maker-markus-mcfeely-vf',
+    person: 'Christopher Markus & Stephen McFeely',
+    roleTitle: 'Screenwriters (Cap Trilogy, Infinity War & Endgame)',
+    roleGroup: 'Writers & Showrunners',
+    outlet: 'Vanity Fair',
+    year: 2019,
+    videoId: 'ax1ML6VDXMY',
+    title: 'How To Write a Marvel Movie — Explained by Infinity War & Endgame’s Writers',
+    topic: 'Widely praised screenwriting masterclass dissecting Marvel’s 3-act blueprint, juggling 60+ superheroes without losing emotional stakes, and structuring Thanos as the protagonist of Infinity War.',
+    movieIds: ['captain-america-1', 'captain-america-2', 'captain-america-3', 'avengers-infinity-war', 'avengers-endgame'],
+    spoiler: false
+  },
+  {
+    id: 'maker-markus-mcfeely-drafts',
+    person: 'Christopher Markus & Stephen McFeely',
+    roleTitle: 'Screenwriters (Avengers: Endgame)',
+    roleGroup: 'Writers & Showrunners',
+    outlet: 'Screenwriting Breakdown',
+    year: 2019,
+    videoId: 'Ygzwr0MaUlI',
+    title: 'Avengers: Endgame Writers Reveal Early Script Drafts & Ideas That Were Cut',
+    topic: 'Pulls back the curtain on the writers’ room whiteboard—alternate Time Heist eras, early drafts that didn’t survive test screenings, and how they cracked the exact moment Tony Stark completes his 11-year arc.',
+    movieIds: ['avengers-endgame'],
+    spoiler: true,
+    spoilerLabel: 'Endgame Script Spoilers'
+  },
+  {
+    id: 'maker-schaeffer-wandavision',
+    person: 'Jac Schaeffer',
+    roleTitle: 'Creator & Showrunner (WandaVision, Agatha All Along)',
+    roleGroup: 'Writers & Showrunners',
+    outlet: 'Official Creator Interview',
+    year: 2021,
+    videoId: 'KE5C8Ho9Hqg',
+    title: 'WandaVision Creator Jac Schaeffer on Pitching Marvel’s Sitcom Grief Mystery',
+    topic: 'Explains how the writers’ room studied classic sitcom eras from Dick Van Dyke to Modern Family to turn Wanda Maximoff’s grief into a genre-bending mystery—launching Marvel Studios’ Disney+ storytelling era.',
+    movieIds: ['bridge-wandavision', 'bridge-agatha'],
+    spoiler: false
+  },
+  {
+    id: 'maker-schaeffer-agatha',
+    person: 'Jac Schaeffer',
+    roleTitle: 'Creator & Showrunner (Agatha All Along)',
+    roleGroup: 'Writers & Showrunners',
+    outlet: 'Collider Interviews',
+    year: 2024,
+    videoId: 'e31_LTellyk',
+    title: 'Showrunner Jac Schaeffer Explains Crafting the Rules of the Witches’ Road',
+    topic: 'Breaks down designing Agatha All Along’s practical forest sets, weaving original spell songs with Kristen Anderson-Lopez & Robert Lopez, and planting season-long mystery clues in Episode 1.',
+    movieIds: ['bridge-agatha', 'bridge-wandavision'],
+    spoiler: false
+  },
+
+  // ---- CASTING, SCORE, COSTUME & VFX CRAFT CREW ----
+  {
+    id: 'maker-finn-avengers',
+    person: 'Sarah Halley Finn',
+    roleTitle: 'Marvel Studios Casting Director (35+ MCU Titles)',
+    roleGroup: 'Casting, Score & Crew',
+    outlet: 'Casting Masterclass',
+    year: 2025,
+    videoId: 'IP0yd1w-P9U',
+    title: 'Casting the Avengers with Marvel Studios’ Legendary Casting Director Sarah Halley Finn',
+    topic: 'The visionary behind almost every iconic MCU casting reveals how she tests chemistry across franchises, pairs unknown breakthroughs with Oscar winners, and casts actors for decade-long arcs.',
+    movieIds: ['iron-man', 'the-avengers', 'avengers-endgame', 'avengers-doomsday'],
+    spoiler: false
+  },
+  {
+    id: 'maker-finn-guardians',
+    person: 'Sarah Halley Finn',
+    roleTitle: 'Marvel Studios Casting Director',
+    roleGroup: 'Casting, Score & Crew',
+    outlet: 'Casting Interview',
+    year: 2023,
+    videoId: 'uJOu3WBnrHs',
+    title: 'Sarah Halley Finn on Finding the Perfect Guardians of the Galaxy',
+    topic: 'Shares the unforgettable true story of how Chris Pratt’s reluctant audition won James Gunn over in 30 seconds, discovering Dave Bautista’s comedic soul for Drax, and casting Rocket & Groot.',
+    movieIds: ['guardians-1', 'guardians-3'],
+    spoiler: false
+  },
+  {
+    id: 'maker-carter-costume',
+    person: 'Ruth E. Carter',
+    roleTitle: '2× Oscar-Winning Costume Designer (Black Panther 1 & 2)',
+    roleGroup: 'Casting, Score & Crew',
+    outlet: 'Vanity Fair',
+    year: 2018,
+    videoId: 'mmP1aHJjJ-U',
+    title: 'Costume Designer Ruth E. Carter Breaks Down Black Panther’s Afrofuturistic Craft',
+    topic: 'Dissects blending indigenous African textiles, Zulu crowns, Ndebele neck rings, and 3D-printed Vibranium weaves to win Marvel Studios’ first-ever Academy Award for Costume Design.',
+    movieIds: ['black-panther', 'black-panther-2'],
+    spoiler: false
+  },
+  {
+    id: 'maker-silvestri-endgame',
+    person: 'Alan Silvestri',
+    roleTitle: 'Composer (The Avengers, Infinity War & Endgame)',
+    roleGroup: 'Casting, Score & Crew',
+    outlet: 'Scoring Breakdown',
+    year: 2019,
+    videoId: 'S1De6xDb7wY',
+    title: 'Composer Alan Silvestri on Scoring Endgame’s “Portals” & Iconic Avengers Theme',
+    topic: 'Explains how the legendary “Portals” cue evolved beat-by-beat with the Russo Brothers—holding back silence until Captain America stands alone, then unleashing a 95-piece orchestra into the Avengers motif.',
+    movieIds: ['the-avengers', 'avengers-infinity-war', 'avengers-endgame'],
+    spoiler: true,
+    spoilerLabel: 'Endgame Climax Spoilers'
+  },
+  {
+    id: 'maker-goransson-wakanda',
+    person: 'Ludwig Göransson',
+    roleTitle: 'Oscar-Winning Composer (Black Panther 1 & 2)',
+    roleGroup: 'Casting, Score & Crew',
+    outlet: 'Score Breakdown',
+    year: 2019,
+    videoId: 'fcO5klPyfX4',
+    title: 'The Making of “Wakanda” — Ludwig Göransson Breaks Down Black Panther’s Score',
+    topic: 'Takes viewers inside his studio and field recordings in Senegal—fusing West African talking drums and Fula flute with symphony orchestra and 808s to invent T’Challa’s unmistakable musical identity.',
+    movieIds: ['black-panther', 'black-panther-2'],
+    spoiler: false
+  },
+  {
+    id: 'maker-aitken-vfx',
+    person: 'Matt Aitken',
+    roleTitle: 'Weta Digital VFX Supervisor (Avengers: Endgame)',
+    roleGroup: 'Casting, Score & Crew',
+    outlet: 'AWN @ FMX',
+    year: 2019,
+    videoId: 'FgdTENYnGhE',
+    title: 'Weta Digital VFX Supervisor Matt Aitken Talks Building Endgame’s Final Battle',
+    topic: 'Technical behind-the-scenes breakdown of how hundreds of specialized VFX artists engineered Thanos’s photorealistic facial performance, the destroyed Avengers compound, and thousands of digital warriors.',
+    movieIds: ['avengers-infinity-war', 'avengers-endgame'],
+    spoiler: false
+  }
+];
+

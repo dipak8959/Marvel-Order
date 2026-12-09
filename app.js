@@ -35,6 +35,7 @@
   const OFFICIAL_SERIES_COUNT = BRIDGE_ENTRIES.filter((b) => b.isSeries).length;
   const CROSSOVERS_LIST = typeof GUEST_HERO_CROSSOVERS !== 'undefined' ? GUEST_HERO_CROSSOVERS : [];
   const CAST_INTERVIEWS = typeof MCU_CAST_INTERVIEWS !== 'undefined' ? MCU_CAST_INTERVIEWS : [];
+  const MAKER_INTERVIEWS = typeof MCU_MAKER_INTERVIEWS !== 'undefined' ? MCU_MAKER_INTERVIEWS : [];
   const BTS_MAP = typeof MCU_BTS !== 'undefined' ? MCU_BTS : {};
   const BTS_EXTRA_MAP = typeof MCU_BTS_EXTRA !== 'undefined' ? MCU_BTS_EXTRA : {};
   const ALL_ENTRIES = [...ENRICHED_FILMS, ...BRIDGE_ENTRIES];
@@ -71,9 +72,12 @@
     webSelectedId: null,
     webActiveEdgeKey: null,
     webCrossoverHero: 'all',
+    interviewTab: 'cast', // 'cast' | 'makers'
     interviewHero: 'all',
+    makerGroup: 'all',
     interviewSearch: '',
     activeInterviewId: CAST_INTERVIEWS[0]?.id || null,
+    activeMakerInterviewId: MAKER_INTERVIEWS[0]?.id || null,
     openRecapIds: new Set(),
     cardTabByMovie: new Map(), // movieId -> 'story' | 'bts'
     btsCatByMovie: new Map(), // movieId -> 'all' | 'incident' | 'stunt' | 'cast' | 'money'
@@ -192,6 +196,11 @@
     webSvg: document.getElementById('webSvg'),
 
     interviewsModal: document.getElementById('interviewsModal'),
+    interviewsModalKicker: document.getElementById('interviewsModalKicker'),
+    interviewsViewTabs: document.getElementById('interviewsViewTabs'),
+    interviewsTabBtns: Array.from(document.querySelectorAll('.interviews-view-tab[data-interview-tab]')),
+    castTabCount: document.getElementById('castTabCount'),
+    makersTabCount: document.getElementById('makersTabCount'),
     closeInterviewsBtn: document.getElementById('closeInterviewsBtn'),
     interviewsCountBadge: document.getElementById('interviewsCountBadge'),
     interviewsSearchInput: document.getElementById('interviewsSearchInput'),
@@ -199,8 +208,10 @@
     interviewsStage: document.getElementById('interviewsStage'),
     interviewsPlayerShell: document.getElementById('interviewsPlayerShell'),
     interviewsNowPlaying: document.getElementById('interviewsNowPlaying'),
+    interviewsQueueKicker: document.getElementById('interviewsQueueKicker'),
     interviewsQueuePos: document.getElementById('interviewsQueuePos'),
     interviewsQueueList: document.getElementById('interviewsQueueList'),
+    interviewsScopeFoot: document.getElementById('interviewsScopeFoot'),
     webEdgeTooltip: document.getElementById('webEdgeTooltip'),
     webCanvasExplain: document.getElementById('webCanvasExplain'),
     webExplainPill: document.getElementById('webExplainPill'),
@@ -622,12 +633,15 @@
     if (topbarEl && topbarEl.offsetHeight) {
       document.documentElement.style.setProperty('--topbar-h', `${topbarEl.offsetHeight}px`);
     }
-    document.querySelectorAll('.mode-switcher, .lore-switch-tabs, .web-view-tabs, .card-tab-switch').forEach((group) => {
+    document.querySelectorAll('.mode-switcher, .lore-switch-tabs, .web-view-tabs, .interviews-view-tabs, .card-tab-switch').forEach((group) => {
       syncGlideGroup(group);
     });
     if (els.modeSwitcher) {
       const customActive = els.customModeTab && els.customModeTab.classList.contains('is-active');
       els.modeSwitcher.classList.toggle('is-custom-active', Boolean(customActive));
+    }
+    if (els.interviewsViewTabs) {
+      els.interviewsViewTabs.classList.toggle('is-makers-active', state.interviewTab === 'makers');
     }
     document.querySelectorAll('.lore-switch-tabs').forEach((g) => {
       g.classList.toggle('is-fan-active', state.loreMode);
@@ -2042,21 +2056,37 @@
 
       ${
         (() => {
-          const matchedInterviews = CAST_INTERVIEWS.filter((iv) => iv.movieIds.includes(movie.id));
-          if (!matchedInterviews.length) return '';
+          const matchedCast = CAST_INTERVIEWS.filter((iv) => iv.movieIds.includes(movie.id));
+          const matchedMakers = MAKER_INTERVIEWS.filter((iv) => iv.movieIds.includes(movie.id));
+          const totalCount = matchedCast.length + matchedMakers.length;
+          if (!totalCount) return '';
           return `
             <div>
-              <p class="drawer-section-label">🎙 Real Cast Interviews — YouTube Theater (${matchedInterviews.length})</p>
+              <p class="drawer-section-label">🎙 Cast &amp; Makers Interviews — YouTube Theater (${totalCount})</p>
               <div class="dossier-interview-list">
-                ${matchedInterviews
+                ${matchedCast
                   .map(
                     (iv) => `
-                      <button type="button" class="dossier-interview-btn" data-open-interview="${iv.id}">
+                      <button type="button" class="dossier-interview-btn" data-open-interview="${iv.id}" data-open-interview-tab="cast">
                         <img src="https://i.ytimg.com/vi/${encodeURIComponent(iv.videoId)}/hqdefault.jpg" alt="${escapeHtml(iv.title)}" loading="lazy" />
                         <div class="dossier-interview-meta">
-                          <span class="dossier-interview-kicker">▶ ${escapeHtml(iv.hero)} · ${escapeHtml(iv.outlet)}</span>
+                          <span class="dossier-interview-kicker">▶ Superhero Cast · ${escapeHtml(iv.hero)} · ${escapeHtml(iv.outlet)}</span>
                           <span class="dossier-interview-title">${escapeHtml(iv.title)}</span>
                           <span class="dossier-interview-sub">${escapeHtml(iv.actor)} (${iv.year})</span>
+                        </div>
+                      </button>
+                    `
+                  )
+                  .join('')}
+                ${matchedMakers
+                  .map(
+                    (iv) => `
+                      <button type="button" class="dossier-interview-btn is-maker" data-open-interview="${iv.id}" data-open-interview-tab="makers">
+                        <img src="https://i.ytimg.com/vi/${encodeURIComponent(iv.videoId)}/hqdefault.jpg" alt="${escapeHtml(iv.title)}" loading="lazy" />
+                        <div class="dossier-interview-meta">
+                          <span class="dossier-interview-kicker">🎬 ${escapeHtml(iv.roleGroup)} · ${escapeHtml(iv.outlet)}</span>
+                          <span class="dossier-interview-title">${escapeHtml(iv.title)}</span>
+                          <span class="dossier-interview-sub">${escapeHtml(iv.person)} · ${escapeHtml(iv.roleTitle)} (${iv.year})</span>
                         </div>
                       </button>
                     `
@@ -2144,34 +2174,113 @@
   }
 
   /* ------------------------------------------------------------------------
-     STRICT-SCOPE YOUTUBE CAST INTERVIEWS THEATER WIDGET
+     STRICT-SCOPE YOUTUBE CAST & STUDIO MAKERS INTERVIEWS THEATER WIDGET
      ------------------------------------------------------------------------ */
+  function isMakersTab() {
+    return state.interviewTab === 'makers';
+  }
+
+  function getActiveInterviewSource() {
+    return isMakersTab() ? MAKER_INTERVIEWS : CAST_INTERVIEWS;
+  }
+
+  function getActiveInterviewId() {
+    return isMakersTab() ? state.activeMakerInterviewId : state.activeInterviewId;
+  }
+
+  function setActiveInterviewId(id) {
+    if (isMakersTab()) {
+      state.activeMakerInterviewId = id;
+    } else {
+      state.activeInterviewId = id;
+    }
+  }
+
   function getFilteredInterviews() {
     const q = state.interviewSearch.trim().toLowerCase();
-    return CAST_INTERVIEWS.filter((iv) => {
-      if (state.interviewHero !== 'all' && iv.heroGroup !== state.interviewHero) return false;
+    const makers = isMakersTab();
+    const source = makers ? MAKER_INTERVIEWS : CAST_INTERVIEWS;
+    const activeFilter = makers ? state.makerGroup : state.interviewHero;
+
+    return source.filter((iv) => {
+      const groupVal = makers ? iv.roleGroup : iv.heroGroup;
+      if (activeFilter !== 'all' && groupVal !== activeFilter) return false;
       if (q) {
         const linkedTitles = iv.movieIds
           .map((id) => entryById.get(id)?.title || '')
           .join(' ');
-        const hay = `${iv.actor} ${iv.hero} ${iv.heroGroup} ${iv.title} ${iv.outlet} ${iv.year} ${iv.topic} ${linkedTitles}`.toLowerCase();
+        const hay = makers
+          ? `${iv.person} ${iv.roleTitle} ${iv.roleGroup} ${iv.title} ${iv.outlet} ${iv.year} ${iv.topic} ${linkedTitles}`.toLowerCase()
+          : `${iv.actor} ${iv.hero} ${iv.heroGroup} ${iv.title} ${iv.outlet} ${iv.year} ${iv.topic} ${linkedTitles}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
   }
 
+  function syncInterviewTabButtons() {
+    const makers = isMakersTab();
+    els.interviewsTabBtns.forEach((btn) => {
+      const on = btn.getAttribute('data-interview-tab') === state.interviewTab;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    if (els.interviewsViewTabs) {
+      els.interviewsViewTabs.classList.toggle('is-makers-active', makers);
+    }
+    if (els.interviewsModal) {
+      els.interviewsModal.classList.toggle('is-makers-mode', makers);
+    }
+    if (els.castTabCount) els.castTabCount.textContent = String(CAST_INTERVIEWS.length);
+    if (els.makersTabCount) els.makersTabCount.textContent = String(MAKER_INTERVIEWS.length);
+  }
+
+  function setInterviewTab(tab, shouldAutoplay = false) {
+    state.interviewTab = tab === 'makers' ? 'makers' : 'cast';
+    state.interviewSearch = '';
+    if (els.interviewsSearchInput) els.interviewsSearchInput.value = '';
+    syncInterviewTabButtons();
+    renderInterviewsModal(shouldAutoplay);
+    requestAnimationFrame(syncAllGlidePills);
+  }
+
   function openInterviewsModal(opts = {}) {
     if (!els.interviewsModal) return;
+
+    // Auto-detect tab from explicit option or matched interviewId
+    if (opts.tab === 'makers' || opts.tab === 'cast') {
+      state.interviewTab = opts.tab;
+    } else if (typeof opts.interviewId === 'string') {
+      if (MAKER_INTERVIEWS.some((iv) => iv.id === opts.interviewId)) {
+        state.interviewTab = 'makers';
+      } else if (CAST_INTERVIEWS.some((iv) => iv.id === opts.interviewId)) {
+        state.interviewTab = 'cast';
+      }
+    }
+
     if (typeof opts.heroGroup === 'string') {
+      state.interviewTab = 'cast';
       state.interviewHero = opts.heroGroup;
     }
-    if (typeof opts.interviewId === 'string' && CAST_INTERVIEWS.some((iv) => iv.id === opts.interviewId)) {
-      state.interviewHero = 'all';
-      state.interviewSearch = '';
-      if (els.interviewsSearchInput) els.interviewsSearchInput.value = '';
-      state.activeInterviewId = opts.interviewId;
+    if (typeof opts.makerGroup === 'string') {
+      state.interviewTab = 'makers';
+      state.makerGroup = opts.makerGroup;
     }
+    if (typeof opts.interviewId === 'string') {
+      const src = getActiveInterviewSource();
+      if (src.some((iv) => iv.id === opts.interviewId)) {
+        if (isMakersTab()) {
+          state.makerGroup = 'all';
+        } else {
+          state.interviewHero = 'all';
+        }
+        state.interviewSearch = '';
+        if (els.interviewsSearchInput) els.interviewsSearchInput.value = '';
+        setActiveInterviewId(opts.interviewId);
+      }
+    }
+
+    syncInterviewTabButtons();
     openOverlayEl(els.interviewsModal);
     syncMainTabsUI('interviews');
     renderInterviewsModal(Boolean(opts.autoplay));
@@ -2179,34 +2288,69 @@
   }
 
   function renderInterviewsModal(shouldAutoplay = false) {
-    if (!els.interviewsModal || !CAST_INTERVIEWS.length) return;
+    const makers = isMakersTab();
+    const source = getActiveInterviewSource();
+    if (!els.interviewsModal || !source.length) return;
 
-    // Build Hero filter pills dynamically
-    const heroGroups = [];
+    syncInterviewTabButtons();
+
+    // Update tab-specific copy, badges & placeholder
+    if (els.interviewsModalKicker) {
+      els.interviewsModalKicker.textContent = makers
+        ? 'Masterclass Scope · Disney & Marvel Execs, Directors, Writers & Craft Crew'
+        : 'Strict Scope · Real Marvel Superhero Cast Interviews Only';
+    }
+    if (els.interviewsSearchInput) {
+      els.interviewsSearchInput.placeholder = makers
+        ? 'Search exec, director, writer, craft, or movie...'
+        : 'Search actor, superhero, or Marvel title...';
+    }
+    if (els.interviewsQueueKicker) {
+      els.interviewsQueueKicker.textContent = makers
+        ? 'UP NEXT · EXECS, DIRECTORS & CREW'
+        : 'UP NEXT · REAL CAST INTERVIEWS ONLY';
+    }
+    if (els.interviewsScopeFoot) {
+      els.interviewsScopeFoot.textContent = makers
+        ? '✦ Masterclass scope: Authentic real-life interviews with Disney & Marvel Studios executives, directors, screenwriters, showrunners, casting, composers, costume & VFX leaders — zero trailers or third-party commentary.'
+        : '✦ Strict scope: Authentic real-life interviews with MCU superhero actors talking about their Marvel roles & on-set experiences — zero trailers, fan edits, or commentary.';
+    }
+
+    // Build Hero or Craft Role filter pills dynamically
+    const groups = [];
     const groupCounts = new Map();
-    CAST_INTERVIEWS.forEach((iv) => {
-      if (!groupCounts.has(iv.heroGroup)) heroGroups.push(iv.heroGroup);
-      groupCounts.set(iv.heroGroup, (groupCounts.get(iv.heroGroup) || 0) + 1);
+    source.forEach((iv) => {
+      const g = makers ? iv.roleGroup : iv.heroGroup;
+      if (!groupCounts.has(g)) groups.push(g);
+      groupCounts.set(g, (groupCounts.get(g) || 0) + 1);
     });
 
+    const activeFilter = makers ? state.makerGroup : state.interviewHero;
+
     if (els.interviewsCountBadge) {
-      els.interviewsCountBadge.textContent = `${CAST_INTERVIEWS.length} Real Interviews · ${heroGroups.length} Heroes`;
+      els.interviewsCountBadge.textContent = makers
+        ? `${MAKER_INTERVIEWS.length} Maker Talks · ${groups.length} Crafts`
+        : `${CAST_INTERVIEWS.length} Real Interviews · ${groups.length} Heroes`;
     }
 
     if (els.interviewsHeroPills) {
+      const allLabel = makers
+        ? `All Makers (${MAKER_INTERVIEWS.length})`
+        : `All Heroes (${CAST_INTERVIEWS.length})`;
       els.interviewsHeroPills.innerHTML = [
-        `<button type="button" class="web-arc-btn ${state.interviewHero === 'all' ? 'is-active' : ''}" data-interview-hero="all">All Heroes (${CAST_INTERVIEWS.length})</button>`,
-        ...heroGroups.map(
+        `<button type="button" class="web-arc-btn ${activeFilter === 'all' ? 'is-active' : ''}" data-interview-filter="all">${allLabel}</button>`,
+        ...groups.map(
           (g) =>
-            `<button type="button" class="web-arc-btn ${state.interviewHero === g ? 'is-active' : ''}" data-interview-hero="${escapeHtml(g)}">${escapeHtml(g)} (${groupCounts.get(g)})</button>`
+            `<button type="button" class="web-arc-btn ${activeFilter === g ? 'is-active' : ''}" data-interview-filter="${escapeHtml(g)}">${escapeHtml(g)} (${groupCounts.get(g)})</button>`
         )
       ].join('');
     }
 
     const filtered = getFilteredInterviews();
-    let active = filtered.find((iv) => iv.id === state.activeInterviewId) || filtered[0] || null;
+    const curId = getActiveInterviewId();
+    let active = filtered.find((iv) => iv.id === curId) || filtered[0] || null;
     if (active) {
-      state.activeInterviewId = active.id;
+      setActiveInterviewId(active.id);
     }
 
     const activeIdx = active ? filtered.findIndex((iv) => iv.id === active.id) : -1;
@@ -2224,7 +2368,7 @@
       if (els.interviewsNowPlaying) {
         els.interviewsNowPlaying.innerHTML = `
           <div class="yt-queue-empty">
-            No real cast interviews match “${escapeHtml(state.interviewSearch)}”. Try another actor, superhero, or Marvel movie!
+            No ${makers ? 'director, executive, or crew' : 'real cast'} interviews match “${escapeHtml(state.interviewSearch)}”. Try another ${makers ? 'filmmaker, craft, or Marvel movie' : 'actor, superhero, or Marvel movie'}!
           </div>
         `;
       }
@@ -2267,16 +2411,20 @@
         : '';
 
     const ytWatchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(active.videoId)}`;
+    const primaryBadgeText = makers ? active.roleGroup : active.hero;
+    const featuringHtml = makers
+      ? `Featuring: ${escapeHtml(active.person)} <span class="yt-now-role">— ${escapeHtml(active.roleTitle)}</span>`
+      : `Featuring: ${escapeHtml(active.actor)}`;
 
     if (els.interviewsNowPlaying) {
       els.interviewsNowPlaying.innerHTML = `
         <div class="yt-meta-row">
-          <span class="yt-hero-badge">${escapeHtml(active.hero)}</span>
+          <span class="yt-hero-badge ${makers ? 'is-maker' : ''}">${escapeHtml(primaryBadgeText)}</span>
           <span class="yt-outlet-badge">${escapeHtml(active.outlet)} · ${active.year}</span>
           ${spoilerPillHtml}
         </div>
         <h3 class="yt-now-title">${escapeHtml(active.title)}</h3>
-        <div class="yt-now-actor">Featuring: ${escapeHtml(active.actor)}</div>
+        <div class="yt-now-actor">${featuringHtml}</div>
         <p class="yt-now-topic">${escapeHtml(active.topic)}</p>
         <div class="yt-stage-actions">
           <button type="button" class="yt-nav-btn" data-interview-step="-1" ${activeIdx <= 0 ? 'disabled' : ''}>← Prev</button>
@@ -2293,16 +2441,18 @@
         .map((iv) => {
           const isCurrent = iv.id === active.id;
           const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(iv.videoId)}/hqdefault.jpg`;
+          const queueTag = makers ? iv.roleGroup : iv.hero;
+          const queueSub = makers ? `${iv.person} · ${iv.outlet}` : `${iv.actor} · ${iv.outlet}`;
           return `
-            <button type="button" class="yt-queue-item ${isCurrent ? 'is-active' : ''}" data-select-interview="${iv.id}" aria-pressed="${isCurrent}">
+            <button type="button" class="yt-queue-item ${makers ? 'is-maker' : ''} ${isCurrent ? 'is-active' : ''}" data-select-interview="${iv.id}" aria-pressed="${isCurrent}">
               <div class="yt-queue-thumb">
                 <img src="${thumb}" alt="${escapeHtml(iv.title)}" loading="lazy" />
                 <span class="yt-queue-badge">${isCurrent ? '▶ PLAYING' : iv.year}</span>
               </div>
               <div class="yt-queue-copy">
-                <span class="yt-queue-hero">${escapeHtml(iv.hero)}</span>
+                <span class="yt-queue-hero">${escapeHtml(queueTag)}</span>
                 <span class="yt-queue-title">${escapeHtml(iv.title)}</span>
-                <span class="yt-queue-sub">${escapeHtml(iv.actor)} · ${escapeHtml(iv.outlet)}</span>
+                <span class="yt-queue-sub">${escapeHtml(queueSub)}</span>
               </div>
             </button>
           `;
@@ -3316,7 +3466,16 @@
     els.closePassportBtn.addEventListener('click', closeAllOverlays);
     els.overlayBackdrop.addEventListener('click', closeAllOverlays);
 
-    // Strictly Scoped YouTube Cast Interviews Widget Interactions
+    // Strictly Scoped YouTube Cast & Makers Interviews Theater Widget Interactions
+    els.interviewsTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextTab = btn.getAttribute('data-interview-tab');
+        if (nextTab && nextTab !== state.interviewTab) {
+          setInterviewTab(nextTab, false);
+        }
+      });
+    });
+
     if (els.interviewsSearchInput) {
       els.interviewsSearchInput.addEventListener('input', (e) => {
         state.interviewSearch = e.target.value;
@@ -3326,11 +3485,16 @@
 
     if (els.interviewsHeroPills) {
       els.interviewsHeroPills.addEventListener('click', (e) => {
-        const pill = e.target.closest('[data-interview-hero]');
+        const pill = e.target.closest('[data-interview-filter]');
         if (!pill) return;
-        state.interviewHero = pill.getAttribute('data-interview-hero');
+        const val = pill.getAttribute('data-interview-filter');
+        if (isMakersTab()) {
+          state.makerGroup = val;
+        } else {
+          state.interviewHero = val;
+        }
         const list = getFilteredInterviews();
-        if (list.length) state.activeInterviewId = list[0].id;
+        if (list.length) setActiveInterviewId(list[0].id);
         renderInterviewsModal(false);
       });
     }
@@ -3339,7 +3503,7 @@
       els.interviewsQueueList.addEventListener('click', (e) => {
         const item = e.target.closest('[data-select-interview]');
         if (!item) return;
-        state.activeInterviewId = item.getAttribute('data-select-interview');
+        setActiveInterviewId(item.getAttribute('data-select-interview'));
         renderInterviewsModal(true);
         if (isCompactViewport() && els.interviewsModal) {
           const layout = els.interviewsModal.querySelector('.yt-widget-layout');
@@ -3354,10 +3518,11 @@
         if (stepBtn) {
           const delta = Number(stepBtn.getAttribute('data-interview-step')) || 0;
           const list = getFilteredInterviews();
-          const curIdx = list.findIndex((iv) => iv.id === state.activeInterviewId);
+          const curId = getActiveInterviewId();
+          const curIdx = list.findIndex((iv) => iv.id === curId);
           const next = list[curIdx + delta];
           if (next) {
-            state.activeInterviewId = next.id;
+            setActiveInterviewId(next.id);
             renderInterviewsModal(true);
           }
           return;
@@ -3881,7 +4046,8 @@
       const openInterviewBtn = e.target.closest('[data-open-interview]');
       if (openInterviewBtn) {
         const interviewId = openInterviewBtn.getAttribute('data-open-interview');
-        openInterviewsModal({ interviewId, autoplay: true });
+        const tab = openInterviewBtn.getAttribute('data-open-interview-tab') || undefined;
+        openInterviewsModal({ tab, interviewId, autoplay: true });
         return;
       }
 

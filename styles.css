@@ -3777,13 +3777,15 @@ a {
    ========================================================================== */
 .mode-switcher,
 .lore-switch-tabs,
-.web-view-tabs {
+.web-view-tabs,
+.interviews-view-tabs {
   position: relative;
 }
 
 .mode-btn,
 .lore-tab,
-.web-view-tab {
+.web-view-tab,
+.interviews-view-tab {
   position: relative;
   z-index: 1;
 }
@@ -3832,12 +3834,19 @@ a {
   background: transparent;
 }
 
-/* Story Web Sub-Tabs Glide Pill */
-.web-view-tabs .tab-glide-pill {
+/* Story Web & Interviews Sub-Tabs Glide Pill */
+.web-view-tabs .tab-glide-pill,
+.interviews-view-tabs .tab-glide-pill {
   background: var(--ink-primary);
 }
 
-.web-view-tabs.has-glide .web-view-tab.is-active {
+.interviews-view-tabs.is-makers-active .tab-glide-pill {
+  background: var(--brass);
+  box-shadow: 0 2px 14px rgba(217, 164, 65, 0.32);
+}
+
+.web-view-tabs.has-glide .web-view-tab.is-active,
+.interviews-view-tabs.has-glide .interviews-view-tab.is-active {
   background: transparent;
 }
 
@@ -5441,11 +5450,74 @@ a,
   transform: translate(-50%, -50%) scale(1);
 }
 
+.interviews-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.interviews-header-title-wrap {
+  min-width: 0;
+}
+
 .interviews-modal-heading {
   display: flex;
   align-items: center;
   gap: 0.55rem;
   flex-wrap: wrap;
+}
+
+.interviews-view-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(245, 241, 232, 0.045);
+  border: 1px solid var(--line-faint);
+  flex-shrink: 0;
+}
+
+.interviews-view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.34rem 0.85rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: color 180ms ease;
+  white-space: nowrap;
+}
+
+.interviews-view-tab:hover {
+  color: var(--ink-primary);
+}
+
+.interviews-view-tab.is-active {
+  background: var(--ink-primary);
+  color: var(--bg-void);
+}
+
+.interviews-tab-count {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(245, 241, 232, 0.09);
+  color: inherit;
+  opacity: 0.85;
+}
+
+.interviews-view-tab.is-active .interviews-tab-count {
+  background: rgba(8, 9, 12, 0.16);
+  opacity: 1;
 }
 
 .yt-brand-pill {
@@ -5481,6 +5553,12 @@ a,
   background: rgba(217, 164, 65, 0.1);
   border: 1px solid rgba(217, 164, 65, 0.34);
   white-space: nowrap;
+}
+
+@media (max-width: 1120px) {
+  .interviews-scope-badge {
+    display: none;
+  }
 }
 
 .interviews-toolbar {
@@ -5584,6 +5662,12 @@ a,
   text-transform: uppercase;
 }
 
+.yt-hero-badge.is-maker {
+  background: rgba(217, 164, 65, 0.16);
+  border-color: rgba(217, 164, 65, 0.48);
+  color: var(--brass-bright);
+}
+
 .yt-outlet-badge {
   display: inline-flex;
   align-items: center;
@@ -5624,6 +5708,11 @@ a,
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--brass-bright);
+}
+
+.yt-now-role {
+  font-weight: 500;
+  color: var(--ink-secondary);
 }
 
 .yt-now-topic {
@@ -5778,6 +5867,11 @@ a,
   border-color: rgba(214, 40, 40, 0.55);
 }
 
+.yt-queue-item.is-maker.is-active {
+  background: linear-gradient(135deg, rgba(217, 164, 65, 0.18), rgba(214, 40, 40, 0.07));
+  border-color: rgba(217, 164, 65, 0.6);
+}
+
 .yt-queue-thumb {
   position: relative;
   width: 100%;
@@ -5812,6 +5906,11 @@ a,
 .yt-queue-item.is-active .yt-queue-badge {
   background: #dc2626;
   color: #fff;
+}
+
+.yt-queue-item.is-maker.is-active .yt-queue-badge {
+  background: var(--brass);
+  color: #08090c;
 }
 
 .yt-queue-copy {
@@ -5869,7 +5968,7 @@ a,
   flex-shrink: 0;
 }
 
-/* Dossier Drawer Quick Cast Interview Cards */
+/* Dossier Drawer Quick Cast & Maker Interview Cards */
 .dossier-interview-list {
   display: flex;
   flex-direction: column;
@@ -5897,6 +5996,16 @@ a,
   transform: translateY(-1px);
 }
 
+.dossier-interview-btn.is-maker {
+  background: rgba(217, 164, 65, 0.08);
+  border-color: rgba(217, 164, 65, 0.34);
+}
+
+.dossier-interview-btn.is-maker:hover {
+  background: rgba(217, 164, 65, 0.17);
+  border-color: rgba(217, 164, 65, 0.72);
+}
+
 .dossier-interview-btn img {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -5919,6 +6028,10 @@ a,
   letter-spacing: 0.08em;
   color: #fca5a5;
   text-transform: uppercase;
+}
+
+.dossier-interview-btn.is-maker .dossier-interview-kicker {
+  color: var(--brass-bright);
 }
 
 .dossier-interview-title {
@@ -5952,7 +6065,25 @@ a,
   }
 
   .interviews-modal .drawer-header {
-    padding: calc(0.65rem + env(safe-area-inset-top, 0px)) 0.9rem 0.65rem;
+    padding: calc(0.65rem + env(safe-area-inset-top, 0px)) 0.85rem 0.65rem;
+    row-gap: 0.55rem;
+  }
+
+  .interviews-header-title-wrap {
+    flex: 1;
+  }
+
+  .interviews-view-tabs {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .interviews-view-tab {
+    justify-content: center;
+    padding: 0.36rem 0.55rem;
+    font-size: 0.72rem;
   }
 
   .interviews-scope-badge {
