@@ -34,6 +34,7 @@
   }));
   const OFFICIAL_SERIES_COUNT = BRIDGE_ENTRIES.filter((b) => b.isSeries).length;
   const CROSSOVERS_LIST = typeof GUEST_HERO_CROSSOVERS !== 'undefined' ? GUEST_HERO_CROSSOVERS : [];
+  const CAST_INTERVIEWS = typeof MCU_CAST_INTERVIEWS !== 'undefined' ? MCU_CAST_INTERVIEWS : [];
   const BTS_MAP = typeof MCU_BTS !== 'undefined' ? MCU_BTS : {};
   const BTS_EXTRA_MAP = typeof MCU_BTS_EXTRA !== 'undefined' ? MCU_BTS_EXTRA : {};
   const ALL_ENTRIES = [...ENRICHED_FILMS, ...BRIDGE_ENTRIES];
@@ -70,6 +71,9 @@
     webSelectedId: null,
     webActiveEdgeKey: null,
     webCrossoverHero: 'all',
+    interviewHero: 'all',
+    interviewSearch: '',
+    activeInterviewId: CAST_INTERVIEWS[0]?.id || null,
     openRecapIds: new Set(),
     cardTabByMovie: new Map(), // movieId -> 'story' | 'bts'
     btsCatByMovie: new Map(), // movieId -> 'all' | 'incident' | 'stunt' | 'cast' | 'money'
@@ -88,12 +92,14 @@
   let wheelLockUntil = 0;
   let stepSyncLockUntil = 0;
   let stoneToastTimer = null;
+  let activeLoadedInterviewVideoId = null;
 
   const els = {
     modeSwitcher: document.getElementById('modeSwitcher'),
     modeBtns: Array.from(document.querySelectorAll('.mode-btn[data-mode]')),
     mobileModePills: Array.from(document.querySelectorAll('.mobile-mode-pill[data-mode]')),
     mobileWebPill: document.getElementById('mobileWebPill'),
+    mobileInterviewsPill: document.getElementById('mobileInterviewsPill'),
     customModeTab: document.getElementById('customModeTab'),
     mobileCustomTab: document.getElementById('mobileCustomTab'),
     mobileLoreBtn: document.getElementById('mobileLoreBtn'),
@@ -131,6 +137,7 @@
     heroGuideBtn: document.getElementById('heroGuideBtn'),
     openGuideBtn: document.getElementById('openGuideBtn'),
     openWebBtn: document.getElementById('openWebBtn'),
+    openInterviewsBtn: document.getElementById('openInterviewsBtn'),
 
     orderContextRibbon: document.getElementById('orderContextRibbon'),
     orderContextBadge: document.getElementById('orderContextBadge'),
@@ -183,6 +190,17 @@
     webStageWrap: document.getElementById('webStageWrap'),
     webScroller: document.getElementById('webScroller'),
     webSvg: document.getElementById('webSvg'),
+
+    interviewsModal: document.getElementById('interviewsModal'),
+    closeInterviewsBtn: document.getElementById('closeInterviewsBtn'),
+    interviewsCountBadge: document.getElementById('interviewsCountBadge'),
+    interviewsSearchInput: document.getElementById('interviewsSearchInput'),
+    interviewsHeroPills: document.getElementById('interviewsHeroPills'),
+    interviewsStage: document.getElementById('interviewsStage'),
+    interviewsPlayerShell: document.getElementById('interviewsPlayerShell'),
+    interviewsNowPlaying: document.getElementById('interviewsNowPlaying'),
+    interviewsQueuePos: document.getElementById('interviewsQueuePos'),
+    interviewsQueueList: document.getElementById('interviewsQueueList'),
     webEdgeTooltip: document.getElementById('webEdgeTooltip'),
     webCanvasExplain: document.getElementById('webCanvasExplain'),
     webExplainPill: document.getElementById('webExplainPill'),
@@ -616,9 +634,13 @@
     });
   }
 
-  function syncMainTabsUI(webOpen = false) {
+  function syncMainTabsUI(overlayMode = false) {
+    const webOpen = overlayMode === true || overlayMode === 'web';
+    const interviewsOpen = overlayMode === 'interviews';
+    const anyTabOverlay = webOpen || interviewsOpen;
+
     els.modeBtns.forEach((b) => {
-      const on = !webOpen && b.getAttribute('data-mode') === state.mode;
+      const on = !anyTabOverlay && b.getAttribute('data-mode') === state.mode;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', String(on));
     });
@@ -626,11 +648,18 @@
       els.openWebBtn.classList.toggle('is-active', webOpen);
       els.openWebBtn.setAttribute('aria-selected', String(webOpen));
     }
+    if (els.openInterviewsBtn) {
+      els.openInterviewsBtn.classList.toggle('is-active', interviewsOpen);
+      els.openInterviewsBtn.setAttribute('aria-selected', String(interviewsOpen));
+    }
     els.mobileModePills.forEach((b) => {
-      b.classList.toggle('is-active', !webOpen && b.getAttribute('data-mode') === state.mode);
+      b.classList.toggle('is-active', !anyTabOverlay && b.getAttribute('data-mode') === state.mode);
     });
     if (els.mobileWebPill) {
       els.mobileWebPill.classList.toggle('is-active', webOpen);
+    }
+    if (els.mobileInterviewsPill) {
+      els.mobileInterviewsPill.classList.toggle('is-active', interviewsOpen);
     }
     requestAnimationFrame(syncAllGlidePills);
   }
@@ -1824,6 +1853,7 @@
       els.dossierDrawer.classList.contains('is-open') ||
       els.guideModal.classList.contains('is-open') ||
       els.webModal.classList.contains('is-open') ||
+      (els.interviewsModal && els.interviewsModal.classList.contains('is-open')) ||
       els.quizModal.classList.contains('is-open') ||
       els.passportModal.classList.contains('is-open')
     );
@@ -1831,10 +1861,16 @@
 
   function closeAllOverlays() {
     hideWebEdgeTooltip();
-    [els.dossierDrawer, els.guideModal, els.webModal, els.quizModal, els.passportModal].forEach((el) => {
-      el.classList.remove('is-open');
-      el.setAttribute('aria-hidden', 'true');
-    });
+    [els.dossierDrawer, els.guideModal, els.webModal, els.interviewsModal, els.quizModal, els.passportModal]
+      .filter(Boolean)
+      .forEach((el) => {
+        el.classList.remove('is-open');
+        el.setAttribute('aria-hidden', 'true');
+      });
+    if (els.interviewsPlayerShell) {
+      els.interviewsPlayerShell.innerHTML = '';
+      activeLoadedInterviewVideoId = null;
+    }
     els.overlayBackdrop.classList.remove('is-open');
     setPageScrollLock(false);
     syncMainTabsUI(false);
@@ -2004,6 +2040,34 @@
 
       ${loreBlockHtml}
 
+      ${
+        (() => {
+          const matchedInterviews = CAST_INTERVIEWS.filter((iv) => iv.movieIds.includes(movie.id));
+          if (!matchedInterviews.length) return '';
+          return `
+            <div>
+              <p class="drawer-section-label">🎙 Real Cast Interviews — YouTube Theater (${matchedInterviews.length})</p>
+              <div class="dossier-interview-list">
+                ${matchedInterviews
+                  .map(
+                    (iv) => `
+                      <button type="button" class="dossier-interview-btn" data-open-interview="${iv.id}">
+                        <img src="https://i.ytimg.com/vi/${encodeURIComponent(iv.videoId)}/hqdefault.jpg" alt="${escapeHtml(iv.title)}" loading="lazy" />
+                        <div class="dossier-interview-meta">
+                          <span class="dossier-interview-kicker">▶ ${escapeHtml(iv.hero)} · ${escapeHtml(iv.outlet)}</span>
+                          <span class="dossier-interview-title">${escapeHtml(iv.title)}</span>
+                          <span class="dossier-interview-sub">${escapeHtml(iv.actor)} (${iv.year})</span>
+                        </div>
+                      </button>
+                    `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+        })()
+      }
+
       ${dossierBtsHtml}
 
       <div>
@@ -2077,6 +2141,174 @@
   function openPassportModal() {
     renderPassportUI();
     openOverlayEl(els.passportModal);
+  }
+
+  /* ------------------------------------------------------------------------
+     STRICT-SCOPE YOUTUBE CAST INTERVIEWS THEATER WIDGET
+     ------------------------------------------------------------------------ */
+  function getFilteredInterviews() {
+    const q = state.interviewSearch.trim().toLowerCase();
+    return CAST_INTERVIEWS.filter((iv) => {
+      if (state.interviewHero !== 'all' && iv.heroGroup !== state.interviewHero) return false;
+      if (q) {
+        const linkedTitles = iv.movieIds
+          .map((id) => entryById.get(id)?.title || '')
+          .join(' ');
+        const hay = `${iv.actor} ${iv.hero} ${iv.heroGroup} ${iv.title} ${iv.outlet} ${iv.year} ${iv.topic} ${linkedTitles}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function openInterviewsModal(opts = {}) {
+    if (!els.interviewsModal) return;
+    if (typeof opts.heroGroup === 'string') {
+      state.interviewHero = opts.heroGroup;
+    }
+    if (typeof opts.interviewId === 'string' && CAST_INTERVIEWS.some((iv) => iv.id === opts.interviewId)) {
+      state.interviewHero = 'all';
+      state.interviewSearch = '';
+      if (els.interviewsSearchInput) els.interviewsSearchInput.value = '';
+      state.activeInterviewId = opts.interviewId;
+    }
+    openOverlayEl(els.interviewsModal);
+    syncMainTabsUI('interviews');
+    renderInterviewsModal(Boolean(opts.autoplay));
+    setTimeout(syncAllGlidePills, 60);
+  }
+
+  function renderInterviewsModal(shouldAutoplay = false) {
+    if (!els.interviewsModal || !CAST_INTERVIEWS.length) return;
+
+    // Build Hero filter pills dynamically
+    const heroGroups = [];
+    const groupCounts = new Map();
+    CAST_INTERVIEWS.forEach((iv) => {
+      if (!groupCounts.has(iv.heroGroup)) heroGroups.push(iv.heroGroup);
+      groupCounts.set(iv.heroGroup, (groupCounts.get(iv.heroGroup) || 0) + 1);
+    });
+
+    if (els.interviewsCountBadge) {
+      els.interviewsCountBadge.textContent = `${CAST_INTERVIEWS.length} Real Interviews · ${heroGroups.length} Heroes`;
+    }
+
+    if (els.interviewsHeroPills) {
+      els.interviewsHeroPills.innerHTML = [
+        `<button type="button" class="web-arc-btn ${state.interviewHero === 'all' ? 'is-active' : ''}" data-interview-hero="all">All Heroes (${CAST_INTERVIEWS.length})</button>`,
+        ...heroGroups.map(
+          (g) =>
+            `<button type="button" class="web-arc-btn ${state.interviewHero === g ? 'is-active' : ''}" data-interview-hero="${escapeHtml(g)}">${escapeHtml(g)} (${groupCounts.get(g)})</button>`
+        )
+      ].join('');
+    }
+
+    const filtered = getFilteredInterviews();
+    let active = filtered.find((iv) => iv.id === state.activeInterviewId) || filtered[0] || null;
+    if (active) {
+      state.activeInterviewId = active.id;
+    }
+
+    const activeIdx = active ? filtered.findIndex((iv) => iv.id === active.id) : -1;
+    if (els.interviewsQueuePos) {
+      els.interviewsQueuePos.textContent = filtered.length
+        ? `${padSeq(activeIdx + 1)} / ${padSeq(filtered.length)}`
+        : '00 / 00';
+    }
+
+    if (!active) {
+      if (els.interviewsPlayerShell) {
+        els.interviewsPlayerShell.innerHTML = '';
+        activeLoadedInterviewVideoId = null;
+      }
+      if (els.interviewsNowPlaying) {
+        els.interviewsNowPlaying.innerHTML = `
+          <div class="yt-queue-empty">
+            No real cast interviews match “${escapeHtml(state.interviewSearch)}”. Try another actor, superhero, or Marvel movie!
+          </div>
+        `;
+      }
+      if (els.interviewsQueueList) {
+        els.interviewsQueueList.innerHTML = '<div class="yt-queue-empty">No matching interviews.</div>';
+      }
+      return;
+    }
+
+    // Load live embedded YouTube widget iframe only when active video changes
+    if (els.interviewsPlayerShell && activeLoadedInterviewVideoId !== active.videoId) {
+      const vid = encodeURIComponent(active.videoId);
+      const autoplayParam = shouldAutoplay ? '&autoplay=1' : '';
+      els.interviewsPlayerShell.innerHTML = `
+        <iframe
+          src="https://www.youtube.com/embed/${vid}?rel=0&modestbranding=1${autoplayParam}"
+          title="${escapeHtml(active.title)}"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      `;
+      activeLoadedInterviewVideoId = active.videoId;
+    }
+
+    // Render Now Playing metadata + timeline links + Prev/Next controls
+    const linkedChips = active.movieIds
+      .map((id) => entryById.get(id))
+      .filter(Boolean)
+      .slice(0, 3)
+      .map(
+        (m) =>
+          `<button type="button" class="yt-movie-jump-pill" data-interview-jump-movie="${m.id}" title="Jump straight to ${escapeHtml(m.title)} in the Marvel timeline">↗ ${escapeHtml(m.title)}</button>`
+      )
+      .join('');
+
+    const spoilerPillHtml =
+      active.spoiler && !state.loreMode
+        ? `<span class="yt-spoiler-badge">🛡 ${escapeHtml(active.spoilerLabel || 'Contains Plot Spoilers')}</span>`
+        : '';
+
+    const ytWatchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(active.videoId)}`;
+
+    if (els.interviewsNowPlaying) {
+      els.interviewsNowPlaying.innerHTML = `
+        <div class="yt-meta-row">
+          <span class="yt-hero-badge">${escapeHtml(active.hero)}</span>
+          <span class="yt-outlet-badge">${escapeHtml(active.outlet)} · ${active.year}</span>
+          ${spoilerPillHtml}
+        </div>
+        <h3 class="yt-now-title">${escapeHtml(active.title)}</h3>
+        <div class="yt-now-actor">Featuring: ${escapeHtml(active.actor)}</div>
+        <p class="yt-now-topic">${escapeHtml(active.topic)}</p>
+        <div class="yt-stage-actions">
+          <button type="button" class="yt-nav-btn" data-interview-step="-1" ${activeIdx <= 0 ? 'disabled' : ''}>← Prev</button>
+          <button type="button" class="yt-nav-btn" data-interview-step="1" ${activeIdx >= filtered.length - 1 ? 'disabled' : ''}>Next →</button>
+          ${linkedChips}
+          <a href="${ytWatchUrl}" target="_blank" rel="noopener noreferrer" class="yt-ext-link">Watch on YouTube ↗</a>
+        </div>
+      `;
+    }
+
+    // Render Right-Hand YouTube Up-Next Playlist Queue
+    if (els.interviewsQueueList) {
+      els.interviewsQueueList.innerHTML = filtered
+        .map((iv) => {
+          const isCurrent = iv.id === active.id;
+          const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(iv.videoId)}/hqdefault.jpg`;
+          return `
+            <button type="button" class="yt-queue-item ${isCurrent ? 'is-active' : ''}" data-select-interview="${iv.id}" aria-pressed="${isCurrent}">
+              <div class="yt-queue-thumb">
+                <img src="${thumb}" alt="${escapeHtml(iv.title)}" loading="lazy" />
+                <span class="yt-queue-badge">${isCurrent ? '▶ PLAYING' : iv.year}</span>
+              </div>
+              <div class="yt-queue-copy">
+                <span class="yt-queue-hero">${escapeHtml(iv.hero)}</span>
+                <span class="yt-queue-title">${escapeHtml(iv.title)}</span>
+                <span class="yt-queue-sub">${escapeHtml(iv.actor)} · ${escapeHtml(iv.outlet)}</span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+    }
   }
 
   function renderPassportUI() {
@@ -3053,6 +3285,12 @@
     els.openGuideBtn.addEventListener('click', openGuideModal);
     els.heroGuideBtn.addEventListener('click', openGuideModal);
     els.openWebBtn.addEventListener('click', () => openWebModal());
+    if (els.openInterviewsBtn) {
+      els.openInterviewsBtn.addEventListener('click', () => openInterviewsModal());
+    }
+    if (els.mobileInterviewsPill) {
+      els.mobileInterviewsPill.addEventListener('click', () => openInterviewsModal());
+    }
     els.openQuizBtn.addEventListener('click', openQuizModal);
     els.ribbonQuizBtn.addEventListener('click', openQuizModal);
     els.mobileQuizPill.addEventListener('click', openQuizModal);
@@ -3071,9 +3309,79 @@
     els.closeGuideBtn.addEventListener('click', closeAllOverlays);
     els.closeDrawerBtn.addEventListener('click', closeAllOverlays);
     els.closeWebBtn.addEventListener('click', closeAllOverlays);
+    if (els.closeInterviewsBtn) {
+      els.closeInterviewsBtn.addEventListener('click', closeAllOverlays);
+    }
     els.closeQuizBtn.addEventListener('click', closeAllOverlays);
     els.closePassportBtn.addEventListener('click', closeAllOverlays);
     els.overlayBackdrop.addEventListener('click', closeAllOverlays);
+
+    // Strictly Scoped YouTube Cast Interviews Widget Interactions
+    if (els.interviewsSearchInput) {
+      els.interviewsSearchInput.addEventListener('input', (e) => {
+        state.interviewSearch = e.target.value;
+        renderInterviewsModal(false);
+      });
+    }
+
+    if (els.interviewsHeroPills) {
+      els.interviewsHeroPills.addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-interview-hero]');
+        if (!pill) return;
+        state.interviewHero = pill.getAttribute('data-interview-hero');
+        const list = getFilteredInterviews();
+        if (list.length) state.activeInterviewId = list[0].id;
+        renderInterviewsModal(false);
+      });
+    }
+
+    if (els.interviewsQueueList) {
+      els.interviewsQueueList.addEventListener('click', (e) => {
+        const item = e.target.closest('[data-select-interview]');
+        if (!item) return;
+        state.activeInterviewId = item.getAttribute('data-select-interview');
+        renderInterviewsModal(true);
+        if (isCompactViewport() && els.interviewsModal) {
+          const layout = els.interviewsModal.querySelector('.yt-widget-layout');
+          if (layout) layout.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+
+    if (els.interviewsNowPlaying) {
+      els.interviewsNowPlaying.addEventListener('click', (e) => {
+        const stepBtn = e.target.closest('[data-interview-step]');
+        if (stepBtn) {
+          const delta = Number(stepBtn.getAttribute('data-interview-step')) || 0;
+          const list = getFilteredInterviews();
+          const curIdx = list.findIndex((iv) => iv.id === state.activeInterviewId);
+          const next = list[curIdx + delta];
+          if (next) {
+            state.activeInterviewId = next.id;
+            renderInterviewsModal(true);
+          }
+          return;
+        }
+        const jumpMovie = e.target.closest('[data-interview-jump-movie]');
+        if (jumpMovie) {
+          const targetId = jumpMovie.getAttribute('data-interview-jump-movie');
+          closeAllOverlays();
+          scrollToMovie(targetId);
+        }
+      });
+    }
+
+    if (els.interviewsModal) {
+      els.interviewsModal.addEventListener(
+        'wheel',
+        (e) => {
+          if (!e.target.closest('.yt-queue-list, .yt-widget-stage, .interviews-hero-pills, .yt-widget-layout')) {
+            e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+    }
 
     // Watch Path Quiz options & actions
     els.quizModal.addEventListener('click', (e) => {
@@ -3567,6 +3875,13 @@
       const openBtn = e.target.closest('[data-open-dossier]');
       if (openBtn) {
         openDossier(openBtn.getAttribute('data-open-dossier'));
+        return;
+      }
+
+      const openInterviewBtn = e.target.closest('[data-open-interview]');
+      if (openInterviewBtn) {
+        const interviewId = openInterviewBtn.getAttribute('data-open-interview');
+        openInterviewsModal({ interviewId, autoplay: true });
         return;
       }
 

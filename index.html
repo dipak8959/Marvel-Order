@@ -38,7 +38,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="./styles.css?v=20261208l" />
+  <link rel="stylesheet" href="./styles.css?v=20261208m" />
 </head>
 <body>
   <!-- LIVING AMBIENT CINEMA AURA (morphs smoothly per focused movie) -->
@@ -55,7 +55,7 @@
         <span class="brand-title">Marvel Order</span>
       </a>
 
-      <div class="mode-switcher" id="modeSwitcher" role="tablist" aria-label="Choose Marvel watch order or Story Web">
+      <div class="mode-switcher" id="modeSwitcher" role="tablist" aria-label="Choose Marvel watch order, Story Web, or Cast Interviews">
         <span class="tab-glide-pill" aria-hidden="true"></span>
         <button
           type="button"
@@ -102,6 +102,22 @@
             <path d="M7.5 11.2L16.5 6.8M7.5 12.8L16.5 17.2"></path>
           </svg>
           Story Web
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="mode-btn is-interviews-tab"
+          id="openInterviewsBtn"
+          aria-selected="false"
+          title="Watch verified real-life cast interviews with Marvel superhero actors talking about their MCU movies & experiences"
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+            <path d="M5 10a7 7 0 0 0 14 0"></path>
+            <line x1="12" y1="17" x2="12" y2="22"></line>
+            <line x1="8" y1="22" x2="16" y2="22"></line>
+          </svg>
+          Interviews
         </button>
         <button
           type="button"
@@ -171,6 +187,7 @@
       <button type="button" class="mobile-mode-pill" data-mode="chronological">Timeline Order</button>
       <button type="button" class="mobile-mode-pill" data-mode="essential">26 Essentials</button>
       <button type="button" class="mobile-mode-pill" id="mobileWebPill">Story Web</button>
+      <button type="button" class="mobile-mode-pill" id="mobileInterviewsPill">🎙 Interviews</button>
       <button type="button" class="mobile-mode-pill is-custom-tab" id="mobileCustomTab" data-mode="custom" hidden>My Path</button>
       <button type="button" class="mobile-mode-pill is-lore-pill" id="mobileLoreBtn" aria-pressed="false" title="Toggle between Spoiler-Free Newcomer mode and Fan Lore mode">🛡 Newcomer</button>
       <button type="button" class="mobile-mode-pill is-quiz-pill" id="mobileQuizPill">✦ Path Quiz</button>
@@ -579,6 +596,75 @@
     </div>
   </section>
 
+  <!-- STRICT-SCOPE YOUTUBE CAST INTERVIEWS THEATER WIDGET MODAL -->
+  <section
+    class="interviews-modal"
+    id="interviewsModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="interviewsModalTitle"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker">Strict Scope · Real Marvel Superhero Cast Interviews Only</div>
+        <h2 class="drawer-title interviews-modal-heading" id="interviewsModalTitle">
+          <span class="yt-brand-pill" aria-hidden="true">
+            <svg width="14" height="10" viewBox="0 0 24 17" fill="currentColor"><path d="M23.5 2.7a3 3 0 0 0-2.1-2.1C19.5 0 12 0 12 0S4.5 0 2.6.6A3 3 0 0 0 .5 2.7 31.3 31.3 0 0 0 0 8.5a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 8.5a31.3 31.3 0 0 0-.5-5.8zM9.6 12.1V4.9l6.3 3.6-6.3 3.6z"/></svg>
+            YouTube
+          </span>
+          Cast Interviews Theater
+        </h2>
+      </div>
+      <div class="interviews-header-right">
+        <span class="interviews-scope-badge" id="interviewsCountBadge">42 Real Interviews · 24 Heroes</span>
+        <button type="button" class="close-circle-btn" id="closeInterviewsBtn" aria-label="Close Cast Interviews">✕</button>
+      </div>
+    </div>
+
+    <div class="interviews-toolbar">
+      <div class="interviews-search-wrap">
+        <svg class="filter-search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <label for="interviewsSearchInput" class="sr-only">Search real superhero cast interviews</label>
+        <input
+          type="search"
+          id="interviewsSearchInput"
+          class="search-input interviews-search-input"
+          placeholder="Search actor, superhero, or Marvel title..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="web-arc-pills interviews-hero-pills" id="interviewsHeroPills" role="group" aria-label="Filter interviews by superhero"></div>
+    </div>
+
+    <div class="yt-widget-layout">
+      <!-- LEFT: LIVE EMBEDDED YOUTUBE PLAYER + INTERVIEW DOSSIER -->
+      <div class="yt-widget-stage" id="interviewsStage">
+        <div class="yt-player-shell" id="interviewsPlayerShell">
+          <!-- Populated live by app.js with official YouTube iframe embed -->
+        </div>
+        <div class="yt-now-playing" id="interviewsNowPlaying">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- RIGHT: UP-NEXT VERIFIED INTERVIEW PLAYLIST QUEUE -->
+      <aside class="yt-widget-queue" aria-label="Verified Marvel superhero interviews playlist">
+        <div class="yt-queue-head">
+          <span class="yt-queue-kicker">UP NEXT · REAL CAST INTERVIEWS ONLY</span>
+          <span class="yt-queue-pos" id="interviewsQueuePos">01 / 42</span>
+        </div>
+        <div class="yt-queue-list" id="interviewsQueueList"></div>
+        <div class="yt-queue-scope-foot">
+          ✦ Strict scope: Authentic real-life interviews with MCU superhero actors talking about their Marvel roles &amp; on-set experiences — zero trailers, fan edits, or commentary.
+        </div>
+      </aside>
+    </div>
+  </section>
+
   <!-- 15-SECOND "BUILD MY WATCH PATH" QUIZ MODAL -->
   <section
     class="quiz-modal"
@@ -746,11 +832,12 @@
     </div>
   </section>
 
-  <script src="./data.js?v=20261208l"></script>
-  <script src="./lore-data.js?v=20261208l"></script>
-  <script src="./bts-data.js?v=20261208l"></script>
-  <script src="./bts-facts-extra.js?v=20261208l"></script>
-  <script src="./passport.js?v=20261208l"></script>
-  <script src="./app.js?v=20261208l"></script>
+  <script src="./data.js?v=20261208m"></script>
+  <script src="./lore-data.js?v=20261208m"></script>
+  <script src="./bts-data.js?v=20261208m"></script>
+  <script src="./bts-facts-extra.js?v=20261208m"></script>
+  <script src="./interviews-data.js?v=20261208m"></script>
+  <script src="./passport.js?v=20261208m"></script>
+  <script src="./app.js?v=20261208m"></script>
 </body>
 </html>
